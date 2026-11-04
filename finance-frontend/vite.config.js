@@ -7,6 +7,12 @@ const invoiceProxy = {
     secure: false,
 };
 
+const accountingProxy = {
+    target: "https://localhost:7017",
+    changeOrigin: true,
+    secure: false,
+};
+
 export default defineConfig({
     plugins: [react()],
 <<<<<<< HEAD
@@ -16,12 +22,39 @@ export default defineConfig({
 
     server: {
         proxy: {
+            "/api/journal-entries": {
+                ...accountingProxy,
+            },
+
+            "/api/general-ledger": {
+                ...accountingProxy,
+            },
+
+            "/api/trial-balance": {
+                ...accountingProxy,
+            },
+
+            "/api/accounts": {
+                ...accountingProxy,
+            },
+
+            "/api/exchange-rates": {
+                target: "http://localhost:7442",
+                changeOrigin: true,
+            },
+
+            "/api/dashboard": {
+                target: "http://localhost:7332",
+                changeOrigin: true,
+                secure: false,
+            },
+
             "/api/expenses": {
                 target: "https://localhost:7128",
                 changeOrigin: true,
                 secure: false,
             },
->>>>>>> aa1e4a9f74574849eb8f784b0674a71d22345bdc
+
             "/api/clients": {
                 target: "http://localhost:5080",
                 changeOrigin: true,
@@ -73,6 +106,30 @@ export default defineConfig({
                 secure: false,
             },
 
+            "/api/bank-accounts": {
+                target: "https://localhost:7051",
+                changeOrigin: true,
+                secure: false,
+            },
+
+            "/api/bank-transactions": {
+                target: "https://localhost:7051",
+                changeOrigin: true,
+                secure: false,
+            },
+
+            "/api/bank-reconciliations": {
+                target: "https://localhost:7051",
+                changeOrigin: true,
+                secure: false,
+            },
+
+            "/api/bank-transfers": {
+                target: "https://localhost:7051",
+                changeOrigin: true,
+                secure: false,
+            },
+
             "/api/currencies": {
                 ...invoiceProxy,
             },
@@ -101,8 +158,4 @@ export default defineConfig({
             },
         },
     },
-<<<<<<< HEAD
 });
-=======
-});
->>>>>>> aa1e4a9f74574849eb8f784b0674a71d22345bdc
