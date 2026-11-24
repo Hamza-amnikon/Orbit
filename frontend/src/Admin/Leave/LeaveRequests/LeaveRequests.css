@@ -1134,7 +1134,7 @@
 .leave-requests-page .leave-requests-table th:nth-child(5),.leave-requests-page .leave-requests-table td:nth-child(5){width:20%}
 .leave-requests-page .leave-requests-table th:nth-child(6),.leave-requests-page .leave-requests-table td:nth-child(6){width:12%;text-align:center}
 .leave-requests-page .leave-requests-table th:nth-child(7),.leave-requests-page .leave-requests-table td:nth-child(7){width:19%;text-align:center}
-.leave-requests-page .leave-requests-table td:nth-child(1),.leave-requests-page .leave-requests-table td:nth-child(3){white-space:nowrap}
+.leave-requests-page .leave-requests-table td:nth-child(3){white-space:nowrap}
 .leave-requests-page .leave-period-cell{color:#526781;font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
 .leave-requests-page .leave-reason-cell{display:-webkit-box;overflow:hidden;max-width:220px;color:#718096;line-height:1.45;text-overflow:ellipsis;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .leave-requests-page .leave-action-buttons{width:100%;justify-content:center;flex-wrap:nowrap;gap:7px}

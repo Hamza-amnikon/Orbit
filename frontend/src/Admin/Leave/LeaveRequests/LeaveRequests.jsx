@@ -15,11 +15,24 @@ import { loadXlsx } from "../../../utils/exportLibraries";
 const LEAVE_API =
     `${import.meta.env.VITE_LEAVE_API_BASE_URL}/api/Leave`;
 
+const EMPLOYEE_API = `${import.meta.env.VITE_EMPLOYEE_API_BASE_URL}/api/Employee`;
+
 const LEAVE_TYPE_API =
     `${import.meta.env.VITE_LEAVE_API_BASE_URL}/api/LeaveType`;
     
 const SHIFT_API =  `${import.meta.env.VITE_SHIFT_API_BASE_URL}/api/Shift`;
 
+
+const getAzureEmployeeId = (employee) =>
+    employee?.azureEmployeeId ?? employee?.AzureEmployeeId ?? employee?.azureEmployeeID;
+
+const getEmployeeName = (employee) =>
+    employee?.employeeName ?? employee?.EmployeeName ?? employee?.name ?? employee?.Name;
+
+const formatEmployeeLabel = (employee) => [getAzureEmployeeId(employee), getEmployeeName(employee)]
+    .map(value => String(value ?? "").trim())
+    .filter(Boolean)
+    .join(" - ") || "—";
 
 export default function LeaveRequests() {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -128,6 +141,20 @@ export default function LeaveRequests() {
     const [allShifts, setAllShifts] = useState([]);
 
     const [viewLeave, setViewLeave] = useState(null);
+    const [reviewer, setReviewer] = useState(null);
+    const isRejected = viewLeave?.status === "Rejected";
+    const storedReviewerId = Number(isRejected
+        ? viewLeave?.rejectedBy ?? viewLeave?.RejectedBy
+        : viewLeave?.approvedBy ?? viewLeave?.ApprovedBy);
+    const reviewerId = Number.isSafeInteger(storedReviewerId) && storedReviewerId > 0
+        ? storedReviewerId
+        : null;
+    const reviewerName = isRejected
+        ? viewLeave?.rejectedByName || viewLeave?.RejectedByName || viewLeave?.rejectedByEmployeeName || viewLeave?.RejectedByEmployeeName
+        : viewLeave?.approvedByName || viewLeave?.ApprovedByName || viewLeave?.approvedByEmployeeName || viewLeave?.ApprovedByEmployeeName;
+    const reviewerLabel = reviewerId === null
+        ? reviewerName || "—"
+        : reviewer?.id === reviewerId ? reviewer.label || reviewerName || "—" : "Loading…";
 
     // Supporting document for the View Leave Request popup
     const [viewDocumentUrl, setViewDocumentUrl] = useState("");
@@ -147,7 +174,8 @@ export default function LeaveRequests() {
         if (!canExport || filteredLeaves.length === 0) return;
         const XLSX = await loadXlsx();
         const rows = filteredLeaves.map((leave) => ({
-            "Azure Employee ID": leave.azureEmployeeId ?? leave.AzureEmployeeId ?? leave.azureEmployeeID ?? "-",
+            "Azure Employee ID": getAzureEmployeeId(leave) ?? "-",
+            "Employee Name": getEmployeeName(leave) || "-",
             "Employee ID": leave.employeeId ?? "-",
             "Leave Type": getLeaveTypeName(leave.leaveTypeId) || "-",
             "From Date": leave.fromDate ? formatDate(leave.fromDate) : "-",
@@ -157,7 +185,7 @@ export default function LeaveRequests() {
             Status: leave.status || "-",
         }));
         const sheet = XLSX.utils.json_to_sheet(rows);
-        sheet["!cols"] = [{ wch: 20 }, { wch: 15 }, { wch: 24 }, { wch: 14 }, { wch: 14 }, { wch: 10 }, { wch: 42 }, { wch: 14 }];
+        sheet["!cols"] = [{ wch: 20 }, { wch: 30 }, { wch: 15 }, { wch: 24 }, { wch: 14 }, { wch: 14 }, { wch: 10 }, { wch: 42 }, { wch: 14 }];
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, sheet, "Leave Requests");
         XLSX.writeFile(workbook, `Spark_Leave_Requests_${indiaDateKey()}.xlsx`);
@@ -307,6 +335,28 @@ async function loadLeaves() {
             }
         };
     }, [viewLeave?.leaveId]);
+
+    useEffect(() => {
+        if (reviewerId === null) return;
+
+        const controller = new AbortController();
+        const loadReviewer = async () => {
+            try {
+                const { data } = await axios.get(`${EMPLOYEE_API}/${reviewerId}`, { signal: controller.signal });
+                const label = formatEmployeeLabel(data);
+                if (!controller.signal.aborted) {
+                    setReviewer({ id: reviewerId, label: label === "—" ? null : label });
+                }
+            } catch {
+                if (!controller.signal.aborted) {
+                    setReviewer({ id: reviewerId, label: null });
+                }
+            }
+        };
+
+        loadReviewer();
+        return () => controller.abort();
+    }, [reviewerId]);
 
     function closeViewLeave() {
         setViewLeave(null);
@@ -977,7 +1027,7 @@ approvedByEmployeeCode: currentEmployeeCode,
 
                         <MuiTableRowMigration>
 
-                            <MuiTableCellMigration>Azure Employee ID</MuiTableCellMigration>
+                            <MuiTableCellMigration>Employee</MuiTableCellMigration>
 
                             <MuiTableCellMigration>
                                 Leave Type
@@ -1040,7 +1090,7 @@ approvedByEmployeeCode: currentEmployeeCode,
 
                                                 <MuiText component="span" variant="inherit">
                                                     {
-                                                        leave.azureEmployeeId ?? leave.AzureEmployeeId ?? leave.azureEmployeeID ?? "—"
+                                                        formatEmployeeLabel(leave)
                                                     }
                                                 </MuiText>
 
@@ -1180,7 +1230,7 @@ approvedByEmployeeCode: currentEmployeeCode,
                         <>
                             <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr 1fr", sm: "repeat(2, minmax(0, 1fr))" }, gap: 1.25, mt: { xs: 1.5, sm: 2 }, mb: 2 }}>
                                 {[
-                                    ["Azure Employee ID", selectedLeave.azureEmployeeId ?? selectedLeave.AzureEmployeeId ?? selectedLeave.azureEmployeeID ?? "—"],
+                                    ["Employee", formatEmployeeLabel(selectedLeave)],
                                     ["Leave Type", getLeaveTypeName(selectedLeave.leaveTypeId) || "—"],
                                     ["From Date", formatDate(selectedLeave.fromDate)],
                                     ["To Date", formatDate(selectedLeave.toDate)],
@@ -1249,7 +1299,7 @@ approvedByEmployeeCode: currentEmployeeCode,
                         <>
                             <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr 1fr", sm: "repeat(2, minmax(0, 1fr))" }, gap: 1.25, mt: { xs: 2, sm: 2.5 }, mb: 2 }}>
                                 {[
-                                    ["Azure Employee ID", selectedLeave.azureEmployeeId ?? selectedLeave.AzureEmployeeId ?? selectedLeave.azureEmployeeID ?? "—"],
+                                    ["Employee", formatEmployeeLabel(selectedLeave)],
                                     ["Leave Type", getLeaveTypeName(selectedLeave.leaveTypeId) || "—"],
                                     ["From Date", formatDate(selectedLeave.fromDate)],
                                     ["To Date", formatDate(selectedLeave.toDate)],
@@ -1343,8 +1393,8 @@ approvedByEmployeeCode: currentEmployeeCode,
 
                             <MuiLayoutBox className="leave-details-grid" component="div">
                                 <MuiLayoutBox className="leave-detail-item" component="div">
-                                        <MuiText component="span" variant="inherit">Azure Employee ID</MuiText>
-                                        <MuiText component="strong" variant="inherit">{viewLeave.azureEmployeeId ?? viewLeave.AzureEmployeeId ?? viewLeave.azureEmployeeID ?? "—"}</MuiText>
+                                        <MuiText component="span" variant="inherit">Employee</MuiText>
+                                        <MuiText component="strong" variant="inherit">{formatEmployeeLabel(viewLeave)}</MuiText>
                                 </MuiLayoutBox>
                                 <MuiLayoutBox className="leave-detail-item" component="div">
                                         <MuiText component="span" variant="inherit">Leave Type</MuiText>
@@ -1456,25 +1506,7 @@ approvedByEmployeeCode: currentEmployeeCode,
             </MuiText>
 
             <MuiText component="strong" variant="inherit">
-                {viewLeave.status === "Rejected"
-                    ? (
-                        viewLeave.rejectedByName ||
-                        viewLeave.RejectedByName ||
-                        viewLeave.rejectedByEmployeeName ||
-                        viewLeave.RejectedByEmployeeName ||
-                        viewLeave.rejectedBy ||
-                        viewLeave.RejectedBy ||
-                        "-"
-                    )
-                    : (
-                        viewLeave.approvedByName ||
-                        viewLeave.ApprovedByName ||
-                        viewLeave.approvedByEmployeeName ||
-                        viewLeave.ApprovedByEmployeeName ||
-                        viewLeave.approvedBy ||
-                        viewLeave.ApprovedBy ||
-                        "-"
-                    )}
+                {reviewerLabel}
             </MuiText>
 
         </MuiLayoutBox>

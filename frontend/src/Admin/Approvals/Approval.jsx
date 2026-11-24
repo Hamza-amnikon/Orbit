@@ -41,6 +41,7 @@ import axios from "axios";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import api from "../Services/api";
+import LeaveService from "../Services/LeaveService";
 import { Box as MuiLayoutBox, Typography as MuiText, ButtonBase as MuiActionButton } from "@mui/material";
 import dayjs from "dayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -64,6 +65,9 @@ const ATTENDANCE_API_BASE_URL = String(
 // ============================================================
 // APPROVAL PAGE
 // ============================================================
+
+const isLeaveRequest = (request) => String(request.requestType ?? "").trim().toLowerCase() === "leave";
+const getRequestTypeLabel = (request) => request.leaveTypeName || request.requestType || "—";
 
 const Approval = ({ attendanceOnly = false }) => {
 
@@ -398,15 +402,33 @@ const Approval = ({ attendanceOnly = false }) => {
                     }
                 );
 
-            setRequests(
-                normalizedRequests.filter(
-                    request =>
-                        String(request.requestType || "")
-                            .trim()
-                            .toLowerCase()
-                            .includes("bill") === false
-                )
+            const visible = normalizedRequests.filter(request =>
+                !String(request.requestType || "").trim().toLowerCase().includes("bill")
             );
+
+            if (attendanceOnly || !visible.some(isLeaveRequest)) {
+                setRequests(visible);
+            } else {
+                const [leaves, leaveTypes] = await Promise.allSettled([
+                    LeaveService.getLeaves(),
+                    LeaveService.getAllLeaveTypes(),
+                ]);
+                const leaveById = new Map((leaves.value ?? []).map(leave => [String(leave.leaveId), leave]));
+                const typeById = new Map((leaveTypes.value ?? []).map(type => [String(type.leaveTypeId), type.leaveTypeName]));
+
+                setRequests(visible.map(request => {
+                    if (!isLeaveRequest(request)) return request;
+
+                    const leave = leaveById.get(String(request.requestId));
+                    if (!leave || String(leave.employeeId) !== String(request.employeeId)) return request;
+
+                    return {
+                        ...request,
+                        leaveTypeName: leave.leaveTypeName || typeById.get(String(leave.leaveTypeId)),
+                        leaveReason: leave.reason,
+                    };
+                }));
+            }
 
         } catch (err) {
 
@@ -760,10 +782,7 @@ const Approval = ({ attendanceOnly = false }) => {
 
             const types =
                 visibleRequests
-                    .map(
-                        request =>
-                            request.requestType
-                    )
+                    .flatMap(request => [request.requestType, request.leaveTypeName])
                     .filter(Boolean);
 
             return [
@@ -841,17 +860,14 @@ const Approval = ({ attendanceOnly = false }) => {
                             .includes(
                                 searchText
                             ) ||
-                        requestTypeValue
-                            .toLowerCase()
-                            .includes(
-                                searchText
-                            );
+                        requestTypeValue.toLowerCase().includes(searchText) ||
+                        getRequestTypeLabel(request).toLowerCase().includes(searchText);
 
                     const matchesRequestType =
                         requestType ===
                             "All" ||
-                        requestTypeValue ===
-                            requestType;
+                        requestTypeValue === requestType ||
+                        request.leaveTypeName === requestType;
 
                     const matchesStatus =
                         status === "All" ||
@@ -1591,9 +1607,7 @@ const response =
                                 request
                             ),
 
-                        "Request Type":
-                            request.requestType ||
-                            "",
+                        "Request Type": getRequestTypeLabel(request),
 
                         "Approval Level":
                             request.approvalLevel ||
@@ -1720,8 +1734,7 @@ const response =
                             request
                         ),
 
-                        request.requestType ||
-                        "",
+                        getRequestTypeLabel(request),
 
                         request.approvalLevel ||
                         "",
@@ -2209,8 +2222,7 @@ const response =
 
                                                 <MuiTableCellMigration>
 
-                                                    {request.requestType ||
-                                                        "—"}
+                                                    {getRequestTypeLabel(request)}
 
                                                 </MuiTableCellMigration>
 
@@ -2436,10 +2448,7 @@ const response =
                                     </MuiText>
 
                                     <MuiText component="strong" variant="inherit">
-                                        {
-                                            selectedRequest.requestType ||
-                                            "—"
-                                        }
+                                        {getRequestTypeLabel(selectedRequest)}
                                     </MuiText>
 
                                 </MuiLayoutBox>
@@ -2534,13 +2543,20 @@ const response =
                                         ) : attendanceRequestDetails ? (
                                             <MuiLayoutBox component="div" sx={{ display: "grid", gap: 1, mt: 1 }}>
                                                 <MuiText component="strong" variant="inherit">
-                                                    Requested times: {String(attendanceRequestDetails.requestedCheckIn || "").slice(0, 5)} – {String(attendanceRequestDetails.requestedCheckOut || "").slice(0, 5)}
+                                                    Requested times: {String(attendanceRequestDetails.requestedCheckIn || "").slice(0, 5) || "—"} – {String(attendanceRequestDetails.requestedCheckOut || "").slice(0, 5) || "—"}
                                                 </MuiText>
                                                 <MuiText component="span" variant="inherit">Reason: {attendanceRequestDetails.reason || "—"}</MuiText>
                                             </MuiLayoutBox>
                                         ) : (
                                             <MuiText component="span" variant="inherit">Loading request details…</MuiText>
                                         )}
+                                    </MuiLayoutBox>
+                                )}
+
+                                {selectedRequest.leaveReason && (
+                                    <MuiLayoutBox className="approval-detail-item" sx={{ gridColumn: "1 / -1" }} component="div">
+                                        <MuiText component="span" variant="inherit">Leave reason</MuiText>
+                                        <MuiText component="strong" variant="inherit">{selectedRequest.leaveReason}</MuiText>
                                     </MuiLayoutBox>
                                 )}
 
@@ -2739,10 +2755,7 @@ const response =
                                     <Typography
                                         className="approval-action-detail-value"
                                     >
-                                        {
-                                            selectedRequest.requestType ||
-                                            "—"
-                                        }
+                                        {getRequestTypeLabel(selectedRequest)}
                                     </Typography>
 
                                 </Box>
@@ -2797,7 +2810,7 @@ const response =
                                         ) : attendanceRequestDetails ? (
                                             <>
                                                 <Typography className="approval-action-detail-value">
-                                                    Requested times: {String(attendanceRequestDetails.requestedCheckIn || "").slice(0, 5)} – {String(attendanceRequestDetails.requestedCheckOut || "").slice(0, 5)}
+                                                    Requested times: {String(attendanceRequestDetails.requestedCheckIn || "").slice(0, 5) || "—"} – {String(attendanceRequestDetails.requestedCheckOut || "").slice(0, 5) || "—"}
                                                 </Typography>
                                                 <Typography className="approval-action-detail-value">
                                                     Reason: {attendanceRequestDetails.reason || "—"}
@@ -2806,6 +2819,13 @@ const response =
                                         ) : (
                                             <Typography className="approval-action-detail-value">Loading request details…</Typography>
                                         )}
+                                    </Box>
+                                )}
+
+                                {selectedRequest.leaveReason && (
+                                    <Box className="approval-action-detail" sx={{ gridColumn: "1 / -1" }}>
+                                        <Typography className="approval-action-detail-label">Leave reason</Typography>
+                                        <Typography className="approval-action-detail-value">{selectedRequest.leaveReason}</Typography>
                                     </Box>
                                 )}
 
@@ -3000,4 +3020,3 @@ const response =
 };
 
 export default Approval;
-

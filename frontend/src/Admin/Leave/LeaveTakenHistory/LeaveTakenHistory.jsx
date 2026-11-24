@@ -98,7 +98,7 @@ export default function LeaveTakenHistory() {
             setEmployees(Array.isArray(response.data) ? response.data : []);
         } catch (error) {
             console.error("Employee Directory Error:", error);
-            setNotice({ open: true, message: "Could not load employee Azure IDs.", severity: "error" });
+            setNotice({ open: true, message: "Could not load the employee directory.", severity: "error" });
         }
     }
 
@@ -189,36 +189,36 @@ export default function LeaveTakenHistory() {
             .join(" ") || "-";
     }
 
-    function getApproverAzureEmployeeId(leave) {
-        const directAzureId =
-            leave.approvedByAzureEmployeeId ??
-            leave.ApprovedByAzureEmployeeId ??
-            leave.approvedByAzureId ??
-            leave.ApprovedByAzureId;
+    function getApproverLabel(leave) {
+        const approver = leave.approvedBy ?? leave.ApprovedBy;
+        const record = approver && typeof approver === "object" ? approver : null;
+        const internalId =
+            leave.approvedByEmployeeId ?? leave.ApprovedByEmployeeId ??
+            record?.employeeId ?? record?.EmployeeId ?? record?.id ?? record?.Id ??
+            (record ? null : approver);
+        const getDirectoryId = (employee) =>
+            String(employee?.azureEmployeeId ?? employee?.AzureEmployeeId ?? employee?.azureEmployeeID ?? "").trim();
+        const directId = String(
+            leave.approvedByAzureEmployeeId ?? leave.ApprovedByAzureEmployeeId ??
+            leave.approvedByAzureId ?? leave.ApprovedByAzureId ?? getDirectoryId(record)
+        ).trim();
 
-        if (directAzureId !== null && directAzureId !== undefined && directAzureId !== "") {
-            return directAzureId;
-        }
+        const employee = directId
+            ? employees.find((item) => getDirectoryId(item) === directId)
+            : internalId != null && internalId !== ""
+                ? employees.find((item) =>
+                    String(item.employeeId ?? item.EmployeeId ?? item.id ?? item.Id ?? "") === String(internalId))
+                : null;
 
-        const approver =
-            leave.approvedByEmployeeId ??
-            leave.ApprovedByEmployeeId ??
-            leave.approvedBy ??
-            leave.ApprovedBy;
-        const approverEmployeeId = approver && typeof approver === "object"
-            ? approver.employeeId ?? approver.EmployeeId ?? approver.id ?? approver.Id
-            : approver;
+        const employeeId = directId || getDirectoryId(employee);
+        const name = String(
+            employee?.employeeName || employee?.EmployeeName || employee?.fullName || employee?.FullName ||
+            leave.approvedByName || leave.ApprovedByName ||
+            leave.approvedByEmployeeName || leave.ApprovedByEmployeeName ||
+            record?.employeeName || record?.EmployeeName || ""
+        ).trim();
 
-        if (approverEmployeeId === null || approverEmployeeId === undefined || approverEmployeeId === "") {
-            return "-";
-        }
-
-        const employee = employees.find((item) =>
-            String(item.employeeId ?? item.EmployeeId ?? item.id ?? item.Id ?? "") ===
-            String(approverEmployeeId)
-        );
-
-        return employee?.azureEmployeeId ?? employee?.AzureEmployeeId ?? employee?.azureEmployeeID ?? "-";
+        return [employeeId, name].filter(Boolean).join(" - ") || "-";
     }
 
 
@@ -272,7 +272,7 @@ export default function LeaveTakenHistory() {
             "Employee Name":
                 getLeaveTakerName(leave),
 
-            "Azure Employee ID":
+            "Employee ID":
                 getAzureEmployeeId(leave),
 
             "Leave Type":
@@ -295,8 +295,8 @@ export default function LeaveTakenHistory() {
             "Approved Date":
                 formatDate(leave.approvedDate),
 
-            "Approved By (Azure Employee ID)":
-                getApproverAzureEmployeeId(leave)
+            "Approved By":
+                getApproverLabel(leave)
 
         }));
 
@@ -381,8 +381,8 @@ export default function LeaveTakenHistory() {
                     size="small"
                     value={employeeSearch}
                     onChange={(event) => setEmployeeSearch(event.target.value)}
-                    placeholder="Search by employee name or Azure ID"
-                    aria-label="Search leave history by employee name or Azure ID"
+                    placeholder="Search by employee name or ID"
+                    aria-label="Search leave history by employee name or ID"
                     InputProps={{
                         startAdornment: <InputAdornment position="start"><SearchRounded color="action" /></InputAdornment>,
                         endAdornment: employeeSearch ? (
@@ -415,7 +415,7 @@ export default function LeaveTakenHistory() {
 
                             <th>Employee Name</th>
 
-                            <th>Azure Employee ID</th>
+                            <th>Employee ID</th>
 
                             <th>Leave Type</th>
 
@@ -427,7 +427,7 @@ export default function LeaveTakenHistory() {
 
                             <th>Approved Date</th>
 
-                            <th>Approved By (Azure ID)</th>
+                            <th>Approved By</th>
 
                         </tr>
                     </thead>
@@ -523,8 +523,8 @@ export default function LeaveTakenHistory() {
 
                                     {/* Approved By */}
 
-                                    <td>
-                                        {getApproverAzureEmployeeId(leave)}
+                                    <td className="leave-history-approver">
+                                        {getApproverLabel(leave)}
                                     </td>
 
                                 </tr>

@@ -239,6 +239,11 @@
     font-weight: 700;
 }
 
+.leave-history-page .leave-history-table td.leave-history-approver {
+    min-width: 150px;
+    white-space: normal;
+}
+
 .leave-history-page .no-leave-history {
     height: 112px !important;
     color: #64748b !important;
