@@ -72,6 +72,7 @@ const getDateValue = (item) => item?.attendanceDate || item?.date || item?.Atten
 const historyStatusKey = (status) => {
     const key = String(status).trim().toLowerCase().replace(/[_-]/g, " ").replace(/\s+/g, " ");
     if (["off", "week off", "weekly off", "weekend"].includes(key)) return "weekly off";
+    if (key === "work from home") return "wfh";
     return key === "halfday" ? "half day" : key;
 };
 
@@ -895,7 +896,9 @@ function Attendance() {
 
         }
 
-        const { category } = getAttendanceSummaryStatus({ ...record, status: getStatus(record) });
+        const status = getStatus(record);
+        if (historyStatusKey(status) === "wfh") return "wfh";
+        const { category } = getAttendanceSummaryStatus({ ...record, status });
         if (category === "halfDay") return "half";
         return calendarStatusLabels[category] ? category : "";
 
@@ -977,9 +980,10 @@ function Attendance() {
         status
     ) => {
 
-        const value =
-            String(status)
-                .toLowerCase();
+        const value = historyStatusKey(status);
+
+        if (value === "wfh") return "status-wfh";
+        if (value.includes("holiday")) return "status-holiday";
 
         if (
             value.includes("present")
@@ -1023,6 +1027,7 @@ function Attendance() {
             date.getMonth() === selectedDate.getMonth() &&
             date.getDate() === selectedDate.getDate();
     });
+    const selectedStatus = selectedRecord ? getStatus(selectedRecord) : "";
     const selectedRegularizationStatus = String(
         requestForAttendance(selectedRecord)?.status || ""
     ).trim().toLowerCase();
@@ -1449,6 +1454,16 @@ function Attendance() {
                             Leave
                         </MuiText>
 
+                        <MuiText component="span" variant="inherit">
+                            <MuiLayoutBox className="legend-dot holiday-dot" component="span" />
+                            {calendarStatusLabels.holiday}
+                        </MuiText>
+
+                        <MuiText component="span" variant="inherit">
+                            <MuiLayoutBox className="legend-dot wfh-dot" component="span" />
+                            {calendarStatusLabels.wfh}
+                        </MuiText>
+
                     </Box>
 
                     <Box className="calendar-selected-action">
@@ -1461,7 +1476,9 @@ function Attendance() {
                                 })}
                             </MuiText>
                             <MuiText component="span" variant="inherit">
-                                {selectedRecord ? getStatus(selectedRecord) : "No attendance record for this date."}
+                                {historyStatusKey(selectedStatus) === "wfh"
+                                    ? calendarStatusLabels.wfh
+                                    : selectedStatus || "No attendance record for this date."}
                             </MuiText>
                         </Box>
                         {canRequestSelectedRegularization && (
