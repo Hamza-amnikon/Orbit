@@ -58,7 +58,15 @@ import { formatIndiaDate } from "../../../utils/indiaTime";
 import { getAttendanceSummaryStatus } from "../attendanceSummary";
 
 const emptyHistoryFilters = { from: "", to: "", status: "" };
-const calendarStatusLabels = { present: "Present", half: "Half Day", absent: "Absent", leave: "Leave", weekend: "Weekly Off" };
+const calendarStatusLabels = {
+    present: "Present",
+    half: "Half Day",
+    absent: "Absent",
+    leave: "Leave",
+    holiday: "Holiday",
+    wfh: "Work From Home",
+    weekend: "Weekly Off",
+};
 
 const getStatus = (item) => getAttendanceStatusForDuration(
     item?.status || item?.attendanceStatus || item?.Status || "Not Marked",
