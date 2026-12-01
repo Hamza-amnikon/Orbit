@@ -1530,6 +1530,86 @@
     font-size: 14px !important;
 }
 
+.approval-weekoff-swap-summary {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid #dce5f1;
+    border-radius: 12px;
+    background: #f4f7fc;
+}
+
+.approval-weekoff-swap-heading {
+    color: #1d3557;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.approval-weekoff-swap-participants {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+}
+
+.approval-weekoff-swap-person {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #e3ebf5;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.approval-weekoff-swap-name {
+    overflow-wrap: anywhere;
+    color: #1d3557;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.approval-weekoff-swap-label,
+.approval-weekoff-swap-note {
+    color: #71839d;
+    font-size: 12px;
+}
+
+.approval-weekoff-swap-date {
+    color: #1d3557;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.approval-weekoff-swap-acceptance,
+.approval-weekoff-swap-acceptance-note {
+    color: #087a4b;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.approval-weekoff-swap-arrow {
+    color: #3869dd;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.approval-weekoff-swap-reason {
+    color: #1d3557;
+    font-size: 13px;
+}
+
+@media (max-width: 520px) {
+    .approval-weekoff-swap-participants {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .approval-weekoff-swap-arrow {
+        justify-self: center;
+        transform: rotate(90deg);
+    }
+}
+
 .approval-action-dialog-actions {
     padding: 16px 24px 20px !important;
     background: #fbfcfe;

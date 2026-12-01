@@ -27,6 +27,33 @@ html[data-color-mode="dark"] .dashboard-content.workspace-ui {
   background: var(--spark-page);
 }
 
+html[data-color-mode="dark"] .approval-weekoff-swap-summary,
+html[data-color-mode="dark"] .approval-weekoff-swap-person {
+  border-color: var(--spark-border);
+  background: var(--spark-surface-raised);
+}
+
+html[data-color-mode="dark"] .approval-weekoff-swap-heading,
+html[data-color-mode="dark"] .approval-weekoff-swap-name,
+html[data-color-mode="dark"] .approval-weekoff-swap-date,
+html[data-color-mode="dark"] .approval-weekoff-swap-reason {
+  color: var(--spark-text);
+}
+
+html[data-color-mode="dark"] .approval-weekoff-swap-label,
+html[data-color-mode="dark"] .approval-weekoff-swap-note {
+  color: var(--spark-muted);
+}
+
+html[data-color-mode="dark"] .approval-weekoff-swap-arrow {
+  color: #8db0ff;
+}
+
+html[data-color-mode="dark"] .approval-weekoff-swap-acceptance,
+html[data-color-mode="dark"] .approval-weekoff-swap-acceptance-note {
+  color: #6ee7ad;
+}
+
 /* Holiday & Events: keep the page controls, summary cards, and grid in dark mode. */
 html[data-color-mode="dark"] .dashboard-content.workspace-ui .holiday-events-page .holiday-summary-card {
   color: var(--spark-text) !important;

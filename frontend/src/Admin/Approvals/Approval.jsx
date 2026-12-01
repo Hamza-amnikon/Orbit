@@ -938,6 +938,78 @@ const Approval = ({ attendanceOnly = false }) => {
         );
     };
 
+    const isWeekOffSwapRequest = (request) =>
+        String(request?.requestType || "").trim().toLowerCase().replaceAll("_", "-").includes("week-off swap") ||
+        String(request?.requestType || "").trim().toLowerCase().includes("weekly-off swap");
+
+    const renderWeekOffSwapSummary = (request) => {
+        const swap = request?.weekOffSwapDetails || request?.swapDetails;
+        const requesterName = swap?.requesterName || getEmployeeName(request);
+        const targetName = swap?.targetEmployeeName || swap?.colleagueName;
+        const swapStatus = String(swap?.status || "").trim().toLowerCase();
+        const colleagueAccepted = Boolean(swap) && !["pending", "declined"].includes(swapStatus);
+        const colleagueAcceptedOn = swapStatus === "pendingteamleadapproval" ? swap?.respondedDate : null;
+
+        return (
+            <Box className="approval-weekoff-swap-summary" sx={{ gridColumn: "1 / -1" }}>
+                <Typography className="approval-weekoff-swap-heading">Swap participants</Typography>
+                {targetName ? (
+                    <>
+                        <Box className="approval-weekoff-swap-participants">
+                            <Box className="approval-weekoff-swap-person">
+                                <Typography className="approval-weekoff-swap-name">{requesterName}</Typography>
+                                <Typography className="approval-weekoff-swap-label">Their scheduled day off</Typography>
+                                <Typography className="approval-weekoff-swap-date">{formatDate(swap?.requesterOffDate)}</Typography>
+                            </Box>
+                            <Typography className="approval-weekoff-swap-arrow" aria-label="swaps with">↔</Typography>
+                            <Box className="approval-weekoff-swap-person">
+                                <Typography className="approval-weekoff-swap-name">{targetName}</Typography>
+                                <Typography className="approval-weekoff-swap-label">Their scheduled day off</Typography>
+                                <Typography className="approval-weekoff-swap-date">{formatDate(swap?.targetOffDate)}</Typography>
+                                {colleagueAccepted && <Typography className="approval-weekoff-swap-acceptance">Accepted the swap</Typography>}
+                            </Box>
+                        </Box>
+                        {colleagueAccepted && (
+                            <Typography className="approval-weekoff-swap-acceptance-note">
+                                Colleague acceptance: {targetName} accepted{colleagueAcceptedOn ? ` on ${formatDate(colleagueAcceptedOn)}` : ""}.
+                            </Typography>
+                        )}
+                    </>
+                ) : (
+                    <>
+                        <Box className="approval-weekoff-swap-participants">
+                            <Box className="approval-weekoff-swap-person">
+                                <Typography className="approval-weekoff-swap-label">Employee on this approval</Typography>
+                                <Typography className="approval-weekoff-swap-name">{requesterName}</Typography>
+                            </Box>
+                            <Typography className="approval-weekoff-swap-arrow" aria-label="swaps dates with">↔</Typography>
+                            <Box className="approval-weekoff-swap-person">
+                                <Typography className="approval-weekoff-swap-label">Swap partner</Typography>
+                                <Typography className="approval-weekoff-swap-name">Not provided by the Approval API</Typography>
+                            </Box>
+                        </Box>
+                        <Typography className="approval-weekoff-swap-note">
+                            Requested off dates: {formatDate(request?.fromDate)} ↔ {formatDate(request?.toDate)}. The partner name and the date-to-person pairing will appear when the API returns the swap record.
+                        </Typography>
+                        <Typography className="approval-weekoff-swap-note">
+                            Colleague acceptance is not included in the current Approval API response.
+                        </Typography>
+                    </>
+                )}
+                {targetName && (
+                    <Typography className="approval-weekoff-swap-note">
+                        If approved, these employees will exchange the displayed days off.
+                    </Typography>
+                )}
+                {swap?.reason && (
+                    <Typography className="approval-weekoff-swap-reason">
+                        <strong>Reason:</strong> {swap.reason}
+                    </Typography>
+                )}
+            </Box>
+        );
+    };
+
     // ========================================================
     // STATUS CLASS
     // ========================================================
@@ -2453,7 +2525,9 @@ const response =
 
                                 </MuiLayoutBox>
 
-                                <MuiLayoutBox className="approval-detail-item" component="div">
+                                {isWeekOffSwapRequest(selectedRequest) && renderWeekOffSwapSummary(selectedRequest)}
+
+                                {!isWeekOffSwapRequest(selectedRequest) && <MuiLayoutBox className="approval-detail-item" component="div">
 
                                     <MuiText component="span" variant="inherit">
                                         Employee
@@ -2467,17 +2541,17 @@ const response =
                                         }
                                     </MuiText>
 
-                                </MuiLayoutBox>
+                                </MuiLayoutBox>}
 
-                                <MuiLayoutBox className="approval-detail-item" component="div">
+                                {!isWeekOffSwapRequest(selectedRequest) && <MuiLayoutBox className="approval-detail-item" component="div">
                                     <MuiText component="span" variant="inherit">From Date</MuiText>
                                     <MuiText component="strong" variant="inherit">{formatDate(selectedRequest.fromDate)}</MuiText>
-                                </MuiLayoutBox>
+                                </MuiLayoutBox>}
 
-                                <MuiLayoutBox className="approval-detail-item" component="div">
+                                {!isWeekOffSwapRequest(selectedRequest) && <MuiLayoutBox className="approval-detail-item" component="div">
                                     <MuiText component="span" variant="inherit">To Date</MuiText>
                                     <MuiText component="strong" variant="inherit">{formatDate(selectedRequest.toDate)}</MuiText>
-                                </MuiLayoutBox>
+                                </MuiLayoutBox>}
 
                                 <MuiLayoutBox className="approval-detail-item" component="div">
 
@@ -2742,6 +2816,8 @@ const response =
                                 className="approval-action-details-grid"
                             >
 
+                                {isWeekOffSwapRequest(selectedRequest) && renderWeekOffSwapSummary(selectedRequest)}
+
                                 <Box
                                     className="approval-action-detail"
                                 >
@@ -2760,7 +2836,7 @@ const response =
 
                                 </Box>
 
-                                <Box
+                                {!isWeekOffSwapRequest(selectedRequest) && <Box
                                     className="approval-action-detail"
                                 >
 
@@ -2780,17 +2856,17 @@ const response =
                                         }
                                     </Typography>
 
-                                </Box>
+                                </Box>}
 
-                                <Box className="approval-action-detail">
+                                {!isWeekOffSwapRequest(selectedRequest) && <Box className="approval-action-detail">
                                     <Typography className="approval-action-detail-label">From Date</Typography>
                                     <Typography className="approval-action-detail-value">{formatDate(selectedRequest.fromDate)}</Typography>
-                                </Box>
+                                </Box>}
 
-                                <Box className="approval-action-detail">
+                                {!isWeekOffSwapRequest(selectedRequest) && <Box className="approval-action-detail">
                                     <Typography className="approval-action-detail-label">To Date</Typography>
                                     <Typography className="approval-action-detail-value">{formatDate(selectedRequest.toDate)}</Typography>
-                                </Box>
+                                </Box>}
 
                                 <Box className="approval-action-detail">
                                     <Typography className="approval-action-detail-label">Submitted On</Typography>
