@@ -37,7 +37,7 @@ function AddDesignation({
     user,
     profile,
     employeeId,
-    employeeCode,
+    AzureEmployeeId,
     employeeName,
     isAuthenticated,
     profileLoading,
@@ -62,15 +62,15 @@ function AddDesignation({
 
 
   // =========================================================
-  // NORMALIZE EMPLOYEE CODE
+  // NORMALIZE Employee ID
   // =========================================================
 
   const currentEmployeeCode =
-    employeeCode ??
-    profile?.employeeCode ??
-    profile?.EmployeeCode ??
-    user?.employeeCode ??
-    user?.EmployeeCode ??
+    AzureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
     null;
 
 
@@ -148,7 +148,7 @@ function AddDesignation({
       );
 
       console.log(
-        "EmployeeCode:",
+        "AzureEmployeeId:",
         currentEmployeeCode
       );
 
@@ -328,7 +328,7 @@ function AddDesignation({
     );
 
     console.log(
-      "Created By EmployeeCode:",
+      "Created By AzureEmployeeId:",
       currentEmployeeCode
     );
 
@@ -501,7 +501,7 @@ function AddDesignation({
 
             {" • "}
 
-            Employee Code:{" "}
+            Employee ID:{" "}
             {currentEmployeeCode ??
               "Not available"}
           </Typography>

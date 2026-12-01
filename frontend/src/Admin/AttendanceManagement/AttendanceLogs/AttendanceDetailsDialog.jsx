@@ -43,8 +43,8 @@ export default function AttendanceDetailsDialog({ open, onClose, attendance }) {
             </Grid>
 
             <Grid size={{ xs: 12, md: 6 }}>
-              <MuiLayoutBox component="label">Employee Code</MuiLayoutBox>
-              <MuiText component="p" variant="body1">{attendance.employeeCode || "-"}</MuiText>
+              <MuiLayoutBox component="label">Employee ID</MuiLayoutBox>
+              <MuiText component="p" variant="body1">{attendance.AzureEmployeeId || "-"}</MuiText>
             </Grid>
 
             <Grid size={{ xs: 12, md: 6 }}>

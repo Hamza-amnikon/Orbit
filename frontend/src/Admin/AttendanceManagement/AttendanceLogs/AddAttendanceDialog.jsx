@@ -24,7 +24,7 @@ export default function AddAttendanceDialog({ open, onClose, onSaved }) {
 
     azureEmployeeId: "",
 
-
+    AzureEmployeeId: "",
 
     employeeName: "",
 
@@ -77,6 +77,8 @@ export default function AddAttendanceDialog({ open, onClose, onSaved }) {
       console.log("Status:", error.response?.status);
 
       console.log("Response:", error.response?.data);
+
+      console.log("Payload:", payload);
     } finally {
       setEmployeeLoading(false);
     }
@@ -106,8 +108,9 @@ const handleChange = (e) => {
 
       employeeId: selectedEmployee.employeeId,
 
-      azureEmployeeId: selectedEmployee.azureEmployeeId ?? selectedEmployee.AzureEmployeeId,
+      azureEmployeeId: selectedEmployee.azureEmployeeId,
 
+      AzureEmployeeId: selectedEmployee.AzureEmployeeId,
 
       employeeName: selectedEmployee.employeeName,
 
@@ -237,6 +240,7 @@ const handleChange = (e) => {
 
         azureEmployeeId: form.azureEmployeeId,
 
+        AzureEmployeeId: form.AzureEmployeeId,
 
         employeeName: form.employeeName,
 
@@ -274,6 +278,8 @@ const handleChange = (e) => {
       console.log("Status:", error.response?.status);
 
       console.log("Response:", error.response?.data);
+
+      console.log("Payload:", payload);
     }
   };
 
@@ -313,7 +319,7 @@ const handleChange = (e) => {
                     key={employee.employeeId}
                     value={employee.employeeId}
                   >
-                    {employee.azureEmployeeId ?? employee.AzureEmployeeId}
+                    {employee.AzureEmployeeId}
                     {" - "}
                     {employee.employeeName}
                   </MenuItem>

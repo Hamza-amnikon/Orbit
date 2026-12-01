@@ -1055,18 +1055,18 @@ export function AuthProvider({ children }) {
 
     /*
     =========================================================
-    CURRENT EMPLOYEE CODE
+    CURRENT Employee ID
     =========================================================
     */
 
-    const employeeCode =
+    const AzureEmployeeId =
 
-        profile?.employeeCode ??
-        profile?.EmployeeCode ??
-        profile?.employeeCODE ??
+        profile?.AzureEmployeeId ??
+        profile?.AzureEmployeeId ??
+        profile?.AzureEmployeeId ??
 
-        user?.employeeCode ??
-        user?.EmployeeCode ??
+        user?.AzureEmployeeId ??
+        user?.AzureEmployeeId ??
 
         null;
 
@@ -1986,7 +1986,7 @@ export function AuthProvider({ children }) {
 
                 employeeId,
 
-                employeeCode,
+                AzureEmployeeId,
 
                 employeeName,
 

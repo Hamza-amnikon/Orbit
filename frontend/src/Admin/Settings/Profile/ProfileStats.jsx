@@ -18,7 +18,6 @@ function ProfileStats({ profile }) {
     const [attendanceValue, setAttendanceValue] = useState("—");
     const [leaveValue, setLeaveValue] = useState("—");
     const todayKey = attendanceDateKey(new Date());
-    const [currentYear, currentMonth] = todayKey.slice(0, 7).split("-").map(Number);
     const employeeId = profile?.employeeId ?? profile?.EmployeeId ?? profile?.employeeID ?? profile?.EmployeeID;
     const joinDate = profile?.joiningDate ?? profile?.JoiningDate ?? profile?.joinDate ?? profile?.JoinDate;
     const attendanceMonthLabel = new Intl.DateTimeFormat(undefined, {
@@ -57,9 +56,9 @@ function ProfileStats({ profile }) {
 
     const experience = (() => {
         if (!joinDate) return "—";
-        const started = attendanceDateKey(joinDate);
-        if (!started) return "—";
-        const months = Math.max(0, (currentYear - Number(started.slice(0, 4))) * 12 + currentMonth - Number(started.slice(5, 7)));
+        const started = new Date(joinDate);
+        if (Number.isNaN(started.getTime())) return "—";
+        const months = Math.max(0, (new Date().getFullYear() - started.getFullYear()) * 12 + new Date().getMonth() - started.getMonth());
         const years = Math.floor(months / 12);
         const remainingMonths = months % 12;
         return years ? `${years} ${years === 1 ? "Year" : "Years"}` : `${remainingMonths} ${remainingMonths === 1 ? "Month" : "Months"}`;

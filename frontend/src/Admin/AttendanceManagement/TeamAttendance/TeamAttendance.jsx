@@ -29,7 +29,6 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import dayjs from "dayjs";
 import Groups2RoundedIcon from "@mui/icons-material/Groups2Rounded";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
-import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
@@ -40,7 +39,6 @@ import HierarchyService from "../services/HierarchyService";
 import { exportRowsToExcel } from "../../../utils/exportExcel";
 import { getAttendanceStatusForDuration } from "../AttendanceLogs/attendanceRules";
 import { attendanceCalendarDate, attendanceDateKey } from "../attendanceDate";
-import EditAttendanceDialog from "../AttendanceLogs/EditAttendanceDialog";
 import "./TeamAttendance.css";
 
 const TEAM_ROUTE = "/attendance/team-logs";
@@ -107,8 +105,6 @@ export default function TeamAttendance() {
   const canView = hasPermission(TEAM_ROUTE, "view") || hasPermission(EXISTING_LOGS_ROUTE, "view");
   const canExport = hasPermission(TEAM_ROUTE, "export") || hasPermission(EXISTING_LOGS_ROUTE, "export");
 
-  const canEdit = hasPermission(TEAM_ROUTE, "edit") || hasPermission(EXISTING_LOGS_ROUTE, "edit");
-
   const [rows, setRows] = useState([]);
   const [memberCount, setMemberCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -118,8 +114,6 @@ export default function TeamAttendance() {
   const [status, setStatus] = useState("");
   const [month, setMonth] = useState(currentMonth);
   const [date, setDate] = useState("");
-  const [editingAttendance, setEditingAttendance] = useState(null);
-  const [saveMessage, setSaveMessage] = useState("");
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
@@ -195,7 +189,7 @@ export default function TeamAttendance() {
       const rowDate = valueOf(row, "attendanceDate", "AttendanceDate");
       const searchable = [
         valueOf(row, "employeeName", "EmployeeName"),
-        valueOf(row, "employeeCode", "EmployeeCode"),
+        valueOf(row, "AzureEmployeeId", "AzureEmployeeId"),
         valueOf(row, "azureEmployeeId", "AzureEmployeeId"),
         valueOf(row, "department", "Department"),
         valueOf(row, "designation", "Designation"),
@@ -224,7 +218,7 @@ export default function TeamAttendance() {
 
   const exportTeamAttendance = async () => {
     await exportRowsToExcel(filteredRows, [
-      ["Employee ID", (row) => valueOf(row, "azureEmployeeId", "AzureEmployeeId") || valueOf(row, "employeeCode", "EmployeeCode") || ""],
+      ["Employee ID", (row) => valueOf(row, "azureEmployeeId", "AzureEmployeeId") || valueOf(row, "AzureEmployeeId", "AzureEmployeeId") || ""],
       ["Employee", (row) => valueOf(row, "employeeName", "EmployeeName") || ""],
       ["Department", (row) => valueOf(row, "department", "Department") || ""],
       ["Designation", (row) => valueOf(row, "designation", "Designation") || ""],
@@ -259,8 +253,6 @@ export default function TeamAttendance() {
       </Box>
 
       {error && <Alert severity="error" className="team-attendance-alert">{error}</Alert>}
-
-      {saveMessage && <Alert severity="success" className="team-attendance-alert" onClose={() => setSaveMessage("")}>{saveMessage}</Alert>}
 
       <Grid container spacing={2} className="team-attendance-summary">
         <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
@@ -366,12 +358,12 @@ export default function TeamAttendance() {
           <TableContainer className="team-attendance-table-wrap">
             <Table className="team-attendance-table" aria-label="Team attendance records">
               <TableHead><TableRow>
-                <TableCell>Employee</TableCell><TableCell>Department</TableCell><TableCell>Date</TableCell><TableCell>Shift</TableCell><TableCell>Check in</TableCell><TableCell>Check out</TableCell><TableCell>Working hours</TableCell><TableCell>Status</TableCell>{canEdit && <TableCell>Action</TableCell>}
+                <TableCell>Employee</TableCell><TableCell>Department</TableCell><TableCell>Date</TableCell><TableCell>Shift</TableCell><TableCell>Check in</TableCell><TableCell>Check out</TableCell><TableCell>Working hours</TableCell><TableCell>Status</TableCell>
               </TableRow></TableHead>
               <TableBody>{visibleRows.map((row, index) => {
                 const rowId = valueOf(row, "attendanceId", "AttendanceId") ?? `${valueOf(row, "employeeId", "EmployeeId")}-${valueOf(row, "attendanceDate", "AttendanceDate")}-${index}`;
                 const name = valueOf(row, "employeeName", "EmployeeName") || "Employee";
-                const employeeRef = valueOf(row, "azureEmployeeId", "AzureEmployeeId") || valueOf(row, "employeeCode", "EmployeeCode") || `#${valueOf(row, "employeeId", "EmployeeId") ?? "—"}`;
+                const employeeRef = valueOf(row, "azureEmployeeId", "AzureEmployeeId") || valueOf(row, "AzureEmployeeId", "AzureEmployeeId") || `#${valueOf(row, "employeeId", "EmployeeId") ?? "—"}`;
                 return <TableRow key={rowId} hover>
                   <TableCell><Box className="team-attendance-employee"><Box className="team-attendance-avatar">{String(name).slice(0, 1).toUpperCase()}</Box><Box><Typography className="team-attendance-employee-name">{name}</Typography><Typography className="team-attendance-employee-id">{employeeRef}</Typography></Box></Box></TableCell>
                   <TableCell>{valueOf(row, "department", "Department") || "—"}</TableCell>
@@ -381,7 +373,6 @@ export default function TeamAttendance() {
                   <TableCell>{formatTime(valueOf(row, "checkOut", "CheckOut"))}</TableCell>
                   <TableCell className="team-attendance-hours">{valueOf(row, "totalHours", "TotalHours") || "—"}</TableCell>
                   <TableCell><Chip size="small" label={row.status || "Unknown"} color={statusColor(row.status)} className={`team-attendance-status status-${normalizeStatus(row.status)}`} /></TableCell>
-                  {canEdit && <TableCell><Button className="team-attendance-edit" size="small" startIcon={<EditRoundedIcon />} onClick={() => { setSaveMessage(""); setEditingAttendance(row); }} disabled={!Number(valueOf(row, "attendanceId", "AttendanceId"))} aria-label={`Edit attendance for ${name} on ${formatDate(valueOf(row, "attendanceDate", "AttendanceDate"))}`}>Edit</Button></TableCell>}
                 </TableRow>;
               })}</TableBody>
             </Table>
@@ -403,17 +394,6 @@ export default function TeamAttendance() {
           />
         )}
       </Paper>
-      {canEdit && <EditAttendanceDialog
-        open={Boolean(editingAttendance)}
-        attendance={editingAttendance}
-        updatedBy={`Manager ${employeeId}`}
-        onClose={() => setEditingAttendance(null)}
-        onUpdated={() => {
-          setEditingAttendance(null);
-          setSaveMessage("Team attendance updated.");
-          setRefreshVersion((version) => version + 1);
-        }}
-      />}
     </Box>
   );
 }

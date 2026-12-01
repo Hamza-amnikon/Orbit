@@ -103,7 +103,7 @@ function EmployeeForm({
   const {
     profile,
     employeeId,
-    AzureEmployeeId: loggedInAzureEmployeeId,
+    AzureEmployeeId: loggedInEmployeeCode,
     employeeName,
     email: loggedInEmail,
     isAuthenticated,
@@ -122,12 +122,12 @@ function EmployeeForm({
 
 
   // =====================================================
-  // CURRENT EMPLOYEE CODE
+  // CURRENT Employee ID
   // =====================================================
 
-  const currentAzureEmployeeId =
-    loggedInAzureEmployeeId ??
-    profile?.azureEmployeeId ??
+  const currentEmployeeCode =
+    loggedInEmployeeCode ??
+    profile?.AzureEmployeeId ??
     profile?.AzureEmployeeId ??
     AzureEmployeeId ??
     "Auto Generated";
@@ -224,7 +224,7 @@ function EmployeeForm({
 
     console.log(
       "Logged-in AzureEmployeeId:",
-      currentAzureEmployeeId
+      currentEmployeeCode
     );
 
     console.log(

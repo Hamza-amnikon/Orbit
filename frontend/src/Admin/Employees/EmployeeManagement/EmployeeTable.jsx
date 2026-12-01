@@ -1,13 +1,16 @@
 import { MuiTableBodyMigration, MuiTableCellMigration, MuiTableHeadMigration, MuiTableMigration, MuiTableRowMigration } from "../../../components/ui/MuiCompat.jsx";
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import "./EmployeeTable.css";
 
 import {
   IconButton,
   Tooltip,
+  TextField,
+  InputAdornment,
 } from "@mui/material";
 
 import {
+  Search,
   Edit,
   Delete,
 } from "@mui/icons-material";
@@ -63,14 +66,14 @@ function EmployeeTable({
 
 
   // =====================================================
-  // CURRENT EMPLOYEE CODE
+  // CURRENT Employee ID
   // =====================================================
 
-  const currentAzureEmployeeId =
+  const currentEmployeeCode =
     AzureEmployeeId ??
-    profile?.azureEmployeeId ??
     profile?.AzureEmployeeId ??
-    user?.azureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
     user?.AzureEmployeeId ??
     null;
 
@@ -89,6 +92,12 @@ function EmployeeTable({
     user?.EmployeeName ??
     "Employee";
 
+
+  // =====================================================
+  // SEARCH
+  // =====================================================
+
+  const [search, setSearch] = useState("");
 
 
   // =====================================================
@@ -117,7 +126,7 @@ function EmployeeTable({
 
     console.log(
       "AzureEmployeeId:",
-      currentAzureEmployeeId
+      currentEmployeeCode
     );
 
     console.log(
@@ -132,9 +141,87 @@ function EmployeeTable({
   }, [
     isAuthenticated,
     currentEmployeeId,
-    currentAzureEmployeeId,
+    currentEmployeeCode,
     currentEmployeeName,
   ]);
+
+
+  // =====================================================
+  // FILTER EMPLOYEES
+  // =====================================================
+
+  const filteredEmployees =
+    employees.filter((emp) => {
+
+      const keyword =
+        search
+          .toLowerCase()
+          .trim();
+
+
+      if (!keyword) {
+        return true;
+      }
+
+
+      return (
+
+        emp.employeeName
+          ?.toLowerCase()
+          .includes(keyword)
+
+        ||
+
+        emp.AzureEmployeeId
+          ?.toLowerCase()
+          .includes(keyword)
+
+        ||
+
+        emp.email
+          ?.toLowerCase()
+          .includes(keyword)
+
+        ||
+
+        emp.department
+          ?.toLowerCase()
+          .includes(keyword)
+
+        ||
+
+        emp.designation
+          ?.toLowerCase()
+          .includes(keyword)
+
+        ||
+
+        emp.mobile
+          ?.toLowerCase()
+          .includes(keyword)
+
+        ||
+
+        emp.gender
+          ?.toLowerCase()
+          .includes(keyword)
+
+        ||
+
+        emp.status
+          ?.toLowerCase()
+          .includes(keyword)
+
+        ||
+
+        emp.azureEmployeeId
+          ?.toString()
+          .toLowerCase()
+          .includes(keyword)
+
+      );
+
+    });
 
 
   // =====================================================
@@ -179,7 +266,7 @@ function EmployeeTable({
 
     console.log(
       "Updated By AzureEmployeeId:",
-      currentAzureEmployeeId
+      currentEmployeeCode
     );
 
     console.log(
@@ -252,7 +339,7 @@ function EmployeeTable({
 
     console.log(
       "Deleted By AzureEmployeeId:",
-      currentAzureEmployeeId
+      currentEmployeeCode
     );
 
     console.log(
@@ -317,7 +404,7 @@ function EmployeeTable({
         <MuiLayoutBox className="employee-table-count" component="div">
 
           <MuiText component="span" variant="inherit">
-            {employees.length}
+            {filteredEmployees.length}
           </MuiText>
 
           Employees
@@ -394,7 +481,7 @@ function EmployeeTable({
 
           <MuiTableBodyMigration>
 
-            {employees.length === 0 ? (
+            {filteredEmployees.length === 0 ? (
 
               <MuiTableRowMigration>
 
@@ -411,7 +498,7 @@ function EmployeeTable({
 
             ) : (
 
-              employees.map(
+              filteredEmployees.map(
                 (emp) => (
 
                   <MuiTableRowMigration

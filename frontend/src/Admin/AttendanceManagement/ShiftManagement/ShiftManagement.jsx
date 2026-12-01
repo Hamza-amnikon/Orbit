@@ -3,7 +3,6 @@ import "./ShiftManagement.css";
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { formatIndiaDate, indiaDateKey } from "../../../utils/indiaTime";
 
 import {
   TextField,
@@ -216,7 +215,7 @@ export default function ShiftManagement() {
   const handleExport = async () => {
     try {
       await exportRowsToExcel(filteredEmployees, [
-        ["Employee ID", (row) => row.azureEmployeeId || row.employeeCode || ""], ["Employee", "employeeName"],
+        ["Employee ID", (row) => row.azureEmployeeId || row.AzureEmployeeId || ""], ["Employee", "employeeName"],
         ["Department", "department"], ["Designation", "designation"], ["Shift", (row) => row.shiftName || row.shift || ""],
         ["From Date", "fromDate"], ["To Date", "toDate"], ["Weekly Off 1", "weeklyOff1"], ["Weekly Off 2", "weeklyOff2"], ["Status", "status"],
       ], "Shift-Assignments.xlsx", "Shift Assignments");
@@ -231,8 +230,12 @@ export default function ShiftManagement() {
      DASHBOARD COUNTS
   =========================================================== */
 
-  const todayName = formatIndiaDate(new Date(), "en-US", { weekday: "long" });
-  const currentDate = indiaDateKey();
+  const todayName = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+  });
+
+  const today = new Date();
+  const currentDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const periodOf = (assignment) => assignment.toDate < currentDate
     ? "Previous"
     : assignment.fromDate > currentDate ? "Upcoming" : "Current";
@@ -286,7 +289,7 @@ export default function ShiftManagement() {
     const searchMatch =
       keyword === "" ||
       String(item.employeeName || "").toLowerCase().includes(keyword) ||
-      String(item.employeeCode || item.azureEmployeeId || "").toLowerCase().includes(keyword) ||
+      String(item.AzureEmployeeId || item.azureEmployeeId || "").toLowerCase().includes(keyword) ||
       String(item.department || "").toLowerCase().includes(keyword) ||
       String(item.designation || "").toLowerCase().includes(keyword);
 

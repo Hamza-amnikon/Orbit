@@ -1,6 +1,5 @@
 import { MuiButtonMigration, MuiInputMigration, MuiTableBodyMigration, MuiTableCellMigration, MuiTableHeadMigration, MuiTableMigration, MuiTableRowMigration } from "../../../../components/ui/MuiCompat.jsx";
 import React, { useEffect, useMemo, useState } from "react";
-import { indiaCalendarDate, indiaDateKey } from "../../../../utils/indiaTime";
 import "./Leave.css";
 
 import DashboardIcon from "@mui/icons-material/Dashboard";
@@ -79,7 +78,7 @@ const [employeeShifts, setEmployeeShifts] = useState([]);
 
     // Calendar month
     const [calendarMonth, setCalendarMonth] =
-        useState(() => indiaCalendarDate());
+        useState(new Date());
 
 
     // =========================================================
@@ -184,7 +183,7 @@ const [employeeShifts, setEmployeeShifts] = useState([]);
                     employee?.azureEmployeeID;
 
                 const profileCode =
-                    employee?.employeeCode;
+                    employee?.AzureEmployeeId;
 
                 const profileName =
                     employee?.displayName ||
@@ -205,7 +204,7 @@ const [employeeShifts, setEmployeeShifts] = useState([]);
                    ONLY ACTIVE / CURRENT SHIFT ASSIGNMENTS
                    ================================================= */
 
-                const today = indiaCalendarDate();
+                const today = new Date();
 
                 const todayOnly = new Date(
                     today.getFullYear(),
@@ -304,11 +303,11 @@ const [employeeShifts, setEmployeeShifts] = useState([]);
                                 score += 200;
                             }
 
-                            // Employee Code
+                            // Employee ID
                             if (
                                 profileCode &&
                                 normalizeIdentity(
-                                    shift?.employeeCode
+                                    shift?.AzureEmployeeId
                                 ) ===
                                     normalizeIdentity(
                                         profileCode
@@ -982,7 +981,8 @@ const [employeeShifts, setEmployeeShifts] = useState([]);
             return [];
         }
 
-        const now = indiaDateKey();
+        const now =
+            new Date();
 
 
         // ---------------------------------------------------------
@@ -994,7 +994,23 @@ const [employeeShifts, setEmployeeShifts] = useState([]);
             return leaves.filter(
                 (leave) => {
 
-                    return Boolean(leave.appliedDate) && indiaDateKey(leave.appliedDate).slice(0, 4) === now.slice(0, 4);
+                    const date =
+                        new Date(
+                            leave.appliedDate
+                        );
+
+                    if (
+                        isNaN(
+                            date.getTime()
+                        )
+                    ) {
+                        return false;
+                    }
+
+                    return (
+                        date.getFullYear() ===
+                        now.getFullYear()
+                    );
                 }
             );
         }
@@ -1006,15 +1022,40 @@ const [employeeShifts, setEmployeeShifts] = useState([]);
 
         if (period === "Last Month") {
 
-            const [year, month] = now.split("-").map(Number);
-            const lastMonth = new Date(Date.UTC(year, month - 2, 1)).toISOString().slice(0, 7);
-            const nextMonth = now.slice(0, 7);
+            const lastMonth =
+                new Date(
+                    now.getFullYear(),
+                    now.getMonth() - 1,
+                    1
+                );
+
+            const nextMonth =
+                new Date(
+                    now.getFullYear(),
+                    now.getMonth(),
+                    1
+                );
 
             return leaves.filter(
                 (leave) => {
 
-                    const monthKey = leave.appliedDate ? indiaDateKey(leave.appliedDate).slice(0, 7) : "";
-                    return monthKey >= lastMonth && monthKey < nextMonth;
+                    const date =
+                        new Date(
+                            leave.appliedDate
+                        );
+
+                    if (
+                        isNaN(
+                            date.getTime()
+                        )
+                    ) {
+                        return false;
+                    }
+
+                    return (
+                        date >= lastMonth &&
+                        date < nextMonth
+                    );
                 }
             );
         }
@@ -1027,7 +1068,25 @@ const [employeeShifts, setEmployeeShifts] = useState([]);
         return leaves.filter(
             (leave) => {
 
-                return Boolean(leave.appliedDate) && indiaDateKey(leave.appliedDate).slice(0, 7) === now.slice(0, 7);
+                const date =
+                    new Date(
+                        leave.appliedDate
+                    );
+
+                if (
+                    isNaN(
+                        date.getTime()
+                    )
+                ) {
+                    return false;
+                }
+
+                return (
+                    date.getMonth() ===
+                    now.getMonth() &&
+                    date.getFullYear() ===
+                    now.getFullYear()
+                );
             }
         );
 
@@ -1165,20 +1224,29 @@ const [employeeShifts, setEmployeeShifts] = useState([]);
     const employeesOnLeave =
         useMemo(() => {
 
-            const today = indiaDateKey();
+            const today =
+                new Date();
 
             return filteredLeaves.filter(
                 (leave) => {
 
-                    const from = leave.fromDate ? indiaDateKey(leave.fromDate) : "";
-                    const to = leave.toDate ? indiaDateKey(leave.toDate) : "";
+                    const from =
+                        new Date(
+                            leave.fromDate
+                        );
+
+                    const to =
+                        new Date(
+                            leave.toDate
+                        );
 
                     return (
                         String(
                             leave.status
                         ).toLowerCase() ===
                         "approved" &&
-                        from && to && from <= today && to >= today
+                        from <= today &&
+                        to >= today
                     );
                 }
             ).length;
@@ -1321,8 +1389,12 @@ const [employeeShifts, setEmployeeShifts] = useState([]);
     // LEAVE DATE RANGE
     // =========================================================
 
-    const today = indiaCalendarDate();
-    const todayString = indiaDateKey();
+    const today = new Date();
+
+    const todayString =
+        today
+            .toISOString()
+            .split("T")[0];
 
     // Allow leave to be applied up to 7 calendar days back.
     const oneWeekBackDate = new Date(today);
@@ -1330,11 +1402,10 @@ const [employeeShifts, setEmployeeShifts] = useState([]);
         oneWeekBackDate.getDate() - 7
     );
 
-    const minLeaveDate = new Date(Date.UTC(
-        oneWeekBackDate.getFullYear(),
-        oneWeekBackDate.getMonth(),
-        oneWeekBackDate.getDate()
-    )).toISOString().slice(0, 10);
+    const minLeaveDate =
+        oneWeekBackDate
+            .toISOString()
+            .split("T")[0];
 
 
     // =========================================================
@@ -1855,7 +1926,7 @@ return null;
     const goToday = () => {
 
         setCalendarMonth(
-            indiaCalendarDate()
+            new Date()
         );
     };
 

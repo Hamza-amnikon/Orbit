@@ -56,9 +56,9 @@ export default function DeleteAttendanceDialog({
           </MuiLayoutBox>
 
           <MuiLayoutBox className="delete-row" component="div">
-            <MuiLayoutBox component="label">Employee Code</MuiLayoutBox>
+            <MuiLayoutBox component="label">Employee ID</MuiLayoutBox>
 
-            <MuiText component="span" variant="inherit">{attendance.employeeCode || "-"}</MuiText>
+            <MuiText component="span" variant="inherit">{attendance.AzureEmployeeId || "-"}</MuiText>
           </MuiLayoutBox>
 
           <MuiLayoutBox className="delete-row" component="div">
