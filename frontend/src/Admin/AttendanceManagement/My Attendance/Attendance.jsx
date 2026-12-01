@@ -45,6 +45,7 @@ import {
     MoreHorizOutlined,
     WeekendOutlined,
     HistoryOutlined,
+    SwapHorizRounded,
 } from "@mui/icons-material";
 
 import { getProfile } from "../../Services/ProfileService";
@@ -54,7 +55,6 @@ import { Box as MuiLayoutBox, Typography as MuiText } from "@mui/material";
 import { exportRowsToExcel } from "../../../utils/exportExcel";
 import { getAttendanceStatusForDuration } from "../AttendanceLogs/attendanceRules";
 import { attendanceCalendarDate, attendanceDateKey } from "../attendanceDate";
-import { formatIndiaDate } from "../../../utils/indiaTime";
 import { getAttendanceSummaryStatus } from "../attendanceSummary";
 
 const emptyHistoryFilters = { from: "", to: "", status: "" };
@@ -62,10 +62,10 @@ const calendarStatusLabels = {
     present: "Present",
     half: "Half Day",
     absent: "Absent",
+    weekend: "Weekly Off",
     leave: "Leave",
     holiday: "Holiday",
     wfh: "Work From Home",
-    weekend: "Weekly Off",
 };
 
 const getStatus = (item) => getAttendanceStatusForDuration(
@@ -153,7 +153,7 @@ function Attendance() {
     const handleExport = async () => {
         try {
             await exportRowsToExcel(attendance, [
-                ["Date", (row) => row.attendanceDate ? formatIndiaDate(row.attendanceDate, "en-GB") : ""],
+                ["Date", (row) => row.attendanceDate ? new Date(row.attendanceDate).toLocaleDateString("en-GB") : ""],
                 ["Shift", "shift"], ["Check In", "checkIn"], ["Check Out", "checkOut"], ["Total Hours", "totalHours"], ["Status", "status"],
             ], "My-Attendance.xlsx", "My Attendance");
         } catch (exportError) {
@@ -580,7 +580,6 @@ function Attendance() {
 
 
     const parseAttendanceCalendarDate = attendanceCalendarDate;
-
 
 
     const getDate = (item) => {
@@ -1117,6 +1116,14 @@ function Attendance() {
 
 
                 <Box className="attendance-header-actions">
+
+                    <Button
+                        variant="outlined"
+                        startIcon={<SwapHorizRounded />}
+                        onClick={() => navigate("/attendance/weekoff-swaps")}
+                    >
+                        Swap weekly off
+                    </Button>
 
                     <Button
                         variant="outlined"
@@ -1996,4 +2003,3 @@ function Attendance() {
 
 
 export default Attendance;
-

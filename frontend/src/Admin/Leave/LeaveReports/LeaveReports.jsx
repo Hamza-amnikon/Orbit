@@ -265,8 +265,8 @@ export default function LeaveReports() {
 
         return employees.find((employee) => {
             const employeeId = employee?.employeeId ?? employee?.id;
-            const employeeCode =
-                employee?.employeeCode ??
+            const AzureEmployeeId =
+                employee?.AzureEmployeeId ??
                 employee?.azureEmployeeId ??
                 employee?.azureId;
 
@@ -276,7 +276,7 @@ export default function LeaveReports() {
                     String(employeeId) === String(leaveEmployeeId)) ||
                 (leaveAzureEmployeeId !== null &&
                     leaveAzureEmployeeId !== undefined &&
-                    String(employeeCode) === String(leaveAzureEmployeeId))
+                    String(AzureEmployeeId) === String(leaveAzureEmployeeId))
             );
         });
     };

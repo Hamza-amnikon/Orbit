@@ -15,7 +15,6 @@ import {
 } from "@mui/material";
 
 import EmployeeService from "../services/EmployeeService";
-import { indiaDateKey } from "../../../utils/indiaTime";
 
 export default function AssignShiftDialog({
   open,
@@ -50,7 +49,6 @@ export default function AssignShiftDialog({
 
   const initialForm = {
     employeeId: "",
-    azureEmployeeId: "",
     AzureEmployeeId: "",
     employeeName: "",
     department: "",
@@ -92,8 +90,7 @@ export default function AssignShiftDialog({
 
   const nextPeriod = (assignment) => {
     if (!assignment?.toDate) return { fromDate: "", toDate: "" };
-    const [indiaYear, indiaMonth] = indiaDateKey().split("-").map(Number);
-    const now = new Date(indiaYear, indiaMonth - 1, 1);
+    const now = new Date();
     const firstOfNextMonth = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 1));
     const previousEnd = new Date(`${assignment.toDate}T00:00:00Z`);
     const dayAfterPreviousEnd = new Date(previousEnd);
@@ -117,7 +114,6 @@ export default function AssignShiftDialog({
       if (initialAssignment) {
         setForm({
           employeeId: initialAssignment.employeeId,
-          azureEmployeeId: initialAssignment.azureEmployeeId,
           AzureEmployeeId: initialAssignment.azureEmployeeId || initialAssignment.AzureEmployeeId || "",
           employeeName: initialAssignment.employeeName || "",
           department: initialAssignment.department || "",
@@ -180,9 +176,6 @@ export default function AssignShiftDialog({
 
           employeeId:
             employee.employeeId,
-
-          azureEmployeeId:
-            employee.azureEmployeeId,
 
           AzureEmployeeId:
             employee.azureEmployeeId || employee.AzureEmployeeId || "",

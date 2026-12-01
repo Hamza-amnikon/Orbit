@@ -3,7 +3,6 @@ import "./AttendanceLogs.css";
 
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { formatIndiaDate, indiaDateKey } from "../../../utils/indiaTime";
 import {
   Box,
   Grid,
@@ -73,7 +72,7 @@ export default function AttendanceLogs() {
 
   const [status, setStatus] = useState("");
 
-  const [date, setDate] = useState(() => indiaDateKey().slice(0, 7));
+  const [date, setDate] = useState(() => dayjs().format("YYYY-MM"));
   const [dayDate, setDayDate] = useState("");
 
   const [attendanceList, setAttendanceList] = useState([]);
@@ -163,7 +162,7 @@ export default function AttendanceLogs() {
     setSearch("");
     setShift("");
     setStatus("");
-    setDate(indiaDateKey().slice(0, 7));
+    setDate(dayjs().format("YYYY-MM"));
     setDayDate("");
   };
 
@@ -173,7 +172,7 @@ export default function AttendanceLogs() {
     const searchMatch =
       keyword === "" ||
       item.employeeName?.toLowerCase().includes(keyword) ||
-      item.employeeCode?.toLowerCase().includes(keyword) ||
+      item.AzureEmployeeId?.toLowerCase().includes(keyword) ||
       item.department?.toLowerCase().includes(keyword) ||
       item.designation?.toLowerCase().includes(keyword);
 
@@ -247,9 +246,9 @@ export default function AttendanceLogs() {
   const handleExport = async () => {
     try {
       await exportRowsToExcel(filteredAttendance, [
-        ["Employee ID", (row) => row.azureEmployeeId || row.employeeCode || ""],
+        ["Employee ID", (row) => row.azureEmployeeId || row.AzureEmployeeId || ""],
         ["Employee", "employeeName"], ["Department", "department"], ["Designation", "designation"],
-        ["Date", (row) => row.attendanceDate ? formatIndiaDate(row.attendanceDate, "en-GB") : ""],
+        ["Date", (row) => row.attendanceDate ? new Date(row.attendanceDate).toLocaleDateString("en-GB") : ""],
         ["Shift", "shift"], ["Check In", "checkIn"], ["Check Out", "checkOut"], ["Total Hours", "totalHours"], ["Status", "status"],
       ], "Attendance-Logs.xlsx", "Attendance Logs");
       setNotice({ open: true, severity: "success", message: `Exported ${filteredAttendance.length} attendance records.` });
@@ -489,7 +488,7 @@ export default function AttendanceLogs() {
                 views={["year", "month"]}
                 value={dayjs(`${date}-01`)}
                 onChange={(value) => {
-                  setDate(value?.isValid() ? value.format("YYYY-MM") : indiaDateKey().slice(0, 7));
+                  setDate(value?.isValid() ? value.format("YYYY-MM") : dayjs().format("YYYY-MM"));
                   setDayDate("");
                 }}
                 format="MMMM YYYY"

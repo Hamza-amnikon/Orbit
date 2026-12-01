@@ -12,7 +12,6 @@ import { useAuth } from "../../../context/AuthContext";
 import AttendanceService from "../../Services/AttendanceService";
 import LeaveService from "../../Services/LeaveService";
 import { getAttendanceStatusForDuration } from "../../AttendanceManagement/AttendanceLogs/attendanceRules";
-import { indiaDateKey } from "../../../utils/indiaTime";
 
 import {
     Alert,
@@ -328,7 +327,7 @@ const getStoredObjects = () => {
 const getIdentity = () => {
     const identity = {
         employeeId: null,
-        employeeCode: null,
+        AzureEmployeeId: null,
         name: null,
         email: null,
     };
@@ -350,12 +349,12 @@ const getIdentity = () => {
         identity.azure ||=
             extractEmployeeId(obj);
 
-        identity.employeeCode ||=
+        identity.AzureEmployeeId ||=
             getValue(
                 obj,
-                "employeeCode",
-                "EmployeeCode",
-                "employee_code"
+                "AzureEmployeeId",
+                "AzureEmployeeId",
+                "azure_employee_id"
             );
 
         identity.name ||=
@@ -585,9 +584,9 @@ const findEmployee = async (
             ? result.employees
             : [];
 
-        if (identity.employeeCode) {
+        if (identity.AzureEmployeeId) {
             const code = normalize(
-                identity.employeeCode
+                identity.AzureEmployeeId
             );
 
             const match =
@@ -596,8 +595,8 @@ const findEmployee = async (
                         normalize(
                             getValue(
                                 employee,
-                                "employeeCode",
-                                "EmployeeCode"
+                                "AzureEmployeeId",
+                                "AzureEmployeeId"
                             )
                         ) === code
                 );
@@ -790,12 +789,12 @@ function Payslips() {
 
     const [selectedYear, setSelectedYear] =
         useState(
-            Number(indiaDateKey().slice(0, 4))
+            new Date().getFullYear()
         );
 
     const [selectedMonth, setSelectedMonth] =
         useState(
-            Number(indiaDateKey().slice(5, 7))
+            new Date().getMonth() + 1
         );
 
     const [attendanceRecords, setAttendanceRecords] = useState([]);
@@ -1604,7 +1603,7 @@ function Payslips() {
                                         length: 5,
                                     },
                                     (_, i) =>
-                                        Number(indiaDateKey().slice(0, 4)) -
+                                        new Date().getFullYear() -
                                         i
                                 ).map(
                                     (year) => (

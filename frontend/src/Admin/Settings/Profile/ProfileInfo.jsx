@@ -21,8 +21,8 @@ function ProfileInfo({ profile }) {
             />
 
             {/* <InfoRow
-                label="Employee Code"
-                value={profile.employeeCode || "-"}
+                label="Employee ID"
+                value={profile.AzureEmployeeId || "-"}
             /> */}
 
             <InfoRow

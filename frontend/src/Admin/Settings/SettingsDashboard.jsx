@@ -531,7 +531,6 @@ export default function SettingsDashboard() {
 
                         <EmergencyContact
                             profile={profile}
-                            onUpdated={(contact) => setProfile((current) => ({ ...current, ...contact }))}
                         />
 
                     </MuiLayoutBox>
@@ -579,11 +578,11 @@ export default function SettingsDashboard() {
                 <MuiLayoutBox className="coming-soon-card" component="div">
 
                     <MuiText component="h2" variant="h5">
-                        Page is under construction
+                        Timeline
                     </MuiText>
 
                     <MuiText component="p" variant="body1">
-                        Your employee history and activities are being prepared. Please check back soon.
+                        Employee history and activities will appear here.
                     </MuiText>
 
                 </MuiLayoutBox>

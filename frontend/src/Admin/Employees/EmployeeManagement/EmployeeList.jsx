@@ -6,7 +6,6 @@ import * as XLSX from "xlsx";
 import EmployeeEditDialog from "./EmployeeEditDialog";
 import EmployeeTable from "./EmployeeTable";
 import "./EmployeeList.css";
-import { indiaDateKey } from "../../../utils/indiaTime";
 
 import {
   Add,
@@ -91,14 +90,14 @@ function EmployeeList() {
 
 
   // ==========================================
-  // CURRENT EMPLOYEE CODE
+  // CURRENT Employee ID
   // ==========================================
 
-  const currentAzureEmployeeId =
+  const currentEmployeeCode =
     AzureEmployeeId ??
-    profile?.azureEmployeeId ??
     profile?.AzureEmployeeId ??
-    user?.azureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
     user?.AzureEmployeeId ??
     null;
 
@@ -179,7 +178,7 @@ function EmployeeList() {
 
     console.log(
       "AzureEmployeeId:",
-      currentAzureEmployeeId
+      currentEmployeeCode
     );
 
     console.log(
@@ -199,7 +198,7 @@ function EmployeeList() {
   }, [
     isAuthenticated,
     currentEmployeeId,
-    currentAzureEmployeeId,
+    currentEmployeeCode,
     currentEmployeeName,
   ]);
 
@@ -393,7 +392,7 @@ function EmployeeList() {
 
     console.log(
       "Logged-in AzureEmployeeId:",
-      currentAzureEmployeeId
+      currentEmployeeCode
     );
 
     console.log(
@@ -488,7 +487,7 @@ function EmployeeList() {
 
     console.log(
       "Deleted By AzureEmployeeId:",
-      currentAzureEmployeeId
+      currentEmployeeCode
     );
 
     console.log(
@@ -641,8 +640,7 @@ function EmployeeList() {
               .includes(keyword) ||
 
             employee.AzureEmployeeId
-              ?.toString()
-              .toLowerCase()
+              ?.toLowerCase()
               .includes(keyword) ||
 
             employee.azureEmployeeId
@@ -758,7 +756,7 @@ function EmployeeList() {
 
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Employees");
-    const date = indiaDateKey();
+    const date = new Date().toISOString().slice(0, 10);
     XLSX.writeFile(workbook, `Spark_Employees_${date}.xlsx`);
   };
 
@@ -821,7 +819,7 @@ function EmployeeList() {
 
       console.log(
         "Requested By AzureEmployeeId:",
-        currentAzureEmployeeId
+        currentEmployeeCode
       );
 
       console.log(

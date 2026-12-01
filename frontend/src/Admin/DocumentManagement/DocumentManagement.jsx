@@ -132,8 +132,8 @@ function DocumentManagement() {
       const employeeId =
         document.employeeId ||
         document.EmployeeId ||
-        document.employeeCode ||
-        document.EmployeeCode ||
+        document.AzureEmployeeId ||
+        document.AzureEmployeeId ||
         document.employeeAzureId ||
         document.EmployeeAzureId ||
         "unknown-employee";
@@ -179,8 +179,8 @@ function DocumentManagement() {
       const employeeId =
         document.employeeId ||
         document.EmployeeId ||
-        document.employeeCode ||
-        document.EmployeeCode ||
+        document.AzureEmployeeId ||
+        document.AzureEmployeeId ||
         "";
 
       const employeeName =
@@ -348,23 +348,23 @@ function DocumentManagement() {
   const getEmployeeId = (document) =>
     document.employeeId ||
     document.EmployeeId ||
-    document.employeeCode ||
-    document.EmployeeCode ||
+    document.AzureEmployeeId ||
+    document.AzureEmployeeId ||
     "-";
 
   const getEmployeeName = (document) => {
     const employeeId =
       document.employeeId ||
       document.EmployeeId ||
-      document.employeeCode ||
-      document.EmployeeCode;
+      document.AzureEmployeeId ||
+      document.AzureEmployeeId;
 
     const employee = employees.find(
       (emp) =>
         String(emp.employeeId) === String(employeeId) ||
         String(emp.EmployeeId) === String(employeeId) ||
-        String(emp.employeeCode) === String(employeeId) ||
-        String(emp.EmployeeCode) === String(employeeId)
+        String(emp.AzureEmployeeId) === String(employeeId) ||
+        String(emp.AzureEmployeeId) === String(employeeId)
     );
 
     return (

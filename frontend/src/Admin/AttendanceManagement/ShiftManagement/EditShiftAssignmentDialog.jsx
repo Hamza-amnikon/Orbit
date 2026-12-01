@@ -15,6 +15,12 @@ import {
 } from "@mui/material";
 import { Typography as MuiText } from "@mui/material";
 
+export default function EditShiftAssignmentDialog({
+  open,
+  employee,
+  onClose,
+  onUpdate,
+}) {
   // =========================================================
   // SHIFT PRESETS
   // =========================================================
@@ -28,7 +34,8 @@ import { Typography as MuiText } from "@mui/material";
   //
   // Night shift crosses midnight.
   // =========================================================
-const SHIFT_TIMINGS = {
+
+  const SHIFT_TIMINGS = {
     Morning: {
       startTime: "05:00",
       endTime: "13:30",
@@ -49,14 +56,6 @@ const SHIFT_TIMINGS = {
       endTime: "06:00",
     },
   };
-
-
-export default function EditShiftAssignmentDialog({
-  open,
-  employee,
-  onClose,
-  onUpdate,
-}) {
 
   // =========================================================
   // FORM

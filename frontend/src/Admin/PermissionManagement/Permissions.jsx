@@ -2476,7 +2476,7 @@ const selectLoginPage = (permission) => {
     );
 
   const getEmployeeCode = (employee) =>
-    String(firstValue(employee, ["employeeCode", "EmployeeCode"], "-"));
+    String(firstValue(employee, ["AzureEmployeeId", "AzureEmployeeId"], "-"));
 
   const getEmployeeEmail = (employee) =>
     String(firstValue(employee, ["email", "Email"], "-"));

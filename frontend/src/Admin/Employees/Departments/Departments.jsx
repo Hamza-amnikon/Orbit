@@ -1,4 +1,3 @@
-import { indiaDateKey } from "../../../utils/indiaTime";
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx";
@@ -62,7 +61,7 @@ function Department() {
     user,
     profile,
     employeeId,
-    employeeCode,
+    AzureEmployeeId,
     employeeName,
     isAuthenticated,
     hasPermission,
@@ -95,11 +94,11 @@ function Department() {
 
 
   const currentEmployeeCode =
-    employeeCode ??
-    profile?.employeeCode ??
-    profile?.EmployeeCode ??
-    user?.employeeCode ??
-    user?.EmployeeCode ??
+    AzureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
     null;
 
 
@@ -172,7 +171,7 @@ function Department() {
     );
 
     console.log(
-      "EmployeeCode:",
+      "AzureEmployeeId:",
       currentEmployeeCode
     );
 
@@ -398,7 +397,7 @@ function Department() {
     ];
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Departments");
-    XLSX.writeFile(workbook, `Spark_Departments_${indiaDateKey()}.xlsx`);
+    XLSX.writeFile(workbook, `Spark_Departments_${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
 
 
@@ -447,7 +446,7 @@ function Department() {
     );
 
     console.log(
-      "Updated By EmployeeCode:",
+      "Updated By AzureEmployeeId:",
       currentEmployeeCode
     );
 
@@ -518,7 +517,7 @@ function Department() {
         );
 
         console.log(
-          "Deleted By EmployeeCode:",
+          "Deleted By AzureEmployeeId:",
           currentEmployeeCode
         );
 
@@ -622,7 +621,7 @@ function Department() {
         );
 
         console.log(
-          "Created By EmployeeCode:",
+          "Created By AzureEmployeeId:",
           currentEmployeeCode
         );
 
@@ -763,7 +762,7 @@ function Department() {
         );
 
         console.log(
-          "Updated By EmployeeCode:",
+          "Updated By AzureEmployeeId:",
           currentEmployeeCode
         );
 

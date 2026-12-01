@@ -274,7 +274,18 @@ function EmployeeEditDialog({
       // LOCATION
       // =====================================================
 
-      setLocation(data.location || "");
+      if (
+        data.locationId !== null &&
+        data.locationId !== undefined
+      ) {
+        setLocation(
+          String(data.locationId)
+        );
+      } else {
+        setLocation(
+          data.location || ""
+        );
+      }
 
       // =====================================================
       // JOINING DATE
@@ -486,8 +497,15 @@ function EmployeeEditDialog({
     }
 
     // -------------------------------------------------------
-    // Location state uses the name returned by the Employee API.
+    // FIND LOCATION
     // -------------------------------------------------------
+
+    const selectedLocation =
+      locations.find(
+        (item) =>
+          String(item.locationId) ===
+          String(location)
+      );
 
     // -------------------------------------------------------
     // ROLE ID
@@ -558,7 +576,9 @@ function EmployeeEditDialog({
       // Location
       // -----------------------------------------------------
 
-      location,
+      location:
+        selectedLocation?.locationName ||
+        location,
 
       // -----------------------------------------------------
       // Joining
@@ -679,8 +699,8 @@ function EmployeeEditDialog({
       return employee.azureEmployeeId;
     }
 
-    if (employee?.employeeCode) {
-      return employee.employeeCode;
+    if (employee?.AzureEmployeeId) {
+      return employee.AzureEmployeeId;
     }
 
     if (employee?.employeeId) {
@@ -1278,7 +1298,7 @@ function EmployeeEditDialog({
                           item.locationId
                         }
                         value={
-                          item.locationName
+                          item.locationId
                         }
                       >
                         {

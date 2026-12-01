@@ -245,12 +245,12 @@ function AttendanceChart({
 
     /* =========================================================
        LOAD ASSIGNED SHIFT
-
+       
        Shift API:
        https://sparkapi.amnikontechnologies.com:7292/api/Shift
-
+       
        The API response contains:
-
+       
        employeeId
        AzureEmployeeId
        employeeName
@@ -418,9 +418,9 @@ function AttendanceChart({
 
                 /* =================================================
                    MATCH EMPLOYEE
-
+                   
                    Priority:
-
+                   
                    1. Employee ID
                    2. Azure Employee ID
                    3. Employee ID
@@ -841,7 +841,7 @@ function AttendanceChart({
 
     /* =========================================================
        WEEKLY OFF DAYS
-
+       
        SOURCE OF TRUTH:
        Shift API weeklyOff1 / weeklyOff2
     ========================================================= */
@@ -1037,12 +1037,12 @@ function AttendanceChart({
 
     /* =========================================================
        CHART DATA
-
+       
        IMPORTANT:
-
+       
        Weekend:
            Comes from Shift API.
-
+       
        Completed assigned shifts without a record are shown as
        absent while the backend catches up. This does not create
        or change an attendance record.
@@ -1112,7 +1112,7 @@ function AttendanceChart({
 
                 /* =================================================
                    WEEKEND
-
+                   
                    Shift API decides this.
                 ================================================= */
 
@@ -1167,7 +1167,7 @@ function AttendanceChart({
 
                 /* =================================================
                    NO ATTENDANCE RECORD
-
+                   
                    Approved leave takes precedence. A completed
                    assigned work shift with no record is absent.
                 ================================================= */
@@ -1255,7 +1255,7 @@ function AttendanceChart({
 
                 /* =================================================
                    ABSENT
-
+                   
                    ONLY Attendance API.
                 ================================================= */
 
@@ -1707,7 +1707,7 @@ function AttendanceChart({
 
                     <MuiLayoutBox className="attendance-tooltip-message" component="div">
 
-                         Absent
+                         Absent 
 
                     </MuiLayoutBox>
 
@@ -1718,7 +1718,7 @@ function AttendanceChart({
 
                     <MuiLayoutBox className="attendance-tooltip-message" component="div">
 
-                        Weekly off
+                        Weekly off 
 
                     </MuiLayoutBox>
 
@@ -2248,4 +2248,3 @@ function AttendanceChart({
 
 
 export default AttendanceChart;
-

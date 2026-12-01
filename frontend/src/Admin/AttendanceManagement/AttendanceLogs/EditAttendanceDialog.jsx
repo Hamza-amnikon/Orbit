@@ -23,7 +23,6 @@ export default function EditAttendanceDialog({
   onClose,
   attendance,
   onUpdated,
-  updatedBy = "Admin",
 }) {
 
   const initialForm = {
@@ -57,7 +56,7 @@ export default function EditAttendanceDialog({
 
       setForm({
 
-        attendanceDate: attendance.attendanceDate?.slice(0, 10) || "",
+        attendanceDate: attendance.attendanceDate || "",
 
         shift: attendance.shift || "General",
 
@@ -240,7 +239,7 @@ const handleSubmit = async () => {
 
       remarks: form.remarks,
 
-      updatedBy,
+      updatedBy: "Admin",
 
     };
 
