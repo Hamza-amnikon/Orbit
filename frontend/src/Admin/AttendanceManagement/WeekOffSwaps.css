@@ -1,0 +1,151 @@
+.weekoff-swaps-page .weekoff-eyebrow {
+  color: #5275a6;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+.weekoff-swaps-page .weekoff-swap-panel,
+.weekoff-swaps-page .weekoff-swap-section,
+.weekoff-swaps-page .weekoff-swap-request-card {
+  box-shadow: 0 8px 24px rgba(30, 64, 175, .045);
+}
+
+.weekoff-swaps-page .weekoff-swap-request-card {
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.weekoff-swaps-page .weekoff-swap-request-card:hover {
+  border-color: #b8cbed;
+  box-shadow: 0 8px 22px rgba(30, 64, 175, .08);
+}
+
+.weekoff-swaps-page .weekoff-swap-reason {
+  overflow-wrap: anywhere;
+}
+
+.weekoff-swaps-page .weekoff-swap-mini-icon,
+.weekoff-swaps-page .weekoff-swap-section-icon,
+.weekoff-swaps-page .weekoff-swap-form-icon,
+.weekoff-swaps-page .weekoff-swap-step-icon,
+.weekoff-swaps-page .weekoff-swap-empty-icon {
+  flex-shrink: 0;
+}
+
+.weekoff-swaps-page .weekoff-swap-step-line {
+  flex: 1 1 auto;
+}
+
+.weekoff-swaps-page .weekoff-swap-count {
+  min-width: 32px;
+}
+
+.weekoff-swaps-page .weekoff-refresh-button.MuiButton-root {
+  flex: 0 0 auto;
+  min-width: 0;
+  width: auto;
+  height: 40px;
+  min-height: 40px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.2;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.weekoff-swaps-page .weekoff-refresh-button .MuiButton-startIcon {
+  margin-left: 0;
+  margin-right: 7px;
+}
+
+.weekoff-swaps-page .weekoff-swap-loading {
+  justify-items: center;
+}
+
+@media (max-width: 900px) {
+  .weekoff-swaps-page .weekoff-swap-layout,
+  .weekoff-swaps-page .weekoff-swap-requests-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .weekoff-swaps-page .weekoff-swaps-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .weekoff-swaps-page .weekoff-refresh-button {
+    margin-left: auto;
+  }
+
+  .weekoff-swaps-page .weekoff-swap-participants {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .weekoff-swaps-page .weekoff-swap-arrow {
+    transform: rotate(90deg);
+    justify-self: center;
+  }
+}
+
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page {
+  color: var(--spark-text);
+}
+
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-eyebrow {
+  color: #8db0ff;
+}
+
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-panel,
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-section,
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-request-card,
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-loading {
+  color: var(--spark-text);
+  background: var(--spark-surface-raised);
+  border-color: var(--spark-border);
+}
+
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-person,
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-approvals,
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-guide-note {
+  background: var(--spark-surface);
+  border-color: var(--spark-border);
+}
+
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-person,
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-reason,
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-approvals .MuiTypography-body2,
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-guide-note {
+  color: var(--spark-text);
+}
+
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-mini-icon,
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-section-icon,
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-form-icon,
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-step-icon,
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-empty-icon {
+  color: #9bbaff;
+  background: rgba(75, 125, 255, .14);
+}
+
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-count {
+  color: #c6d7f2;
+  background: var(--spark-hover);
+}
+
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-swap-step-line {
+  background: var(--spark-border);
+}
+
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-back-button {
+  color: var(--spark-text);
+  border-color: var(--spark-border);
+  background: var(--spark-surface);
+}
+
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .weekoff-swaps-page .weekoff-back-button:hover {
+  background: var(--spark-hover);
+  border-color: #506581;
+}
+
