@@ -13,6 +13,7 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import dayjs from "dayjs";
+import "dayjs/locale/en-gb";
 import { getProfile } from "../Services/ProfileService";
 import ShiftService from "./services/ShiftService";
 import WeekOffSwapService from "./services/WeekOffSwapService";
@@ -238,7 +239,7 @@ export default function WeekOffSwaps() {
         </Paper>
     );
 
-    return <LocalizationProvider dateAdapter={AdapterDayjs}>
+    return <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="en-gb">
         <Box component="main" className="weekoff-swaps-page" sx={{ px: { xs: 2, sm: 3, lg: 4 }, py: { xs: 2, md: 3 }, maxWidth: 1480, mx: "auto" }}>
             <Stack className="weekoff-swaps-header" direction="row" spacing={2} alignItems="center" sx={{ mb: 3 }}>
                 <Button aria-label="Back to attendance" className="weekoff-back-button" onClick={() => navigate("/attendance/my-attendance")} sx={{ minWidth: 44, width: 44, height: 44, p: 0, border: "1px solid", borderColor: "divider", borderRadius: 2, color: "text.primary", bgcolor: "background.paper" }}>
