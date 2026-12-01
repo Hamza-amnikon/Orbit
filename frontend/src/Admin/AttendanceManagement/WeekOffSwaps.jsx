@@ -289,7 +289,7 @@ export default function WeekOffSwaps() {
                         <DatePicker label="Colleague’s weekly-off date" value={targetDate} minDate={minDate}
                             shouldDisableDate={(date) => !isTargetOffDate(date)} onChange={setTargetDate}
                             slotProps={{ textField: { required: true, fullWidth: true, helperText: "Select a future date from their shift’s weekly offs." } }} />
-                        <TextField required multiline minRows={2} maxRows={4} label="Reason for the swap" value={reason}
+                        <TextField className="weekoff-swap-reason-field" required multiline minRows={2} maxRows={4} label="Reason for the swap" value={reason}
                             onChange={(event) => setReason(event.target.value)} inputProps={{ maxLength: 500 }}
                             helperText={`${reason.length}/500 characters`} sx={{ gridColumn: { md: "1 / -1" } }} />
                     </Box>
