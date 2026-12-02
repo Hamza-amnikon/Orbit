@@ -9,6 +9,7 @@ import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import DescriptionIcon from "@mui/icons-material/Description";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import { Box as MuiLayoutBox, Typography as MuiText } from "@mui/material";
+import { getActiveHolidayEvents } from "../AttendanceManagement/holidayEvents";
 import { formatIndiaDate, indiaDateKey } from "../../utils/indiaTime";
 
 const API_URL = `${import.meta.env.VITE_EVENT_API_BASE_URL}/api/Event`;
@@ -38,75 +39,10 @@ function DashboardBottom() {
 
                 const result = await response.json();
 
-                console.log("Event API Response:", result);
-
-                // Handle common API response formats
-                let eventData = [];
-
-                if (Array.isArray(result)) {
-                    eventData = result;
-                } else if (Array.isArray(result?.data)) {
-                    eventData = result.data;
-                } else if (Array.isArray(result?.events)) {
-                    eventData = result.events;
-                } else if (Array.isArray(result?.items)) {
-                    eventData = result.items;
-                }
-
-                // =====================================================
-                // NORMALIZE EVENT DATA
-                // =====================================================
-
-                const normalizedEvents = eventData
-                    .map((event) => {
-                        const name =
-                            event.name ??
-                            event.eventName ??
-                            event.title ??
-                            event.eventTitle ??
-                            event.holidayName ??
-                            "Holiday";
-
-                        const date =
-                            event.date ??
-                            event.eventDate ??
-                            event.holidayDate ??
-                            event.startDate ??
-                            event.startDateTime;
-
-                        if (!date) {
-                            return null;
-                        }
-
-                        return {
-                            id:
-                                event.id ??
-                                event.eventId ??
-                                event.eventID ??
-                                `${name}-${date}`,
-
-                            name: name,
-
-                            date: date,
-                        };
-                    })
-                    .filter(Boolean);
-
-                // =====================================================
-                // ONLY UPCOMING EVENTS
-                // =====================================================
-
                 const today = indiaDateKey();
-
-                const upcomingEvents = normalizedEvents
-                    .filter((event) => {
-                        const eventDate = indiaDateKey(event.date);
-                        return eventDate && eventDate >= today;
-                    })
-                    .sort(
-                        (a, b) =>
-                            indiaDateKey(a.date).localeCompare(indiaDateKey(b.date))
-                    )
+                const upcomingEvents = getActiveHolidayEvents(result)
+                    .filter((event) => event.date >= today)
+                    .sort((a, b) => a.date.localeCompare(b.date))
                     .slice(0, 3);
 
                 setHolidays(upcomingEvents);
@@ -182,7 +118,7 @@ function DashboardBottom() {
                             <MuiText component="h3" variant="h6">Upcoming Holidays</MuiText>
 
                             <MuiText component="p" variant="body1">
-                                Company holidays and events
+                                Upcoming active holidays
                             </MuiText>
                         </MuiLayoutBox>
 

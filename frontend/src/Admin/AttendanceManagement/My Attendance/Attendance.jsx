@@ -56,8 +56,10 @@ import { exportRowsToExcel } from "../../../utils/exportExcel";
 import { getAttendanceStatusForDuration } from "../AttendanceLogs/attendanceRules";
 import { attendanceCalendarDate, attendanceDateKey } from "../attendanceDate";
 import { getAttendanceSummaryStatus } from "../attendanceSummary";
+import { getActiveHolidayEvents } from "../holidayEvents";
 
 const emptyHistoryFilters = { from: "", to: "", status: "" };
+const EVENT_API = `${import.meta.env.VITE_EVENT_API_BASE_URL}/api/Event`;
 const calendarStatusLabels = {
     present: "Present",
     half: "Half Day",
@@ -97,6 +99,7 @@ function Attendance() {
 
     const [profile, setProfile] = useState(null);
     const [attendance, setAttendance] = useState([]);
+    const [companyHolidays, setCompanyHolidays] = useState([]);
     const [todayAttendance, setTodayAttendance] = useState(null);
     const [shiftAssignment, setShiftAssignment] = useState(null);
 
@@ -148,6 +151,29 @@ function Attendance() {
     const clearHistoryFilters = () => {
         setHistoryFilters(emptyHistoryFilters);
         setHistoryPage(0);
+    };
+
+    const companyHolidaysByDate = useMemo(() => {
+        const holidaysByDate = new Map();
+        companyHolidays.forEach((holiday) => {
+            const dateKey = attendanceDateKey(holiday.date);
+            if (!dateKey) return;
+            const holidaysForDate = holidaysByDate.get(dateKey) || [];
+            holidaysForDate.push(holiday);
+            holidaysByDate.set(dateKey, holidaysForDate);
+        });
+        return holidaysByDate;
+    }, [companyHolidays]);
+
+    const loadCompanyHolidays = async () => {
+        try {
+            const response = await fetch(EVENT_API);
+            if (!response.ok) throw new Error(`Event API returned ${response.status}`);
+            const payload = await response.json();
+            setCompanyHolidays(getActiveHolidayEvents(payload));
+        } catch (holidayError) {
+            console.warn("Unable to load company holidays:", holidayError);
+        }
     };
 
     const handleExport = async () => {
@@ -538,11 +564,17 @@ function Attendance() {
     useEffect(() => {
         if (!canView) return;
 
+        void loadCompanyHolidays();
         loadAttendance();
         const refreshWhenVisible = () => {
-            if (document.visibilityState === "visible") loadAttendance(false);
+            if (document.visibilityState === "visible") {
+                loadAttendance(false);
+                void loadCompanyHolidays();
+            }
         };
-        const timer = window.setInterval(refreshWhenVisible, 30000);
+        const timer = window.setInterval(() => {
+            if (document.visibilityState === "visible") loadAttendance(false);
+        }, 30000);
         document.addEventListener("visibilitychange", refreshWhenVisible);
         return () => {
             window.clearInterval(timer);
@@ -879,14 +911,18 @@ function Attendance() {
     };
 
 
-    const getCalendarStatus = (
-        day
-    ) => {
+    const getCompanyHolidaysForDay = (day) => {
+        const date = new Date(calendarDate.getFullYear(), calendarDate.getMonth(), day);
+        return companyHolidaysByDate.get(attendanceDateKey(date)) || [];
+    };
+
+    const getCalendarStatus = (day) => {
 
         const record =
             getAttendanceForDay(day);
 
         if (!record) {
+            if (getCompanyHolidaysForDay(day).length > 0) return "holiday";
 
             const date =
                 new Date(
@@ -904,7 +940,12 @@ function Attendance() {
         }
 
         const status = getStatus(record);
-        if (historyStatusKey(status) === "wfh") return "wfh";
+        const normalizedStatus = historyStatusKey(status);
+        const isCompanyHoliday = getCompanyHolidaysForDay(day).length > 0;
+        if (isCompanyHoliday && ["absent", "not marked", "weekly off", "weekend", "holiday"].includes(normalizedStatus)) {
+            return "holiday";
+        }
+        if (normalizedStatus === "wfh") return "wfh";
         const { category } = getAttendanceSummaryStatus({ ...record, status });
         if (category === "halfDay") return "half";
         return calendarStatusLabels[category] ? category : "";
@@ -1034,6 +1075,7 @@ function Attendance() {
             date.getMonth() === selectedDate.getMonth() &&
             date.getDate() === selectedDate.getDate();
     });
+    const selectedCompanyHolidays = companyHolidaysByDate.get(attendanceDateKey(selectedDate)) || [];
     const selectedStatus = selectedRecord ? getStatus(selectedRecord) : "";
     const selectedRegularizationStatus = String(
         requestForAttendance(selectedRecord)?.status || ""
@@ -1130,7 +1172,10 @@ function Attendance() {
                         startIcon={
                             <RefreshOutlined />
                         }
-                        onClick={() => loadAttendance()}
+                        onClick={() => {
+                            loadAttendance();
+                            loadCompanyHolidays();
+                        }}
                         className="attendance-refresh-button"
                     >
                         Refresh
@@ -1406,11 +1451,13 @@ function Attendance() {
                                     getCalendarStatus(
                                         item.day
                                     );
+                                const dayHolidays = getCompanyHolidaysForDay(item.day);
                                 return (
                                     <ButtonBase
                                         key={index}
                                         type="button"
-                                        aria-label={`${item.day}, ${calendarStatusLabels[status] ?? "No attendance status"}`}
+                                        aria-label={`${item.day}, ${calendarStatusLabels[status] ?? "No attendance status"}${dayHolidays.length ? `, Holiday: ${dayHolidays.map((holiday) => holiday.name).join(", ")}` : ""}`}
+                                        title={dayHolidays.map((holiday) => holiday.name).join(", ") || undefined}
                                         aria-current={isToday(item.day) ? "date" : undefined}
                                         aria-pressed={isSelected(item.day)}
                                         className={`
@@ -1491,9 +1538,20 @@ function Attendance() {
                                 })}
                             </MuiText>
                             <MuiText component="span" variant="inherit">
-                                {historyStatusKey(selectedStatus) === "wfh"
-                                    ? calendarStatusLabels.wfh
-                                    : selectedStatus || "No attendance record for this date."}
+                                {selectedCompanyHolidays.length > 0
+                                    ? selectedCompanyHolidays.map((holiday) => (
+                                        <MuiText key={holiday.id || `${holiday.name}-${holiday.date}`} component="span" variant="inherit">
+                                            {holiday.name} · {holiday.type}
+                                        </MuiText>
+                                    ))
+                                    : historyStatusKey(selectedStatus) === "wfh"
+                                        ? calendarStatusLabels.wfh
+                                        : selectedStatus || "No attendance record for this date."}
+                                {selectedRecord && selectedCompanyHolidays.length > 0 && (
+                                    <MuiText component="span" variant="inherit">
+                                        Attendance: {historyStatusKey(selectedStatus) === "wfh" ? calendarStatusLabels.wfh : selectedStatus}
+                                    </MuiText>
+                                )}
                             </MuiText>
                         </Box>
                         {canRequestSelectedRegularization && (
