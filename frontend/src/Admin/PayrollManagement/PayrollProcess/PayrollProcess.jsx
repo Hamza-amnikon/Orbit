@@ -8,6 +8,7 @@ import {
     Card,
     CardContent,
     Chip,
+    Checkbox,
     CircularProgress,
     Dialog,
     DialogActions,
@@ -110,6 +111,9 @@ const normalizeEmployee = (employee, index) => {
             "Unknown Employee",
         department: getValue(employee, "department", "Department") || "",
         designation: getValue(employee, "designation", "Designation", "jobTitle", "JobTitle") || "",
+        status: getValue(employee, "status", "Status", "employeeStatus", "EmployeeStatus") || "",
+        employeeType: getValue(employee, "employeeType", "EmployeeType", "employeeTypeName", "EmployeeTypeName") || "",
+        joiningDate: getValue(employee, "joiningDate", "JoiningDate", "dateOfJoining", "DateOfJoining") || null,
         raw: employee,
     };
 };
@@ -158,6 +162,7 @@ const normalizeTemplate = (template, index = 0) => {
         templateName:
             getValue(template, "templateName", "TemplateName", "name", "Name") ||
             "Unnamed Template",
+        employeeType: getValue(template, "employeeType", "EmployeeType") || "",
         status: getValue(template, "status", "Status") || "Active",
         components: Array.isArray(components)
             ? components
@@ -173,9 +178,21 @@ const normalizeAssignment = (assignment) => ({
     employeeId: getValue(assignment, "employeeId", "EmployeeId"),
     payrollTemplateId: getValue(assignment, "payrollTemplateId", "PayrollTemplateId"),
     templateName: getValue(assignment, "templateName", "TemplateName") || "Unknown Template",
+    status: getValue(assignment, "status", "Status") || "Active",
+    effectiveFrom: getValue(assignment, "effectiveFrom", "EffectiveFrom") || null,
+    effectiveTo: getValue(assignment, "effectiveTo", "EffectiveTo") || null,
     annualCtc: Number(getValue(assignment, "annualCtc", "AnnualCtc") || 0),
     monthlyCtc: Number(getValue(assignment, "monthlyCtc", "MonthlyCtc") || 0),
 });
+
+const employeeTypesMatch = (employeeType, templateType) => {
+    const normalize = (value) => String(value || "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+    const employeeKey = normalize(employeeType);
+    const templateKey = normalize(templateType);
+    if (!employeeKey || !templateKey) return false;
+    if (employeeKey === templateKey) return true;
+    return ["permanent", "fulltime"].includes(employeeKey) && ["permanent", "fulltime"].includes(templateKey);
+};
 
 const normalizePayslip = (payslip) => {
     if (!payslip || typeof payslip !== "object") return null;
@@ -312,6 +329,8 @@ const PayrollProcess = () => {
     const [exporting, setExporting] = useState(false);
     const [payrollRunError, setPayrollRunError] = useState("");
     const [payrollRunResult, setPayrollRunResult] = useState(null);
+    const [excludedPayrollEmployeeIds, setExcludedPayrollEmployeeIds] = useState([]);
+    const [payrollExclusionReason, setPayrollExclusionReason] = useState("");
     const [exportMessage, setExportMessage] = useState("");
     const [bankExportOpen, setBankExportOpen] = useState(false);
     const [bankExportError, setBankExportError] = useState("");
@@ -527,6 +546,34 @@ const PayrollProcess = () => {
             .filter(Boolean);
     }, [assignments, employees, templates, payslips]);
 
+    const missingSalaryEmployees = useMemo(() => {
+        const { year, month } = getMonthParts(selectedMonth);
+        const periodStart = new Date(year, month - 1, 1);
+        const periodEnd = new Date(year, month, 0, 23, 59, 59, 999);
+        const activeTemplates = templates.filter((template) => String(template.status).toLowerCase() === "active");
+
+        return employees.filter((employee) => {
+            if (String(employee.status).toLowerCase() !== "active") return false;
+            const joiningDate = employee.joiningDate ? new Date(employee.joiningDate) : null;
+            if (joiningDate && !Number.isNaN(joiningDate.getTime()) && joiningDate > periodEnd) return false;
+            if (!activeTemplates.some((template) => employeeTypesMatch(employee.employeeType, template.employeeType))) return false;
+
+            const employeeKeys = new Set([String(employee.id), String(employee.employeeId)]);
+            return !assignments.some((assignment) => {
+                if (!employeeKeys.has(String(assignment.employeeId)) || String(assignment.status).toLowerCase() !== "active") return false;
+                const template = activeTemplates.find((item) => String(item.id) === String(assignment.payrollTemplateId));
+                if (!template) return false;
+                const effectiveFrom = assignment.effectiveFrom ? new Date(assignment.effectiveFrom) : periodStart;
+                const effectiveTo = assignment.effectiveTo ? new Date(assignment.effectiveTo) : null;
+                return effectiveFrom <= periodEnd && (!effectiveTo || effectiveTo >= periodStart);
+            });
+        }).map((employee) => ({
+            employeeId: Number(employee.employeeId || employee.id),
+            name: employee.name,
+            employeeType: employee.employeeType,
+        })).filter((employee) => Number.isInteger(employee.employeeId) && employee.employeeId > 0);
+    }, [employees, assignments, templates, selectedMonth]);
+
     useEffect(() => {
         if (!payrollEmployees.length) {
             setSelectedEmployeeId("");
@@ -578,6 +625,17 @@ const PayrollProcess = () => {
 
     const handleRunPayroll = async () => {
         if (!canCreate || payrollRunning) return;
+        const selectedExclusions = missingSalaryEmployees.filter((employee) =>
+            excludedPayrollEmployeeIds.includes(employee.employeeId)
+        );
+        if (selectedExclusions.length !== missingSalaryEmployees.length) {
+            setPayrollRunError("Assign a salary or explicitly select every employee without an active salary assignment for this run.");
+            return;
+        }
+        if (selectedExclusions.length > 0 && !payrollExclusionReason.trim()) {
+            setPayrollRunError("Enter a reason for excluding these employees from this payroll run.");
+            return;
+        }
         setPayrollRunning(true);
         setPayrollRunError("");
         setPayrollRunResult(null);
@@ -587,6 +645,10 @@ const PayrollProcess = () => {
             const response = await axios.post(`${PAYROLL_API}/Payroll/run`, {
                 year,
                 month,
+                excludedEmployees: selectedExclusions.map((employee) => ({
+                    employeeId: employee.employeeId,
+                    reason: payrollExclusionReason.trim(),
+                })),
             });
             setPayrollRunResult(response?.data || null);
             setRunDialogOpen(false);
@@ -1050,20 +1112,57 @@ const PayrollProcess = () => {
                     <Box className="pr-dialog-content">
                         <Box className="pr-dialog-icon"><CalendarTodayIcon /></Box>
                         <Typography className="pr-dialog-title">Process {selectedMonth} Payroll?</Typography>
-                        <Typography className="pr-dialog-description">The system will calculate payroll for all employees using their currently assigned payslip templates.</Typography>
+                        <Typography className="pr-dialog-description">The system will calculate payroll for employees with active salary assignments.</Typography>
                         <Box className="pr-dialog-summary">
                             <Box className="pr-dialog-summary-row"><Typography>Employees</Typography><Typography>{payrollEmployees.length}</Typography></Box>
+                            {excludedPayrollEmployeeIds.length > 0 && <Box className="pr-dialog-summary-row"><Typography>Excluded for this run</Typography><Typography>{missingSalaryEmployees.filter((employee) => excludedPayrollEmployeeIds.includes(employee.employeeId)).length}</Typography></Box>}
                             <Box className="pr-dialog-summary-row"><Typography>Gross Salary</Typography><Typography>{formatCurrency(totals.grossSalary)}</Typography></Box>
                             <Box className="pr-dialog-summary-row"><Typography>Total Deductions</Typography><Typography className="pr-deduction-text">{formatCurrency(totals.totalDeductions)}</Typography></Box>
                             <Divider />
                             <Box className="pr-dialog-summary-row pr-dialog-total"><Typography>Net Salary</Typography><Typography>{formatCurrency(totals.netSalary)}</Typography></Box>
                         </Box>
+                        {missingSalaryEmployees.length > 0 && (
+                            <Alert severity="warning" sx={{ mt: 2, alignItems: "flex-start" }}>
+                                <Typography fontWeight={700} sx={{ mb: 0.5 }}>No active salary assignment</Typography>
+                                <Typography variant="body2" sx={{ mb: 1.25 }}>
+                                    Select each employee to omit from this run. An excluded employee receives no payslip, salary payment, reimbursement, or advance transaction in this month. Their employee status and salary records remain unchanged.
+                                </Typography>
+                                <Stack spacing={0.25}>
+                                    {missingSalaryEmployees.map((employee) => (
+                                        <Box key={employee.employeeId} sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                            <Checkbox
+                                                size="small"
+                                                checked={excludedPayrollEmployeeIds.includes(employee.employeeId)}
+                                                onChange={(event) => setExcludedPayrollEmployeeIds((current) => event.target.checked
+                                                    ? [...current, employee.employeeId]
+                                                    : current.filter((id) => id !== employee.employeeId))}
+                                                inputProps={{ "aria-label": `Exclude ${employee.name} from this payroll run` }}
+                                            />
+                                            <Typography variant="body2">{employee.name} · {employee.employeeId}{employee.employeeType ? ` · ${employee.employeeType}` : ""}</Typography>
+                                        </Box>
+                                    ))}
+                                </Stack>
+                                <TextField
+                                    fullWidth
+                                    size="small"
+                                    label="Reason for this one-run exclusion"
+                                    value={payrollExclusionReason}
+                                    onChange={(event) => setPayrollExclusionReason(event.target.value)}
+                                    disabled={excludedPayrollEmployeeIds.length === 0}
+                                    inputProps={{ maxLength: 500 }}
+                                    sx={{ mt: 1.5, bgcolor: "background.paper" }}
+                                />
+                                <Typography variant="caption" display="block" sx={{ mt: 0.75 }}>
+                                    Exclusions are recorded with this payroll run. Remaining employees without salary assignments will keep payroll blocked.
+                                </Typography>
+                            </Alert>
+                        )}
                     </Box>
                 </DialogContent>
                 {payrollRunError && <Box className="pr-payroll-run-error"><Typography>{payrollRunError}</Typography></Box>}
                 <DialogActions className="pr-dialog-actions">
                     <Button onClick={() => setRunDialogOpen(false)} variant="outlined" disabled={payrollRunning}>Cancel</Button>
-                    <Button onClick={handleRunPayroll} variant="contained" startIcon={payrollRunning ? <CircularProgress size={16} color="inherit" /> : <PlayArrowIcon />} disabled={payrollRunning || !payrollEmployees.length}>{payrollRunning ? "Processing..." : "Run Payroll"}</Button>
+                    <Button onClick={handleRunPayroll} variant="contained" startIcon={payrollRunning ? <CircularProgress size={16} color="inherit" /> : <PlayArrowIcon />} disabled={payrollRunning || !payrollEmployees.length || (missingSalaryEmployees.length > 0 && (missingSalaryEmployees.some((employee) => !excludedPayrollEmployeeIds.includes(employee.employeeId)) || !payrollExclusionReason.trim()))}>{payrollRunning ? "Processing..." : "Run Payroll"}</Button>
                 </DialogActions>
             </Dialog>
             <Dialog className="pr-bank-salary-dialog" open={bankExportOpen && canExport} onClose={() => !exporting && setBankExportOpen(false)} fullWidth maxWidth="sm">
