@@ -900,7 +900,7 @@ function Payslips() {
         const counts = { present: 0, weeklyOff: 0, paidOff: 0, lwp: 0, absent: 0, paidLeave: 0 };
         byDate.forEach((record) => {
             const status = attendanceStatus(record);
-            if (["present", "late", "wfh", "workfromhome"].includes(status)) counts.present += 1;
+            if (["present", "early", "late", "wfh", "workfromhome"].includes(status)) counts.present += 1;
             else if (status === "halfday") counts.present += 0.5;
             else if (status.includes("weeklyoff") || status.includes("weekoff")) counts.weeklyOff += 1;
             else if (status.includes("paidoff") || status.includes("holiday")) counts.paidOff += 1;

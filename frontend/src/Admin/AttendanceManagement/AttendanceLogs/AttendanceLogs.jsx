@@ -189,12 +189,13 @@ export default function AttendanceLogs() {
   const filteredAttendance = filteredByOtherFilters.filter((item) => {
     if (!status) return true;
     if (status === "Leave") return item.status === "Leave" || item.status === "On Leave";
+    if (status === "Present") return item.status === "Present" || item.status === "Early";
     return item.status === status;
   });
 
   const filteredDashboard = {
     present: filteredByOtherFilters.filter(
-      x => x.status === "Present"
+      x => x.status === "Present" || x.status === "Early"
     ).length,
 
     early: filteredByOtherFilters.filter(

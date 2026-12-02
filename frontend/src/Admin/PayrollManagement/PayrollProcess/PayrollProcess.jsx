@@ -985,10 +985,16 @@ const PayrollProcess = () => {
                                             <Typography className="pr-calculation-amount pr-deduction-text">-{formatCurrency(deduction.amount)}</Typography>
                                         </Box>
                                     ))}
-                                    {selectedEmployee.processed && selectedEmployee.deductions.length === 0 && Number(selectedEmployee.totalDeductions) > 0 && (
+                                    {selectedEmployee.processed && selectedEmployee.deductions.length === 0 && Math.max(
+                                        0,
+                                        Number(selectedEmployee.totalDeductions || 0) - Number(selectedEmployee.payslip?.attendanceDeduction || 0)
+                                    ) > 0 && (
                                         <Box className="pr-calculation-row pr-backend-deduction-row">
                                             <Box><Typography className="pr-calculation-component">Payroll Deductions</Typography><Typography className="pr-calculation-rule">Returned by payroll processing</Typography></Box>
-                                            <Typography className="pr-calculation-amount pr-deduction-text">-{formatCurrency(selectedEmployee.totalDeductions)}</Typography>
+                                            <Typography className="pr-calculation-amount pr-deduction-text">-{formatCurrency(Math.max(
+                                                0,
+                                                Number(selectedEmployee.totalDeductions || 0) - Number(selectedEmployee.payslip?.attendanceDeduction || 0)
+                                            ))}</Typography>
                                         </Box>
                                     )}
                                     {selectedEmployee.processed && Number(selectedEmployee.payslip?.attendanceDeduction) > 0 && (

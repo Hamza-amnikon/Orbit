@@ -202,7 +202,11 @@ export default function TeamAttendance() {
   }, [rows, search, shift, date, month]);
 
   const filteredRows = useMemo(
-    () => filteredBySearch.filter((row) => !status || normalizeStatus(row.status) === normalizeStatus(status)),
+    () => filteredBySearch.filter((row) => {
+      const rowStatus = normalizeStatus(row.status);
+      const selectedStatus = normalizeStatus(status);
+      return !status || rowStatus === selectedStatus || (selectedStatus === "present" && rowStatus === "early");
+    }),
     [filteredBySearch, status],
   );
 
@@ -210,7 +214,7 @@ export default function TeamAttendance() {
   const visibleRows = filteredRows.slice(visiblePage * rowsPerPage, (visiblePage + 1) * rowsPerPage);
 
   const summary = useMemo(() => ({
-    present: filteredBySearch.filter((row) => normalizeStatus(row.status) === "present").length,
+    present: filteredBySearch.filter((row) => ["present", "early"].includes(normalizeStatus(row.status))).length,
     halfDay: filteredBySearch.filter((row) => normalizeStatus(row.status) === "halfday").length,
     absent: filteredBySearch.filter((row) => normalizeStatus(row.status) === "absent").length,
     late: filteredBySearch.filter((row) => normalizeStatus(row.status) === "late").length,

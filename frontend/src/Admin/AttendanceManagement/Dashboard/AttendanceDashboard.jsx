@@ -64,6 +64,7 @@ export default function AttendanceDashboard() {
 
   const displayedAttendance = useMemo(() => !summaryFilter ? todayAttendance : todayAttendance.filter((item) => {
     if (summaryFilter === "Leave") return item.status === "Leave" || item.status === "On Leave";
+    if (summaryFilter === "Present") return item.status === "Present" || item.status === "Early";
     return item.status === summaryFilter;
   }), [todayAttendance, summaryFilter]);
 
@@ -95,7 +96,7 @@ export default function AttendanceDashboard() {
       setTodayAttendance(normalizedAttendance);
 
       setDashboard({
-        present: normalizedAttendance.filter(x => x.status === "Present").length,
+        present: normalizedAttendance.filter(x => x.status === "Present" || x.status === "Early").length,
         early: normalizedAttendance.filter(x => x.status === "Early").length,
         halfDay: normalizedAttendance.filter(x => x.status === "Half Day").length,
         absent: normalizedAttendance.filter(x => x.status === "Absent").length,
