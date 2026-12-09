@@ -62,6 +62,54 @@ jobs:
           $environmentPath = Join-Path $env:GITHUB_WORKSPACE "frontend\.env"
           [System.IO.File]::WriteAllText($environmentPath, $env:FRONTEND_ENV, [System.Text.UTF8Encoding]::new($false))
 
+      - name: Force production API routes through the same-origin gateway
+        run: |
+          $ErrorActionPreference = "Stop"
+          $environmentPath = Join-Path $env:GITHUB_WORKSPACE "frontend\.env"
+          if (-not (Test-Path -LiteralPath $environmentPath -PathType Leaf)) {
+            throw "Frontend environment file is missing."
+          }
+
+          $apiRoutes = [ordered]@{
+            VITE_APPROVAL_API_BASE_URL = "/services/approval"
+            VITE_ATTENDANCE_API_BASE_URL = "/services/attendance"
+            VITE_AUTH_API_BASE_URL = "/services/auth"
+            VITE_DEPARTMENT_API_BASE_URL = "/services/department"
+            VITE_DESIGNATION_API_BASE_URL = "/services/designation"
+            VITE_DOCUMENT_API_BASE_URL = "/services/document"
+            VITE_EMPLOYEE_API_BASE_URL = "/services/employee"
+            VITE_EMPLOYEE_SYNC_API_BASE_URL = "/services/employeeSync"
+            VITE_EMPLOYEE_TYPE_API_BASE_URL = "/services/employeeType"
+            VITE_EVENT_API_BASE_URL = "/services/event"
+            VITE_HIERARCHY_API_BASE_URL = "/services/hierarchy"
+            VITE_LEAVE_API_BASE_URL = "/services/leave"
+            VITE_LOCATION_API_BASE_URL = "/services/location"
+            VITE_ONBOARDING_API_URL = "/services/onboarding"
+            VITE_PAYROLL_API_BASE_URL = "/services/payroll"
+            VITE_PERMISSION_API_BASE_URL = "/services/permission"
+            VITE_POLICY_API_BASE_URL = "/services/policy"
+            VITE_REIMBURSEMENT_API_BASE_URL = "/services/reimbursement"
+            VITE_ROLE_API_BASE_URL = "/services/role"
+            VITE_ROLE_API_URL = "/services/role/api/Role"
+            VITE_SHIFT_API_BASE_URL = "/services/shift"
+            VITE_ADVANCE_SALARY_API_BASE_URL = "/services/advanceSalary"
+          }
+
+          $apiKeyPattern = "^\s*(?:" + (($apiRoutes.Keys | ForEach-Object { [regex]::Escape($_) }) -join "|") + ")\s*="
+          $existingLines = @(Get-Content -LiteralPath $environmentPath)
+          $preservedLines = @($existingLines | Where-Object { $_ -notmatch $apiKeyPattern })
+          $routeLines = @($apiRoutes.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" })
+          [System.IO.File]::WriteAllLines(
+            $environmentPath,
+            [string[]]@($preservedLines + $routeLines),
+            [System.Text.UTF8Encoding]::new($false)
+          )
+
+          $publicPortPattern = "^\s*VITE_.*(?:API|SERVICE).*=.*https?://[^/\s:]+:\d+"
+          if (Select-String -LiteralPath $environmentPath -Pattern $publicPortPattern -Quiet) {
+            throw "A public API configuration still contains an explicit service port."
+          }
+
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm.cmd ci

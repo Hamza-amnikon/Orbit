@@ -22,7 +22,7 @@ const validationRules = {
 const API_URL = `${import.meta.env.VITE_DOCUMENT_API_BASE_URL}/api/Document`;
 const ONBOARDING_API_URL =
     import.meta.env.VITE_ONBOARDING_API_URL ||
-    "https://sparkapi.amnikontechnologies.com:5126";
+    "/services/onboarding";
 
 const REQUIRED_DOCUMENT_TYPES = [
     "Aadhaar",

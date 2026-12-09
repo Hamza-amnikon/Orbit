@@ -262,7 +262,7 @@ function AttendanceChart({
        LOAD ASSIGNED SHIFT
        
        Shift API:
-       https://sparkapi.amnikontechnologies.com:7292/api/Shift
+       /services/shift/api/Shift
        
        The API response contains:
        
