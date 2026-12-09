@@ -303,7 +303,7 @@ const [employeeShifts, setEmployeeShifts] = useState([]);
                                 score += 200;
                             }
 
-                            // Employee ID
+                            // Azure Employee ID
                             if (
                                 profileCode &&
                                 normalizeIdentity(
@@ -4237,7 +4237,7 @@ const closeViewLeaveDialog = () => {
                                 const normalizedName = String(type.leaveTypeName || "")
                                     .trim()
                                     .toLowerCase()
-                                    .replace(/[\\s-]/g, "");
+                                    .replace(/[\s-]/g, "");
 
                                 return normalizedName === "compoff" || normalizedName === "compensatoryoff";
                             }) && (
@@ -4245,6 +4245,9 @@ const closeViewLeaveDialog = () => {
                                     Comp-off must be taken within 40 days after it is assigned. Expired days cannot be used.
                                 </Alert>
                             )}
+
+
+
 
 {/* DATES */}
 <Box
