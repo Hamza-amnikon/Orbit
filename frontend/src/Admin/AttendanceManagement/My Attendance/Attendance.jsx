@@ -3,7 +3,6 @@ import "./Attendance.css";
 
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 
 import {
     Alert,
@@ -166,6 +165,17 @@ function Attendance() {
         return holidaysByDate;
     }, [companyHolidays]);
 
+    const loadCompanyHolidays = async () => {
+        try {
+            const response = await fetch(EVENT_API);
+            if (!response.ok) throw new Error(`Event API returned ${response.status}`);
+            const payload = await response.json();
+            setCompanyHolidays(getActiveHolidayEvents(payload));
+        } catch (holidayError) {
+            console.warn("Unable to load company holidays:", holidayError);
+        }
+    };
+
     const handleExport = async () => {
         try {
             await exportRowsToExcel(attendance, [
@@ -175,16 +185,6 @@ function Attendance() {
         } catch (exportError) {
             console.error("Attendance export error", exportError);
             setError("Could not export your attendance records.");
-        }
-    };
-
-    const loadCompanyHolidays = async () => {
-        try {
-            const response = await axios.get(EVENT_API);
-            setCompanyHolidays(getActiveHolidayEvents(response.data));
-        } catch (holidayError) {
-            // Holiday data is supplemental; an API outage should not block the attendance calendar.
-            console.warn("Unable to load company holidays:", holidayError);
         }
     };
 
@@ -567,18 +567,18 @@ function Attendance() {
         void loadCompanyHolidays();
         loadAttendance();
         const refreshWhenVisible = () => {
+            if (document.visibilityState === "visible") {
+                loadAttendance(false);
+                void loadCompanyHolidays();
+            }
+        };
+        const timer = window.setInterval(() => {
             if (document.visibilityState === "visible") loadAttendance(false);
-        };
-        const refreshHolidaysWhenVisible = () => {
-            if (document.visibilityState === "visible") void loadCompanyHolidays();
-        };
-        const timer = window.setInterval(refreshWhenVisible, 30000);
+        }, 30000);
         document.addEventListener("visibilitychange", refreshWhenVisible);
-        document.addEventListener("visibilitychange", refreshHolidaysWhenVisible);
         return () => {
             window.clearInterval(timer);
             document.removeEventListener("visibilitychange", refreshWhenVisible);
-            document.removeEventListener("visibilitychange", refreshHolidaysWhenVisible);
         };
     }, [canView]);
 
@@ -912,27 +912,17 @@ function Attendance() {
 
 
     const getCompanyHolidaysForDay = (day) => {
-        const date = new Date(
-            calendarDate.getFullYear(),
-            calendarDate.getMonth(),
-            day
-        );
+        const date = new Date(calendarDate.getFullYear(), calendarDate.getMonth(), day);
         return companyHolidaysByDate.get(attendanceDateKey(date)) || [];
     };
 
-
-    const getCalendarStatus = (
-        day
-    ) => {
+    const getCalendarStatus = (day) => {
 
         const record =
             getAttendanceForDay(day);
 
         if (!record) {
-
-            if (getCompanyHolidaysForDay(day).length > 0) {
-                return "holiday";
-            }
+            if (getCompanyHolidaysForDay(day).length > 0) return "holiday";
 
             const date =
                 new Date(
@@ -1548,24 +1538,20 @@ function Attendance() {
                                 })}
                             </MuiText>
                             <MuiText component="span" variant="inherit">
-                                {selectedCompanyHolidays.length > 0 ? (
-                                    <>
-                                        {selectedCompanyHolidays.map((holiday) => (
-                                            <MuiText key={holiday.id || `${holiday.name}-${holiday.date}`} component="span" variant="inherit">
-                                                {holiday.name} · {holiday.type}
-                                            </MuiText>
-                                        ))}
-                                        {selectedRecord && (
-                                            <MuiText component="span" variant="inherit">
-                                                Attendance: {historyStatusKey(selectedStatus) === "wfh"
-                                                    ? calendarStatusLabels.wfh
-                                                    : selectedStatus}
-                                            </MuiText>
-                                        )}
-                                    </>
-                                ) : historyStatusKey(selectedStatus) === "wfh"
-                                    ? calendarStatusLabels.wfh
-                                    : selectedStatus || "No attendance record for this date."}
+                                {selectedCompanyHolidays.length > 0
+                                    ? selectedCompanyHolidays.map((holiday) => (
+                                        <MuiText key={holiday.id || `${holiday.name}-${holiday.date}`} component="span" variant="inherit">
+                                            {holiday.name} · {holiday.type}
+                                        </MuiText>
+                                    ))
+                                    : historyStatusKey(selectedStatus) === "wfh"
+                                        ? calendarStatusLabels.wfh
+                                        : selectedStatus || "No attendance record for this date."}
+                                {selectedRecord && selectedCompanyHolidays.length > 0 && (
+                                    <MuiText component="span" variant="inherit">
+                                        Attendance: {historyStatusKey(selectedStatus) === "wfh" ? calendarStatusLabels.wfh : selectedStatus}
+                                    </MuiText>
+                                )}
                             </MuiText>
                         </Box>
                         {canRequestSelectedRegularization && (

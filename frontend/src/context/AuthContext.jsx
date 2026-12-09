@@ -29,7 +29,7 @@ ONBOARDING API
 
 const ONBOARDING_API_URL =
     import.meta.env.VITE_ONBOARDING_API_URL ||
-    "https://sparkapi.amnikontechnologies.com:5126";
+    "/services/onboarding";
 const DOCUMENT_API_URL = import.meta.env.VITE_DOCUMENT_API_BASE_URL;
 
 

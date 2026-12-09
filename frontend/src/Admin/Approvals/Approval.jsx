@@ -659,7 +659,7 @@ const Approval = ({ attendanceOnly = false }) => {
                 return [];
             }
 
-            return requests.filter(
+            const assignedToApprover = requests.filter(
                 request => {
 
                     if (attendanceOnly && !String(request.requestType || "").toLowerCase().includes("attendance regularization")) {
@@ -689,6 +689,57 @@ const Approval = ({ attendanceOnly = false }) => {
 
                 }
             );
+
+            // A weekly-off swap is one business request even when it has
+            // separate approval rows for the requester and the swap partner.
+            // Keep one visible row per swap and retain the active approval ID
+            // so the normal approve/reject action continues the workflow.
+            const grouped = [];
+            const swapGroupIndexes = new Map();
+            assignedToApprover.forEach(request => {
+                const requestType = String(request.requestType || "").trim().toLowerCase();
+                const isSwap = requestType.includes("weekly-off swap") || requestType.includes("week-off swap");
+                const requestId = request.requestId;
+                if (!isSwap || requestId == null) {
+                    grouped.push(request);
+                    return;
+                }
+
+                const key = `${requestType}:${requestId}`;
+                const existingIndex = swapGroupIndexes.get(key);
+                if (existingIndex === undefined) {
+                    swapGroupIndexes.set(key, grouped.length);
+                    grouped.push({ ...request, approvalRecords: [request] });
+                } else {
+                    grouped[existingIndex].approvalRecords.push(request);
+                }
+            });
+
+            return grouped.map(group => {
+                if (!group.approvalRecords) return group;
+
+                const swap = group.weekOffSwapDetails || group.swapDetails || {};
+                const officialIds = [
+                    swap.requesterLeadApprovalRequestId,
+                    swap.targetLeadApprovalRequestId,
+                ].map(Number).filter(id => Number.isFinite(id) && id > 0);
+                const officialRecords = officialIds.length
+                    ? group.approvalRecords.filter(record => officialIds.includes(Number(record.approvalRequestId)))
+                    : group.approvalRecords;
+                const records = officialRecords.length ? officialRecords : group.approvalRecords;
+                const pendingRecord = records.find(record => String(record.status || "").toLowerCase() === "pending");
+                const rejectedRecord = records.find(record => String(record.status || "").toLowerCase() === "rejected");
+                const representative = pendingRecord || [...records].sort((a, b) =>
+                    new Date(b.actionDate || b.requestedDate || 0) - new Date(a.actionDate || a.requestedDate || 0)
+                )[0];
+
+                return {
+                    ...representative,
+                    employeeName: swap.requesterName || representative.employeeName,
+                    status: pendingRecord?.status || rejectedRecord?.status || representative.status,
+                    approvalRecords: records,
+                };
+            });
 
         }, [
             requests,
@@ -2525,6 +2576,8 @@ const response =
 
                                 </MuiLayoutBox>
 
+                                {isWeekOffSwapRequest(selectedRequest) && renderWeekOffSwapSummary(selectedRequest)}
+
                                 {!isWeekOffSwapRequest(selectedRequest) && <MuiLayoutBox className="approval-detail-item" component="div">
 
                                     <MuiText component="span" variant="inherit">
@@ -2545,8 +2598,6 @@ const response =
                                     <MuiText component="span" variant="inherit">From Date</MuiText>
                                     <MuiText component="strong" variant="inherit">{formatDate(selectedRequest.fromDate)}</MuiText>
                                 </MuiLayoutBox>}
-
-                                {isWeekOffSwapRequest(selectedRequest) && renderWeekOffSwapSummary(selectedRequest)}
 
                                 {!isWeekOffSwapRequest(selectedRequest) && <MuiLayoutBox className="approval-detail-item" component="div">
                                     <MuiText component="span" variant="inherit">To Date</MuiText>

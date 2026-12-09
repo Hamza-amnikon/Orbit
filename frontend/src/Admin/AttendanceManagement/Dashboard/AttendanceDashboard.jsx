@@ -187,7 +187,7 @@ export default function AttendanceDashboard() {
         <DashboardCard
           title="Present"
           value={loading ? "…" : dashboard.present ?? "—"}
-          subtitle="Includes early arrivals"
+          subtitle="Employees Present"
           color="#10B981"
           icon={<GroupsIcon />}
           onClick={() => setSummaryFilter((current) => current === "Present" ? "" : "Present")}

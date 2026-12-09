@@ -6,7 +6,6 @@ let cachedObjectUrl = "";
 let pendingToken = "";
 let pendingEndpoint = "";
 let pendingPhotoRequest = null;
-const PROFILE_PHOTO_TIMEOUT_MS = 10000;
 
 function canonicalEndpoint(photoUrl) {
     if (!photoUrl) return "";
@@ -14,24 +13,8 @@ function canonicalEndpoint(photoUrl) {
     const documentApiBase = import.meta.env.VITE_DOCUMENT_API_BASE_URL;
     if (documentApiBase) {
         const configuredApi = new URL(documentApiBase, window.location.origin);
-        if (
-            configuredApi.pathname.startsWith("/services/") &&
-            url.pathname.toLowerCase() === "/api/document/profile-photo"
-        ) {
-            url = new URL(
-                `${configuredApi.pathname.replace(/\/$/, "")}/api/Document/profile-photo`,
-                window.location.origin,
-            );
-        }
-        const isLocalHost = (host) => host === "localhost" || host === "127.0.0.1";
-        if (
-            isLocalHost(configuredApi.hostname) &&
-            isLocalHost(url.hostname) &&
-            url.port === configuredApi.port &&
-            url.pathname.toLowerCase() === "/api/document/profile-photo"
-        ) {
-            url.protocol = configuredApi.protocol;
-            url.hostname = configuredApi.hostname;
+        if (configuredApi.pathname.startsWith("/services/") && url.pathname.toLowerCase() === "/api/document/profile-photo") {
+            url = new URL(`${configuredApi.pathname.replace(/\/$/, "")}/api/Document/profile-photo`, window.location.origin);
         }
     }
     url.search = "";
@@ -60,15 +43,9 @@ export async function loadAuthenticatedProfilePhoto(photoUrl, { refresh = false 
     if (pendingPhotoRequest && endpoint === pendingEndpoint && token === pendingToken) return pendingPhotoRequest;
 
     pendingToken = token;
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(
-        () => controller.abort(),
-        PROFILE_PHOTO_TIMEOUT_MS
-    );
     pendingPhotoRequest = fetch(endpoint, {
         cache: "no-store",
         headers: { Authorization: `Bearer ${token}` },
-        signal: controller.signal,
     }).then(async (response) => {
         if (response.status === 404) {
             if (cachedObjectUrl) URL.revokeObjectURL(cachedObjectUrl);
@@ -86,7 +63,6 @@ export async function loadAuthenticatedProfilePhoto(photoUrl, { refresh = false 
         cachedObjectUrl = objectUrl;
         return objectUrl;
     }).finally(() => {
-        window.clearTimeout(timeoutId);
         pendingPhotoRequest = null;
         pendingToken = "";
         pendingEndpoint = "";

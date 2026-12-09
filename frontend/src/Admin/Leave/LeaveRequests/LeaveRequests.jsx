@@ -16,6 +16,8 @@ const LEAVE_API =
 
 const EMPLOYEE_API = `${import.meta.env.VITE_EMPLOYEE_API_BASE_URL}/api/Employee`;
 
+const APPROVAL_API = `${import.meta.env.VITE_APPROVAL_API_BASE_URL}/api/Approval`;
+
 const LEAVE_TYPE_API =
     `${import.meta.env.VITE_LEAVE_API_BASE_URL}/api/LeaveType`;
     
@@ -140,10 +142,14 @@ export default function LeaveRequests() {
     const [allShifts, setAllShifts] = useState([]);
 
     const [viewLeave, setViewLeave] = useState(null);
+    const [viewApproval, setViewApproval] = useState(null);
+    const [viewApprovalLoading, setViewApprovalLoading] = useState(false);
     const [reviewer, setReviewer] = useState(null);
     const isRejected = viewLeave?.status === "Rejected";
+    const persistedReviewerId = Number(viewLeave?.rejectedBy ?? viewLeave?.RejectedBy);
+    const linkedApproverId = Number(viewApproval?.currentApproverId ?? viewApproval?.CurrentApproverId);
     const storedReviewerId = Number(isRejected
-        ? viewLeave?.rejectedBy ?? viewLeave?.RejectedBy
+        ? Number.isSafeInteger(persistedReviewerId) && persistedReviewerId > 0 ? persistedReviewerId : linkedApproverId
         : viewLeave?.approvedBy ?? viewLeave?.ApprovedBy);
     const reviewerId = Number.isSafeInteger(storedReviewerId) && storedReviewerId > 0
         ? storedReviewerId
@@ -152,8 +158,10 @@ export default function LeaveRequests() {
         ? viewLeave?.rejectedByName || viewLeave?.RejectedByName || viewLeave?.rejectedByEmployeeName || viewLeave?.RejectedByEmployeeName
         : viewLeave?.approvedByName || viewLeave?.ApprovedByName || viewLeave?.approvedByEmployeeName || viewLeave?.ApprovedByEmployeeName;
     const reviewerLabel = reviewerId === null
-        ? reviewerName || "—"
+        ? viewApprovalLoading ? "Loading…" : reviewerName || "—"
         : reviewer?.id === reviewerId ? reviewer.label || reviewerName || "—" : "Loading…";
+    const rejectedDate = viewLeave?.rejectedDate ?? viewLeave?.RejectedDate ?? viewApproval?.actionDate ?? viewApproval?.ActionDate;
+    const rejectionComment = viewLeave?.managerComment || viewLeave?.rejectionComment || viewLeave?.RejectionComment || viewApproval?.rejectionComment || viewApproval?.RejectionComment;
 
     // Supporting document for the View Leave Request popup
     const [viewDocumentUrl, setViewDocumentUrl] = useState("");
@@ -334,6 +342,51 @@ async function loadLeaves() {
             }
         };
     }, [viewLeave?.leaveId]);
+
+    useEffect(() => {
+        const approvalRequestId = Number(viewLeave?.approvalRequestId ?? viewLeave?.ApprovalRequestId);
+        const leaveId = Number(viewLeave?.leaveId ?? viewLeave?.LeaveId);
+        const hasStoredReviewer = Number(viewLeave?.rejectedBy ?? viewLeave?.RejectedBy) > 0;
+        const hasStoredDate = Boolean(viewLeave?.rejectedDate ?? viewLeave?.RejectedDate);
+        const hasStoredComment = Boolean(viewLeave?.managerComment || viewLeave?.rejectionComment || viewLeave?.RejectionComment);
+
+        if (
+            !isRejected ||
+            !Number.isSafeInteger(approvalRequestId) || approvalRequestId <= 0 ||
+            !Number.isSafeInteger(leaveId) || leaveId <= 0 ||
+            (hasStoredReviewer && hasStoredDate && hasStoredComment)
+        ) {
+            setViewApproval(null);
+            setViewApprovalLoading(false);
+            return;
+        }
+
+        const controller = new AbortController();
+        setViewApproval(null);
+        setViewApprovalLoading(true);
+
+        axios.get(`${APPROVAL_API}/${approvalRequestId}`, { signal: controller.signal })
+            .then(({ data }) => {
+                const requestType = String(data?.requestType ?? data?.RequestType ?? "");
+                const requestId = Number(data?.requestId ?? data?.RequestId);
+                const approvalStatus = String(data?.status ?? data?.Status ?? "");
+
+                if (
+                    requestType.toLowerCase() === "leave" &&
+                    requestId === leaveId &&
+                    approvalStatus.toLowerCase() === "rejected" &&
+                    !controller.signal.aborted
+                ) {
+                    setViewApproval(data);
+                }
+            })
+            .catch(() => {})
+            .finally(() => {
+                if (!controller.signal.aborted) setViewApprovalLoading(false);
+            });
+
+        return () => controller.abort();
+    }, [viewLeave?.leaveId, viewLeave?.LeaveId, viewLeave?.approvalRequestId, viewLeave?.ApprovalRequestId, viewLeave?.status, viewLeave?.rejectedBy, viewLeave?.RejectedBy, viewLeave?.rejectedDate, viewLeave?.RejectedDate, viewLeave?.managerComment, viewLeave?.rejectionComment, viewLeave?.RejectionComment]);
 
     useEffect(() => {
         if (reviewerId === null) return;
@@ -1445,7 +1498,7 @@ approvedByEmployeeCode: currentEmployeeCode,
 
                                 <MuiText component="p" variant="body1">
                                     {
-                                        viewLeave.managerComment || viewLeave.rejectionComment || viewLeave.RejectionComment ||
+                                        rejectionComment ||
                                         "No comment was recorded."
                                     }
                                 </MuiText>
@@ -1522,9 +1575,9 @@ approvedByEmployeeCode: currentEmployeeCode,
             <MuiText component="strong" variant="inherit">
                 {viewLeave.status === "Rejected"
                     ? (
-                        viewLeave.rejectedDate
-                            ? formatDate(viewLeave.rejectedDate)
-                            : "Not recorded"
+                        rejectedDate
+                            ? formatDate(rejectedDate)
+                            : viewApprovalLoading ? "Loading…" : "Not recorded"
                     )
                     : (
                         viewLeave.approvedDate

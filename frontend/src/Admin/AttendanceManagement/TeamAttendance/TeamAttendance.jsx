@@ -202,9 +202,11 @@ export default function TeamAttendance() {
   }, [rows, search, shift, date, month]);
 
   const filteredRows = useMemo(
-    () => filteredBySearch.filter((row) => !status ||
-      normalizeStatus(row.status) === normalizeStatus(status) ||
-      (normalizeStatus(status) === "present" && normalizeStatus(row.status) === "early")),
+    () => filteredBySearch.filter((row) => {
+      const rowStatus = normalizeStatus(row.status);
+      const selectedStatus = normalizeStatus(status);
+      return !status || rowStatus === selectedStatus || (selectedStatus === "present" && rowStatus === "early");
+    }),
     [filteredBySearch, status],
   );
 

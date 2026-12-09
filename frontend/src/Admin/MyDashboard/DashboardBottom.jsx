@@ -9,8 +9,8 @@ import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import DescriptionIcon from "@mui/icons-material/Description";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import { Box as MuiLayoutBox, Typography as MuiText } from "@mui/material";
-import { attendanceCalendarDate, attendanceDateKey } from "../AttendanceManagement/attendanceDate";
 import { getActiveHolidayEvents } from "../AttendanceManagement/holidayEvents";
+import { formatIndiaDate, indiaDateKey } from "../../utils/indiaTime";
 
 const API_URL = `${import.meta.env.VITE_EVENT_API_BASE_URL}/api/Event`;
 
@@ -39,7 +39,7 @@ function DashboardBottom() {
 
                 const result = await response.json();
 
-                const today = attendanceDateKey(new Date());
+                const today = indiaDateKey();
                 const upcomingEvents = getActiveHolidayEvents(result)
                     .filter((event) => event.date >= today)
                     .sort((a, b) => a.date.localeCompare(b.date))
@@ -66,13 +66,11 @@ function DashboardBottom() {
     // =========================================================
 
     const formatHolidayDate = (date) => {
-        const parsedDate = attendanceCalendarDate(date);
-
-        if (Number.isNaN(parsedDate.getTime())) {
+        if (!indiaDateKey(date)) {
             return date;
         }
 
-        return parsedDate.toLocaleDateString("en-GB", {
+        return formatIndiaDate(date, "en-GB", {
             day: "2-digit",
             month: "short",
             year: "numeric",
@@ -148,15 +146,12 @@ function DashboardBottom() {
                                 <MuiLayoutBox className="holiday-date-box" component="div">
 
                                     <MuiText className="holiday-day" component="span" variant="inherit">
-                                        {new Date(
-                                            holiday.date
-                                        ).getDate()}
+                                        {Number(indiaDateKey(holiday.date).slice(8, 10))}
                                     </MuiText>
 
                                     <MuiText className="holiday-month" component="span" variant="inherit">
-                                        {new Date(
-                                            holiday.date
-                                        ).toLocaleDateString(
+                                        {formatIndiaDate(
+                                            holiday.date,
                                             "en-US",
                                             {
                                                 month: "short",

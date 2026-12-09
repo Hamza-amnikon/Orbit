@@ -2,7 +2,6 @@ import { attendanceDateKey } from "./attendanceDate";
 
 const getEventRows = (payload) => {
     if (Array.isArray(payload)) return payload;
-
     return [payload?.data, payload?.events, payload?.items, payload?.result]
         .find(Array.isArray) || [];
 };
@@ -11,9 +10,7 @@ const isActiveEvent = (event) => {
     const rawStatus = event?.status ?? event?.eventStatus ?? event?.isActive;
     if (rawStatus === undefined || rawStatus === null || rawStatus === "") return true;
     if (rawStatus === true || rawStatus === 1) return true;
-
-    const status = String(rawStatus).trim().toLowerCase();
-    return ["active", "true", "1", "published"].includes(status);
+    return ["active", "true", "1", "published"].includes(String(rawStatus).trim().toLowerCase());
 };
 
 export const getActiveHolidayEvents = (payload) => getEventRows(payload)
