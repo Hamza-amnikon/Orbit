@@ -49,6 +49,7 @@ import "./PayrollProcess.refinement.css";
 import { Typography as MuiText } from "@mui/material";
 import { loadXlsx } from "../../../utils/exportLibraries";
 import { createBankSalarySheet } from "./bankSalaryExport";
+import { employeePayrollCurrency, formatPayrollMoney, payrollOfficeLabel, payrollRunCurrency, usePayrollCurrency } from "../payrollOffice";
 
 const EMPLOYEE_API = `${import.meta.env.VITE_EMPLOYEE_API_BASE_URL}/api/Employee`;
 const PAYROLL_API_BASE_URL = String(
@@ -79,14 +80,6 @@ const getValue = (object, ...keys) => {
     return null;
 };
 
-const formatCurrency = (amount) =>
-    new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
-    }).format(Number(amount) || 0);
-
 const normalizeCalculationType = (value) => {
     const text = String(value || "Fixed Amount").trim().toLowerCase();
     if (text === "percentage" || text === "%") return "Percentage";
@@ -113,6 +106,7 @@ const normalizeEmployee = (employee, index) => {
         designation: getValue(employee, "designation", "Designation", "jobTitle", "JobTitle") || "",
         status: getValue(employee, "status", "Status", "employeeStatus", "EmployeeStatus") || "",
         employeeType: getValue(employee, "employeeType", "EmployeeType", "employeeTypeName", "EmployeeTypeName") || "",
+        location: getValue(employee, "location", "Location") || "",
         joiningDate: getValue(employee, "joiningDate", "JoiningDate", "dateOfJoining", "DateOfJoining") || null,
         raw: employee,
     };
@@ -163,6 +157,7 @@ const normalizeTemplate = (template, index = 0) => {
             getValue(template, "templateName", "TemplateName", "name", "Name") ||
             "Unnamed Template",
         employeeType: getValue(template, "employeeType", "EmployeeType") || "",
+        currency: String(getValue(template, "currency", "Currency") || "INR").toUpperCase(),
         status: getValue(template, "status", "Status") || "Active",
         components: Array.isArray(components)
             ? components
@@ -178,6 +173,7 @@ const normalizeAssignment = (assignment) => ({
     employeeId: getValue(assignment, "employeeId", "EmployeeId"),
     payrollTemplateId: getValue(assignment, "payrollTemplateId", "PayrollTemplateId"),
     templateName: getValue(assignment, "templateName", "TemplateName") || "Unknown Template",
+    currency: String(getValue(assignment, "currency", "Currency") || "INR").toUpperCase(),
     status: getValue(assignment, "status", "Status") || "Active",
     effectiveFrom: getValue(assignment, "effectiveFrom", "EffectiveFrom") || null,
     effectiveTo: getValue(assignment, "effectiveTo", "EffectiveTo") || null,
@@ -305,6 +301,8 @@ const getMonthParts = (value) => {
 
 const PayrollProcess = () => {
     const { hasPermission } = useAuth();
+    const [currency, setCurrency] = usePayrollCurrency();
+    const formatCurrency = (amount) => formatPayrollMoney(amount, currency);
 
     const permissionRoute = "/payroll/process";
 
@@ -428,11 +426,12 @@ const PayrollProcess = () => {
 
         try {
             const results = await Promise.all(
-                employees.map(async (employee) => {
+                employees.filter((employee) => employeePayrollCurrency(employee.location) === currency)
+                    .map(async (employee) => {
                     const employeeId = employee.employeeId || employee.id;
                     try {
                         const response = await axios.get(
-                            `${PAYROLL_API}/Payslip/${employeeId}/${year}/${month}`
+                            `${PAYROLL_API}/Payslip/${employeeId}/${year}/${month}?currency=${currency}`
                         );
                         const data = response?.data;
                         const payslip = normalizePayslip(Array.isArray(data) ? data[0] : data);
@@ -458,9 +457,12 @@ const PayrollProcess = () => {
 
     useEffect(() => {
         if (employees.length) loadPayslips(selectedMonth);
-    }, [employees, selectedMonth]);
+    }, [employees, selectedMonth, currency]);
 
     const payrollEmployees = useMemo(() => {
+        const { year, month } = getMonthParts(selectedMonth);
+        const periodStart = new Date(year, month - 1, 1);
+        const periodEnd = new Date(year, month, 0);
         return assignments
             .map((assignment) => {
                 const employee = employees.find(
@@ -470,12 +472,24 @@ const PayrollProcess = () => {
                 );
                 if (!employee) return null;
 
+                if (employeePayrollCurrency(employee.location) !== currency ||
+                    assignment.currency !== currency) return null;
+
+                const effectiveFrom = new Date(assignment.effectiveFrom);
+                const effectiveTo = assignment.effectiveTo ? new Date(assignment.effectiveTo) : null;
+                effectiveFrom.setHours(0, 0, 0, 0);
+                effectiveTo?.setHours(0, 0, 0, 0);
+                if (String(assignment.status).toLowerCase() !== "active" ||
+                    !Number.isFinite(effectiveFrom.getTime()) || effectiveFrom > periodStart ||
+                    (effectiveTo && (!Number.isFinite(effectiveTo.getTime()) || effectiveTo < periodEnd))) return null;
+
                 const template = templates.find(
                     (item) => String(item.id) === String(assignment.payrollTemplateId)
                 );
                 const preview = calculateTemplate(template, assignment.annualCtc);
                 const key = String(employee.employeeId || employee.id);
-                const payslip = payslips[key];
+                const payslip = payslips[key] && payrollRunCurrency(payslips[key]) === currency
+                    ? payslips[key] : null;
                 const processed = Boolean(payslip);
 
                 // ---------------------------------------------------------
@@ -544,15 +558,37 @@ const PayrollProcess = () => {
                 };
             })
             .filter(Boolean);
-    }, [assignments, employees, templates, payslips]);
+    }, [assignments, employees, templates, payslips, currency, selectedMonth]);
+
+    const assignmentsOutsidePeriod = useMemo(() => {
+        const { year, month } = getMonthParts(selectedMonth);
+        const periodStart = new Date(year, month - 1, 1);
+        const periodEnd = new Date(year, month, 0);
+        return assignments.flatMap((assignment) => {
+            const employee = employees.find((item) =>
+                String(item.id) === String(assignment.employeeId) ||
+                String(item.employeeId) === String(assignment.employeeId));
+            if (!employee || employeePayrollCurrency(employee.location) !== currency ||
+                assignment.currency !== currency || String(assignment.status).toLowerCase() !== "active") return [];
+            const from = new Date(assignment.effectiveFrom);
+            const to = assignment.effectiveTo ? new Date(assignment.effectiveTo) : null;
+            from.setHours(0, 0, 0, 0);
+            to?.setHours(0, 0, 0, 0);
+            if (!Number.isFinite(from.getTime())) return [];
+            if (from <= periodStart && (!to || to >= periodEnd)) return [];
+            return [`${employee.name}: salary starts ${from.toLocaleDateString("en-GB")}${to ? ` and ends ${to.toLocaleDateString("en-GB")}` : ""}`];
+        });
+    }, [assignments, employees, currency, selectedMonth]);
 
     const missingSalaryEmployees = useMemo(() => {
         const { year, month } = getMonthParts(selectedMonth);
         const periodStart = new Date(year, month - 1, 1);
         const periodEnd = new Date(year, month, 0, 23, 59, 59, 999);
-        const activeTemplates = templates.filter((template) => String(template.status).toLowerCase() === "active");
+        const activeTemplates = templates.filter((template) =>
+            String(template.status).toLowerCase() === "active" && template.currency === currency);
 
         return employees.filter((employee) => {
+            if (employeePayrollCurrency(employee.location) !== currency) return false;
             if (String(employee.status).toLowerCase() !== "active") return false;
             const joiningDate = employee.joiningDate ? new Date(employee.joiningDate) : null;
             if (joiningDate && !Number.isNaN(joiningDate.getTime()) && joiningDate > periodEnd) return false;
@@ -572,7 +608,7 @@ const PayrollProcess = () => {
             name: employee.name,
             employeeType: employee.employeeType,
         })).filter((employee) => Number.isInteger(employee.employeeId) && employee.employeeId > 0);
-    }, [employees, assignments, templates, selectedMonth]);
+    }, [employees, assignments, templates, selectedMonth, currency]);
 
     useEffect(() => {
         if (!payrollEmployees.length) {
@@ -645,6 +681,7 @@ const PayrollProcess = () => {
             const response = await axios.post(`${PAYROLL_API}/Payroll/run`, {
                 year,
                 month,
+                currency,
                 excludedEmployees: selectedExclusions.map((employee) => ({
                     employeeId: employee.employeeId,
                     reason: payrollExclusionReason.trim(),
@@ -704,6 +741,7 @@ const PayrollProcess = () => {
                 "Department",
                 "Designation",
                 "Payslip Template",
+                "Currency",
                 "Annual CTC",
                 "Monthly CTC",
                 "Gross Salary",
@@ -717,6 +755,7 @@ const PayrollProcess = () => {
                 Department: employee.department || "",
                 Designation: employee.designation || "",
                 "Payslip Template": employee.templateName,
+                Currency: currency,
                 "Annual CTC": employee.annualCtc,
                 "Monthly CTC": employee.monthlyCtc,
                 "Gross Salary": employee.grossSalary,
@@ -727,7 +766,7 @@ const PayrollProcess = () => {
             const worksheet = XLSX.utils.json_to_sheet(rows, { header: headers });
             worksheet["!cols"] = [
                 { wch: 26 }, { wch: 18 }, { wch: 22 }, { wch: 24 },
-                { wch: 28 }, { wch: 18 }, { wch: 18 }, { wch: 18 },
+                { wch: 28 }, { wch: 12 }, { wch: 18 }, { wch: 18 }, { wch: 18 },
                 { wch: 18 }, { wch: 18 }, { wch: 14 },
             ];
             const workbook = XLSX.utils.book_new();
@@ -735,6 +774,7 @@ const PayrollProcess = () => {
             const summarySheet = XLSX.utils.json_to_sheet([
                 {
                     "Payroll Month": selectedMonth,
+                    Currency: currency,
                     "Employee Count": payrollEmployees.length,
                     "Gross Salary Total": totals.grossSalary,
                     "Deductions Total": totals.totalDeductions,
@@ -840,6 +880,14 @@ const PayrollProcess = () => {
 
                 <Stack className="pr-payroll-header-actions" direction="row" spacing={1.25}>
                     <FormControl size="small" className="pr-payroll-month-select">
+                        <InputLabel id="payroll-office-label">Office</InputLabel>
+                        <Select labelId="payroll-office-label" value={currency} label="Office"
+                            onChange={(event) => { setCurrency(event.target.value); setPayrollRunResult(null); setPayrollRunError(""); }}>
+                            <MenuItem value="INR">{payrollOfficeLabel("INR")}</MenuItem>
+                            <MenuItem value="AED">{payrollOfficeLabel("AED")}</MenuItem>
+                        </Select>
+                    </FormControl>
+                    <FormControl size="small" className="pr-payroll-month-select">
                         <InputLabel id="payroll-month-label">Payroll Month</InputLabel>
                         <Select
                             labelId="payroll-month-label"
@@ -878,7 +926,7 @@ const PayrollProcess = () => {
                                 setBankExportOptions({ activationDate: "", paymentMethod: "", debitAccount: "", savingsCode: "", currentCode: "" });
                                 setBankExportOpen(true);
                             }}
-                            disabled={exporting || payslipsLoading || !payrollEmployees.length}
+                            disabled={currency === "AED" || exporting || payslipsLoading || !payrollEmployees.length}
                         >
                             Bank Salary Format
                         </Button>
@@ -912,9 +960,14 @@ const PayrollProcess = () => {
                 </Alert>
             )}
             {error && <Typography className="pr-payroll-api-error">{error}</Typography>}
+            {assignmentsOutsidePeriod.length > 0 && (
+                <Alert severity="warning" sx={{ mb: 2 }}>
+                    The following salary assignments do not cover the full {selectedMonth} payroll period: {assignmentsOutsidePeriod.join("; ")}. Review their effective dates before running payroll.
+                </Alert>
+            )}
 
             <Box className="pr-payroll-summary-grid">
-                <Card className="pr-payroll-summary-card"><CardContent><Box className="pr-summary-card-content"><Box><Typography className="pr-summary-label">Employees</Typography><Typography className="pr-summary-value">{payrollEmployees.length}</Typography><Typography className="pr-summary-helper">Employees to process</Typography></Box><Box className="pr-summary-icon pr-summary-icon-blue"><PeopleIcon /></Box></Box></CardContent></Card>
+                <Card className="pr-payroll-summary-card"><CardContent><Box className="pr-summary-card-content"><Box><Typography className="pr-summary-label">Employees</Typography><Typography className="pr-summary-value">{payrollEmployees.length}</Typography><Typography className="pr-summary-helper">Eligible employees for {selectedMonth}</Typography></Box><Box className="pr-summary-icon pr-summary-icon-blue"><PeopleIcon /></Box></Box></CardContent></Card>
                 <Card className="pr-payroll-summary-card"><CardContent><Box className="pr-summary-card-content"><Box><Typography className="pr-summary-label">Gross Salary</Typography><Typography className="pr-summary-value">{formatCurrency(totals.grossSalary)}</Typography><Typography className="pr-summary-helper">Backend payroll / template preview</Typography></Box><Box className="pr-summary-icon pr-summary-icon-green"><AccountBalanceWalletIcon /></Box></Box></CardContent></Card>
                 <Card className="pr-payroll-summary-card"><CardContent><Box className="pr-summary-card-content"><Box><Typography className="pr-summary-label">Total Deductions</Typography><Typography className="pr-summary-value pr-deduction-value">{formatCurrency(totals.totalDeductions)}</Typography><Typography className="pr-summary-helper">Payroll deductions</Typography></Box><Box className="pr-summary-icon pr-summary-icon-orange"><ReceiptLongIcon /></Box></Box></CardContent></Card>
                 <Card className="pr-payroll-summary-card"><CardContent><Box className="pr-summary-card-content"><Box><Typography className="pr-summary-label">Net Salary</Typography><Typography className="pr-summary-value pr-net-value">{formatCurrency(totals.netSalary)}</Typography><Typography className="pr-summary-helper">Total amount payable</Typography></Box><Box className="pr-summary-icon pr-summary-icon-purple"><TrendingUpIcon /></Box></Box></CardContent></Card>
@@ -929,7 +982,7 @@ const PayrollProcess = () => {
                         </Box>
                         <Chip
                             className={payrollProcessed ? "pr-status-chip pr-status-completed" : "pr-status-chip pr-status-ready"}
-                            label={payrollProcessed ? "Processed" : processedCount ? `${processedCount} Processed` : "Ready"}
+                            label={payrollProcessed ? "Processed" : !payrollEmployees.length ? "No eligible employees" : processedCount ? `${processedCount} Processed` : "Ready"}
                             size="small"
                         />
                     </Box>
@@ -982,9 +1035,11 @@ const PayrollProcess = () => {
                                         <TableCell className="pr-payroll-empty-cell" colSpan={7}>
                                             <Box className="pr-payroll-empty-state">
                                                 <Box className="pr-payroll-empty-icon"><PeopleIcon /></Box>
-                                                <Typography className="pr-payroll-empty-title">No employee payroll assignments</Typography>
+                                                <Typography className="pr-payroll-empty-title">No eligible salary assignments for {selectedMonth}</Typography>
                                                 <Typography className="pr-payroll-empty-description">
-                                                    Assign employees to a payslip template to see payroll calculations here.
+                                                    {assignmentsOutsidePeriod.length
+                                                        ? "Review the effective dates shown above before processing this month."
+                                                        : "Assign employees to an active payslip template to see payroll calculations here."}
                                                 </Typography>
                                             </Box>
                                         </TableCell>
@@ -1111,15 +1166,15 @@ const PayrollProcess = () => {
                 <DialogContent>
                     <Box className="pr-dialog-content">
                         <Box className="pr-dialog-icon"><CalendarTodayIcon /></Box>
-                        <Typography className="pr-dialog-title">Process {selectedMonth} Payroll?</Typography>
-                        <Typography className="pr-dialog-description">The system will calculate payroll for employees with active salary assignments.</Typography>
+                        <Typography className="pr-dialog-title">Process {selectedMonth} {payrollOfficeLabel(currency)} Payroll?</Typography>
+                        <Typography className="pr-dialog-description">These amounts are template previews. Final pay uses recorded attendance and may include absence, leave, reimbursement, or advance adjustments.</Typography>
                         <Box className="pr-dialog-summary">
                             <Box className="pr-dialog-summary-row"><Typography>Employees</Typography><Typography>{payrollEmployees.length}</Typography></Box>
                             {excludedPayrollEmployeeIds.length > 0 && <Box className="pr-dialog-summary-row"><Typography>Excluded for this run</Typography><Typography>{missingSalaryEmployees.filter((employee) => excludedPayrollEmployeeIds.includes(employee.employeeId)).length}</Typography></Box>}
-                            <Box className="pr-dialog-summary-row"><Typography>Gross Salary</Typography><Typography>{formatCurrency(totals.grossSalary)}</Typography></Box>
-                            <Box className="pr-dialog-summary-row"><Typography>Total Deductions</Typography><Typography className="pr-deduction-text">{formatCurrency(totals.totalDeductions)}</Typography></Box>
+                            <Box className="pr-dialog-summary-row"><Typography>Template Gross Salary</Typography><Typography>{formatCurrency(totals.grossSalary)}</Typography></Box>
+                            <Box className="pr-dialog-summary-row"><Typography>Template Deductions</Typography><Typography className="pr-deduction-text">{formatCurrency(totals.totalDeductions)}</Typography></Box>
                             <Divider />
-                            <Box className="pr-dialog-summary-row pr-dialog-total"><Typography>Net Salary</Typography><Typography>{formatCurrency(totals.netSalary)}</Typography></Box>
+                            <Box className="pr-dialog-summary-row pr-dialog-total"><Typography>Preview Net Before Attendance</Typography><Typography>{formatCurrency(totals.netSalary)}</Typography></Box>
                         </Box>
                         {missingSalaryEmployees.length > 0 && (
                             <Alert severity="warning" sx={{ mt: 2, alignItems: "flex-start" }}>

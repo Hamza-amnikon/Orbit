@@ -1697,7 +1697,7 @@ const renderComponentRow = (
 
 
                                 <Typography className="preview-calculation-note">
-                                    Calculated from preview CTC of ₹50,000
+                                    Calculated from preview CTC of {formatCurrency(50000)}
                                 </Typography>
 
                             </Box>

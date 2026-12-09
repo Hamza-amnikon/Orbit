@@ -124,6 +124,10 @@
     flex: 1;
 }
 
+.epr-employees-payroll-list-toolbar .epr-office-filter.MuiFormControl-root {
+    flex: 0 0 220px;
+}
+
 .epr-table-search-icon {
     color: #94a3b8;
     margin-right: 8px;
@@ -952,6 +956,11 @@
     .epr-employees-payroll-list-toolbar {
         align-items: stretch;
         flex-direction: column;
+    }
+
+    .epr-employees-payroll-list-toolbar .epr-office-filter.MuiFormControl-root {
+        flex: none;
+        width: 100%;
     }
 
     .epr-toolbar-button {

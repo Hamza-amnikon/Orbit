@@ -34,6 +34,7 @@ import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
 import { loadXlsx } from "../../../utils/exportLibraries";
+import { employeePayrollCurrency, usePayrollCurrency } from "../payrollOffice";
 
 import "./EmployeesPayroll.css";
 import { Typography as MuiText } from "@mui/material";
@@ -76,10 +77,11 @@ const getValue = (object, ...keys) => {
 };
 
 
-const formatCurrency = (value) => {
-    return new Intl.NumberFormat("en-IN", {
+const formatMoney = (value, currency = "INR") => {
+    const code = String(currency || "INR").trim().toUpperCase();
+    return new Intl.NumberFormat(code === "AED" ? "en-AE" : "en-IN", {
         style: "currency",
-        currency: "INR",
+        currency: code,
         maximumFractionDigits: 0,
     }).format(Number(value) || 0);
 };
@@ -221,6 +223,13 @@ const getEmployeeNumber = (employee) => {
     );
 };
 
+const getPayrollOffice = (location) => {
+    const value = String(location || "").toLowerCase();
+    if (value.includes("dubai")) return "dubai";
+    if (value.includes("turbhe")) return "turbhe";
+    return "other";
+};
+
 
 /* =========================================================
    NORMALIZE EMPLOYEE FROM EMPLOYEE SERVICE
@@ -250,6 +259,8 @@ const normalizeEmployee = (employee, index) => {
             "",
 
         name: getEmployeeName(employee),
+
+        office: getPayrollOffice(getValue(employee, "location", "Location")),
 
         department:
             getValue(
@@ -562,6 +573,8 @@ const normalizeAssignment = (
                 "TemplateName"
             ) || "Unknown Template",
 
+        currency: getValue(assignment, "currency", "Currency") || "",
+
         annualCtc: Number(
             getValue(
                 assignment,
@@ -758,6 +771,7 @@ function EmployeesPayroll() {
     const navigate = useNavigate();
     const location = useLocation();
     const { hasPermission } = useAuth();
+    const [payrollCurrency, setPayrollCurrency] = usePayrollCurrency();
 
     const canView = hasPermission(location.pathname, "view");
     const canCreate = hasPermission(location.pathname, "create");
@@ -829,6 +843,9 @@ function EmployeesPayroll() {
 
     const [search, setSearch] =
         useState("");
+
+    const [officeFilter, setOfficeFilter] =
+        useState(() => payrollCurrency === "AED" ? "dubai" : "turbhe");
 
     const [viewAssignment, setViewAssignment] =
         useState(null);
@@ -1113,13 +1130,10 @@ function EmployeesPayroll() {
                     .trim()
                     .toLowerCase();
 
-            if (!value) {
-                return employees;
-            }
-
             return employees.filter(
                 (employee) =>
-                    String(
+                    (officeFilter === "all" || employee.office === officeFilter) &&
+                    (!value || String(
                         employee.name
                     )
                         .toLowerCase()
@@ -1133,11 +1147,12 @@ function EmployeesPayroll() {
                         employee.department
                     )
                         .toLowerCase()
-                        .includes(value)
+                        .includes(value))
             );
         }, [
             employees,
             search,
+            officeFilter,
         ]);
 
 
@@ -1152,10 +1167,6 @@ function EmployeesPayroll() {
                     .trim()
                     .toLowerCase();
 
-            if (!value) {
-                return assignments;
-            }
-
             return assignments.filter(
                 (assignment) => {
                     const employee =
@@ -1167,7 +1178,11 @@ function EmployeesPayroll() {
                                     String(assignment.employeeId)
                         );
 
-                    return (
+                    if (officeFilter !== "all" && employee?.office !== officeFilter) {
+                        return false;
+                    }
+
+                    return !value || (
                         String(
                             employee?.name ||
                                 ""
@@ -1200,6 +1215,7 @@ function EmployeesPayroll() {
             assignments,
             employees,
             search,
+            officeFilter,
         ]);
 
     const handleExportAssignments = async () => {
@@ -1218,6 +1234,7 @@ function EmployeesPayroll() {
                     "Employee ID": employee?.employeeId || assignment.employeeId || "",
                     Department: employee?.department || "",
                     Designation: employee?.designation || "",
+                    Currency: getAssignmentCurrency(assignment, employee),
                     "Payslip Template": assignment.templateName || "",
                     "Annual CTC": Number(assignment.annualCtc) || 0,
                     "Monthly CTC": Number(assignment.monthlyCtc) || 0,
@@ -1231,7 +1248,7 @@ function EmployeesPayroll() {
             const worksheet = XLSX.utils.json_to_sheet(rows);
             worksheet["!cols"] = [
                 { wch: 26 }, { wch: 18 }, { wch: 22 }, { wch: 24 },
-                { wch: 28 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 14 },
+                { wch: 12 }, { wch: 28 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 14 },
             ];
             XLSX.utils.book_append_sheet(workbook, worksheet, "Employee Payroll");
             XLSX.writeFile(
@@ -1282,6 +1299,16 @@ function EmployeesPayroll() {
                     selectedTemplateId
                 )
         );
+
+    const formCurrency = selectedTemplate?.currency ||
+        (selectedEmployee?.office === "dubai" ? "AED" : "INR");
+    const formatCurrency = (value, currency = formCurrency) =>
+        formatMoney(value, currency);
+
+    const getAssignmentCurrency = (assignment, employee) =>
+        assignment.currency || salaryTemplates.find((template) =>
+            String(template.id) === String(assignment.payrollTemplateId)
+        )?.currency || (employee?.office === "dubai" ? "AED" : "INR");
 
 
     /* =========================================================
@@ -1415,6 +1442,7 @@ function EmployeesPayroll() {
 
         setViewAssignment({
             ...assignment,
+            currency: getAssignmentCurrency(assignment, employee),
             employeeName:
                 employee?.name ||
                 "Unknown Employee",
@@ -1446,6 +1474,16 @@ function EmployeesPayroll() {
 
         if (!selectedTemplate) {
             setPageNotice({ severity: "warning", message: "Please select a payroll template." });
+            return;
+        }
+
+        const employeeCurrency = employeePayrollCurrency(selectedEmployee.raw?.location ?? selectedEmployee.raw?.Location);
+        if (!employeeCurrency) {
+            setPageNotice({ severity: "warning", message: "Set this employee's office to Turbhe or Dubai before assigning payroll." });
+            return;
+        }
+        if (String(selectedTemplate.currency).toUpperCase() !== employeeCurrency) {
+            setPageNotice({ severity: "warning", message: `This employee needs a ${employeeCurrency} payroll template for their office.` });
             return;
         }
 
@@ -1872,7 +1910,7 @@ const confirmDelete = async () => {
                                                 >
                                                     {
                                                         template.templateName
-                                                    }
+                                                    } ({template.currency})
                                                 </MenuItem>
                                             )
                                         )}
@@ -1888,7 +1926,7 @@ const confirmDelete = async () => {
                                 className="epr-annual-ctc-field"
                                 fullWidth
                                 type="number"
-                                label="Annual CTC"
+                                label={`Annual CTC (${formCurrency})`}
                                 placeholder="e.g. 240000"
                                 value={
                                     annualCtc
@@ -2606,6 +2644,27 @@ const confirmDelete = async () => {
 
                     <Box className="epr-employees-payroll-list-toolbar">
 
+                        <FormControl size="small" className="epr-office-filter">
+                            <InputLabel id="epr-office-filter-label">Office</InputLabel>
+                            <Select
+                                labelId="epr-office-filter-label"
+                                id="epr-office-filter"
+                                value={officeFilter}
+                                label="Office"
+                                onChange={(event) => {
+                                    const office = event.target.value;
+                                    setOfficeFilter(office);
+                                    if (office === "dubai") setPayrollCurrency("AED");
+                                    if (office === "turbhe") setPayrollCurrency("INR");
+                                }}
+                            >
+                                <MenuItem value="all">All offices</MenuItem>
+                                <MenuItem value="turbhe">Amnikon Turbhe</MenuItem>
+                                <MenuItem value="dubai">Amnikon Dubai</MenuItem>
+                                <MenuItem value="other">Unassigned / other</MenuItem>
+                            </Select>
+                        </FormControl>
+
                         <TextField
                             fullWidth
                             size="small"
@@ -2834,7 +2893,8 @@ const confirmDelete = async () => {
 
                                                         <Typography className="epr-table-ctc">
                                                             {formatCurrency(
-                                                                assignment.annualCtc
+                                                                assignment.annualCtc,
+                                                                getAssignmentCurrency(assignment, employee)
                                                             )}
                                                         </Typography>
 
@@ -3015,7 +3075,8 @@ const confirmDelete = async () => {
 
                                     <MuiText component="strong" variant="inherit">
                                         {formatCurrency(
-                                            viewAssignment.annualCtc
+                                            viewAssignment.annualCtc,
+                                            viewAssignment.currency
                                         )}
                                     </MuiText>
 
@@ -3030,7 +3091,8 @@ const confirmDelete = async () => {
 
                                     <MuiText component="strong" variant="inherit">
                                         {formatCurrency(
-                                            viewAssignment.monthlyGrossSalary
+                                            viewAssignment.monthlyGrossSalary,
+                                            viewAssignment.currency
                                         )}
                                     </MuiText>
 
@@ -3045,7 +3107,8 @@ const confirmDelete = async () => {
 
                                     <MuiText component="strong" variant="inherit">
                                         {formatCurrency(
-                                            viewAssignment.monthlyNetSalary
+                                            viewAssignment.monthlyNetSalary,
+                                            viewAssignment.currency
                                         )}
                                     </MuiText>
 
@@ -3088,13 +3151,15 @@ const confirmDelete = async () => {
                                                 "Percentage"
                                                     ? `${earning.value}%`
                                                     : formatCurrency(
-                                                          earning.value
+                                                          earning.value,
+                                                          viewAssignment.currency
                                                       )}
                                             </Typography>
 
                                             <MuiText component="strong" variant="inherit">
                                                 {formatCurrency(
-                                                    earning.amount
+                                                    earning.amount,
+                                                    viewAssignment.currency
                                                 )}
                                             </MuiText>
 
@@ -3148,14 +3213,16 @@ const confirmDelete = async () => {
                                                     "Percentage"
                                                         ? `${deduction.value}%`
                                                         : formatCurrency(
-                                                              deduction.value
+                                                              deduction.value,
+                                                              viewAssignment.currency
                                                           )}
                                                 </Typography>
 
                                                 <MuiText component="strong" variant="inherit">
                                                     -
                                                     {formatCurrency(
-                                                        deduction.amount
+                                                        deduction.amount,
+                                                        viewAssignment.currency
                                                     )}
                                                 </MuiText>
 
