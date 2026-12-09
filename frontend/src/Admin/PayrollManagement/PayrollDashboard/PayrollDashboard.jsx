@@ -21,11 +21,11 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
+import { formatPayrollMoney, payrollOfficeLabel, payrollRunCurrency, usePayrollCurrency } from "../payrollOffice";
 import "./PayrollDashboard.css";
 
 const API_BASE_URL = String(import.meta.env.VITE_PAYROLL_API_BASE_URL || "").replace(/\/+$/, "");
 
-const formatCurrency = (value) => `₹${Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 const getRunKey = (run) => `${run.payrollYear}-${String(run.payrollMonth).padStart(2, "0")}`;
 const getRunLabel = (run) => new Date(Number(run.payrollYear), Number(run.payrollMonth) - 1, 1)
     .toLocaleDateString("en-IN", { month: "long", year: "numeric" });
@@ -39,6 +39,7 @@ function PayrollDashboard() {
     const [selectedRunKey, setSelectedRunKey] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [currency, setCurrency] = usePayrollCurrency();
 
     const loadRuns = useCallback(async (signal, showLoading = true) => {
         if (showLoading) setLoading(true);
@@ -83,14 +84,15 @@ function PayrollDashboard() {
         return () => controller.abort();
     }, [loadRuns]);
 
-    const selectedRun = runs.find((run) => getRunKey(run) === selectedRunKey) || null;
-    const recentRuns = useMemo(() => runs.slice(0, 6).reverse(), [runs]);
+    const officeRuns = useMemo(() => runs.filter((run) => payrollRunCurrency(run) === currency), [runs, currency]);
+    const selectedRun = officeRuns.find((run) => getRunKey(run) === selectedRunKey) || officeRuns[0] || null;
+    const recentRuns = useMemo(() => officeRuns.slice(0, 6).reverse(), [officeRuns]);
     const maxGross = Math.max(1, ...recentRuns.map((run) => Number(run.totalGrossSalary) || 0));
     const summaryCards = selectedRun ? [
-        { title: "Gross Payroll", value: formatCurrency(selectedRun.totalGrossSalary), icon: <AccountBalanceWalletOutlinedIcon />, color: "blue" },
+        { title: "Gross Payroll", value: formatPayrollMoney(selectedRun.totalGrossSalary, currency), icon: <AccountBalanceWalletOutlinedIcon />, color: "blue" },
         { title: "Employees Processed", value: Number(selectedRun.employeeCount || 0).toLocaleString("en-IN"), icon: <GroupsOutlinedIcon />, color: "green" },
-        { title: "Net Salary", value: formatCurrency(selectedRun.totalNetSalary), icon: <TrendingUpOutlinedIcon />, color: "purple" },
-        { title: "Deductions", value: formatCurrency(selectedRun.totalDeductions), icon: <ReceiptLongOutlinedIcon />, color: "orange" },
+        { title: "Net Salary", value: formatPayrollMoney(selectedRun.totalNetSalary, currency), icon: <TrendingUpOutlinedIcon />, color: "purple" },
+        { title: "Deductions", value: formatPayrollMoney(selectedRun.totalDeductions, currency), icon: <ReceiptLongOutlinedIcon />, color: "orange" },
     ] : [];
 
     if (!canView) {
@@ -105,9 +107,13 @@ function PayrollDashboard() {
                     <Box><Typography className="pd-payroll-dashboard-title">Payroll Dashboard</Typography><Typography className="pd-payroll-dashboard-subtitle">Payroll totals from completed and in-progress payroll runs.</Typography></Box>
                 </Box>
                 <Box className="pd-payroll-dashboard-header-actions">
-                    <Select value={selectedRunKey} onChange={(event) => setSelectedRunKey(event.target.value)} className="pd-payroll-month-select" size="small" displayEmpty disabled={loading || runs.length === 0} inputProps={{ "aria-label": "Payroll period" }}>
-                        {runs.length === 0 && <MenuItem value="">No payroll history</MenuItem>}
-                        {runs.map((run) => <MenuItem key={getRunKey(run)} value={getRunKey(run)}>{getRunLabel(run)}</MenuItem>)}
+                    <Select value={currency} onChange={(event) => setCurrency(event.target.value)} className="pd-payroll-month-select" size="small" inputProps={{ "aria-label": "Payroll office" }}>
+                        <MenuItem value="INR">{payrollOfficeLabel("INR")}</MenuItem>
+                        <MenuItem value="AED">{payrollOfficeLabel("AED")}</MenuItem>
+                    </Select>
+                    <Select value={selectedRun ? getRunKey(selectedRun) : ""} onChange={(event) => setSelectedRunKey(event.target.value)} className="pd-payroll-month-select" size="small" displayEmpty disabled={loading || officeRuns.length === 0} inputProps={{ "aria-label": "Payroll period" }}>
+                        {officeRuns.length === 0 && <MenuItem value="">No payroll history</MenuItem>}
+                        {officeRuns.map((run) => <MenuItem key={getRunKey(run)} value={getRunKey(run)}>{getRunLabel(run)}</MenuItem>)}
                     </Select>
                     <Button startIcon={<RefreshIcon />} onClick={() => loadRuns() } disabled={loading}>Refresh</Button>
                     {canAccessProcess && <Button className="pd-run-payroll-button" variant="contained" startIcon={<ArrowForwardIcon />} onClick={() => navigate("/payroll/process")}>Open Payroll Process</Button>}
@@ -118,8 +124,8 @@ function PayrollDashboard() {
 
             {loading ? (
                 <Box sx={{ minHeight: 240, display: "grid", placeItems: "center" }}><CircularProgress aria-label="Loading payroll history" /></Box>
-            ) : !error && runs.length === 0 ? (
-                <Alert severity="info">There are no payroll runs to summarize yet. Payroll figures will appear here after a run is recorded.</Alert>
+            ) : !error && officeRuns.length === 0 ? (
+                <Alert severity="info">No {payrollOfficeLabel(currency)} payroll run has been recorded yet.</Alert>
             ) : selectedRun && (
                 <>
                     <Grid container spacing={2.5} className="pd-payroll-summary-grid">
@@ -127,7 +133,7 @@ function PayrollDashboard() {
                     </Grid>
 
                     <Grid container spacing={2.5} className="pd-payroll-main-grid" sx={{ mt: 0.5 }}>
-                        <Grid size={{ xs: 12, lg: 8 }}><Card className="pd-payroll-panel"><CardContent><Typography className="pd-panel-title">Recent Payroll Runs</Typography><Typography className="pd-panel-subtitle">Gross payroll by recorded period</Typography><Box className="pd-payroll-chart"><Box className="pd-payroll-chart-bars">{recentRuns.map((run) => <Box className="pd-payroll-chart-column" key={getRunKey(run)} title={`${getRunLabel(run)} · ${formatCurrency(run.totalGrossSalary)}`}><Box className="pd-payroll-chart-bar" style={{ height: `${Math.max(8, (Number(run.totalGrossSalary) / maxGross) * 180)}px` }} /><Typography className="pd-payroll-chart-label">{getRunLabel(run)}</Typography></Box>)}</Box></Box></CardContent></Card></Grid>
+                        <Grid size={{ xs: 12, lg: 8 }}><Card className="pd-payroll-panel"><CardContent><Typography className="pd-panel-title">Recent Payroll Runs</Typography><Typography className="pd-panel-subtitle">Gross payroll by recorded period</Typography><Box className="pd-payroll-chart"><Box className="pd-payroll-chart-bars">{recentRuns.map((run) => <Box className="pd-payroll-chart-column" key={getRunKey(run)} title={`${getRunLabel(run)} · ${formatPayrollMoney(run.totalGrossSalary, currency)}`}><Box className="pd-payroll-chart-bar" style={{ height: `${Math.max(8, (Number(run.totalGrossSalary) / maxGross) * 180)}px` }} /><Typography className="pd-payroll-chart-label">{getRunLabel(run)}</Typography></Box>)}</Box></Box></CardContent></Card></Grid>
                         <Grid size={{ xs: 12, lg: 4 }}><Card className="pd-payroll-panel pd-payroll-status-panel"><CardContent><Typography className="pd-panel-title">Selected Run</Typography><Typography className="pd-panel-subtitle">Status recorded by Payroll Service</Typography><Box className="pd-payroll-status-item pd-completed"><Box className="pd-status-icon pd-completed-icon"><ReceiptLongOutlinedIcon /></Box><Box className="pd-status-content"><Typography className="pd-status-title">{selectedRun.status || "Status unavailable"}</Typography><Typography className="pd-payroll-status-date">{selectedRun.completedDate ? new Date(selectedRun.completedDate).toLocaleDateString("en-IN") : "Completion date not recorded"}</Typography></Box></Box><Button fullWidth endIcon={<ArrowForwardIcon />} onClick={() => navigate("/payroll/history")}>View payroll history</Button></CardContent></Card></Grid>
                     </Grid>
                 </>

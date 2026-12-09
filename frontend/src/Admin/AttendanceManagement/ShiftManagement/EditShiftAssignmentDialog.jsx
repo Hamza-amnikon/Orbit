@@ -62,7 +62,7 @@ export default function EditShiftAssignmentDialog({
   // =========================================================
 
   const [form, setForm] = useState({
-    employeeCode: "",
+    AzureEmployeeId: "",
     employeeName: "",
     department: "",
     designation: "",
@@ -165,8 +165,8 @@ export default function EditShiftAssignmentDialog({
         : normalizeTime(employee.endTime);
 
     setForm({
-      employeeCode:
-        employee.employeeCode || "",
+      AzureEmployeeId:
+        employee.azureEmployeeId || employee.AzureEmployeeId || "",
 
       employeeName:
         employee.employeeName || "",
@@ -404,7 +404,7 @@ export default function EditShiftAssignmentDialog({
 
         {validationError && <Alert severity="error" sx={{ mb: 2 }}>{validationError}</Alert>}
         <Alert severity="info" sx={{ mb: 2 }}>
-          Edit this assignment within its existing dates. Use Assign Next Period to keep the previous assignment in history.
+          You can edit this assignment, including its dates. Use Assign Next Period when the existing period should remain in history.
         </Alert>
 
         {/* ================================================= */}
@@ -435,14 +435,14 @@ export default function EditShiftAssignmentDialog({
           }}
         >
 
-          {/* Employee Code */}
+          {/* Employee ID */}
 
           <Grid size={{ xs: 12, md: 6 }}>
             <TextField
               fullWidth
-              label="Employee Code"
+              label="Employee ID"
               value={
-                form.employeeCode
+                form.AzureEmployeeId
               }
               disabled
             />
@@ -686,7 +686,6 @@ export default function EditShiftAssignmentDialog({
               type="date"
               label="From Date"
               name="fromDate"
-              disabled
               value={
                 form.fromDate
               }
@@ -711,7 +710,6 @@ export default function EditShiftAssignmentDialog({
               type="date"
               label="To Date"
               name="toDate"
-              disabled
               value={
                 form.toDate
               }

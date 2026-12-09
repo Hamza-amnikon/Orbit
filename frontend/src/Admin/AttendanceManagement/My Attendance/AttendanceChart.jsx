@@ -32,6 +32,8 @@ import { getProfile } from "../../Services/ProfileService";
  */
 import LeaveService from "../../Services/LeaveService";
 import { Box as MuiLayoutBox, Typography as MuiText } from "@mui/material";
+import { attendanceCalendarDate, attendanceDateKey } from "../attendanceDate";
+import { attendanceByDate, getAttendanceSummaryStatus } from "../attendanceSummary";
 
 
 /* =========================================================
@@ -66,10 +68,15 @@ function AttendanceChart({
     weeklyOffs = []
 }) {
 
-    const today = new Date();
+    const today = attendanceCalendarDate(new Date());
+    const currentMonthKey = attendanceDateKey(new Date()).slice(0, 7);
 
     const [month, setMonth] =
         useState(today.getMonth());
+
+    useEffect(() => {
+        setMonth(Number(currentMonthKey.slice(5, 7)) - 1);
+    }, [currentMonthKey]);
 
     const year =
         today.getFullYear();
@@ -126,24 +133,13 @@ function AttendanceChart({
        HELPERS
     ========================================================= */
 
-    const getDate = (record) => {
-
-        return (
-            record?.attendanceDate ??
-            record?.date ??
-            record?.AttendanceDate ??
-            record?.Date ??
-            null
-        );
-
-    };
-
-
     const getStatus = (record) => {
 
         return (
             record?.status ??
             record?.Status ??
+            record?.attendanceStatus ??
+            record?.AttendanceStatus ??
             ""
         );
 
@@ -194,17 +190,6 @@ function AttendanceChart({
 
 
         return Number(value) || 0;
-
-    };
-
-
-    const normalizeStatus = (status) => {
-
-        return String(status || "")
-            .trim()
-            .toLowerCase()
-            .replace(/[_-]/g, " ")
-            .replace(/\s+/g, " ");
 
     };
 
@@ -267,7 +252,7 @@ function AttendanceChart({
        The API response contains:
        
        employeeId
-       employeeCode
+       AzureEmployeeId
        employeeName
        weeklyOff1
        weeklyOff2
@@ -324,8 +309,8 @@ function AttendanceChart({
 
 
                 const profileCode =
-                    profile?.employeeCode ??
-                    profile?.EmployeeCode;
+                    profile?.AzureEmployeeId ??
+                    profile?.AzureEmployeeId;
 
 
                 const profileName =
@@ -346,7 +331,7 @@ function AttendanceChart({
                             profileEmployeeId,
                         azureEmployeeId:
                             profileAzureEmployeeId,
-                        employeeCode:
+                        AzureEmployeeId:
                             profileCode,
                         employeeName:
                             profileName
@@ -438,7 +423,7 @@ function AttendanceChart({
                    
                    1. Employee ID
                    2. Azure Employee ID
-                   3. Employee Code
+                   3. Employee ID
                    4. Employee Name
                 ================================================= */
 
@@ -460,8 +445,8 @@ function AttendanceChart({
 
 
                             const shiftCode =
-                                item?.employeeCode ??
-                                item?.EmployeeCode;
+                                item?.AzureEmployeeId ??
+                                item?.AzureEmployeeId;
 
 
                             const shiftName =
@@ -506,7 +491,7 @@ function AttendanceChart({
                             }
 
 
-                            /* Employee Code */
+                            /* Employee ID */
 
                             if (
                                 profileCode &&
@@ -1047,67 +1032,7 @@ function AttendanceChart({
        ATTENDANCE MAP
     ========================================================= */
 
-    const attendanceMap = useMemo(() => {
-
-        const map = new Map();
-
-
-        if (
-            !Array.isArray(attendance)
-        ) {
-
-            return map;
-
-        }
-
-
-        attendance.forEach(
-            (record) => {
-
-                const dateValue =
-                    getDate(record);
-
-
-                if (!dateValue) {
-                    return;
-                }
-
-
-                const date =
-                    new Date(dateValue);
-
-
-                if (
-                    Number.isNaN(
-                        date.getTime()
-                    )
-                ) {
-
-                    return;
-
-                }
-
-
-                const key =
-                    `${date.getFullYear()}-${String(
-                        date.getMonth() + 1
-                    ).padStart(2, "0")}-${String(
-                        date.getDate()
-                    ).padStart(2, "0")}`;
-
-
-                map.set(
-                    key,
-                    record
-                );
-
-            }
-        );
-
-
-        return map;
-
-    }, [attendance]);
+    const attendanceMap = useMemo(() => attendanceByDate(attendance), [attendance]);
 
 
     /* =========================================================
@@ -1137,12 +1062,14 @@ function AttendanceChart({
         const startMinutes = parseMinutes(startTime);
         const endMinutes = parseMinutes(endTime);
         const overnight = startMinutes !== null && endMinutes !== null && endMinutes <= startMinutes;
-        const hasCompletedShift = (date, key) => {
+        const hasCompletedShift = (key) => {
             if (!resolvedShift || !shiftFrom || !shiftTo || key < shiftFrom || key > shiftTo) return false;
-            if (endMinutes === null) return date < new Date(now.getFullYear(), now.getMonth(), now.getDate());
-            const shiftEnd = new Date(date);
-            if (overnight) shiftEnd.setDate(shiftEnd.getDate() + 1);
-            shiftEnd.setHours(Math.floor(endMinutes / 60), endMinutes % 60, 0, 0);
+            if (endMinutes === null) return key < attendanceDateKey(now);
+            const shiftEnd = new Date(
+                key + "T" + String(Math.floor(endMinutes / 60)).padStart(2, "0") +
+                ":" + String(endMinutes % 60).padStart(2, "0") + ":00+05:30"
+            );
+            if (overnight) shiftEnd.setTime(shiftEnd.getTime() + 24 * 60 * 60 * 1000);
             return shiftEnd < now;
         };
 
@@ -1280,7 +1207,7 @@ function AttendanceChart({
                     }
 
 
-                    const isMissingShift = !isWeekend(date) && hasCompletedShift(date, key);
+                    const isMissingShift = !isWeekend(date) && hasCompletedShift(key);
 
                     return {
 
@@ -1319,10 +1246,7 @@ function AttendanceChart({
                     getStatus(record);
 
 
-                const status =
-                    normalizeStatus(
-                        rawStatus
-                    );
+                const { status, category } = getAttendanceSummaryStatus(record);
 
 
                 const hours =
@@ -1335,70 +1259,20 @@ function AttendanceChart({
                    ONLY Attendance API.
                 ================================================= */
 
-                const isAbsent =
-                    status === "absent" ||
-                    status === "absent day" ||
-                    status === "absentday" ||
-                    record?.isAbsent === true ||
-                    record?.IsAbsent === true;
+                const isWeeklyOff = category === "weekend";
+                const isHoliday = category === "holiday";
+                const isLeave = !isWeeklyOff && !isHoliday && (category === "leave" || Boolean(approvedLeave));
+                const isAbsent = category === "absent" && !isLeave;
 
 
-                /* =================================================
-                   LEAVE
-
-                   Broadened to match any status containing
-                   "leave" (e.g. "Leave", "On Leave",
-                   "Leave Approved", "Casual Leave",
-                   "Sick Leave"), plus a boolean-flag fallback
-                   in case the API also/instead sends isLeave.
-                ================================================= */
-
-                const isLeave =
-                    status.includes("leave") ||
-                    record?.isLeave === true ||
-                    record?.IsLeave === true ||
-                    Boolean(approvedLeave);
-
-
-                /* =================================================
-                   HALF DAY
-                ================================================= */
-
-                const isHalfDay =
-                    status === "half day" ||
-                    status === "halfday";
-
-
-                /* =================================================
-                   WFH
-                ================================================= */
-
-                const isWfh =
-                    status === "wfh" ||
-                    status ===
-                        "work from home";
-
-                const isWeeklyOff =
-                    status === "week off" ||
-                    status === "weekly off" ||
-                    status === "weekend";
-
-
-                /* =================================================
-                   PRESENT
-                ================================================= */
-
-                const isPresent =
-                    status === "present" ||
-                    status === "present day" ||
-                    status === "on time" ||
-                    isHalfDay ||
-                    isWfh;
+                const isHalfDay = category === "halfDay" && !isLeave;
+                const isPresent = !isLeave && (category === "present" || isHalfDay);
+                const isWfh = isPresent && (status === "wfh" || status === "work from home");
 
 
                 let finalStatus =
                     rawStatus ||
-                    "Present";
+                    "Not Marked";
 
 
                 if (isAbsent) {
@@ -1412,9 +1286,7 @@ function AttendanceChart({
                 }
                 else if (isLeave) {
 
-                    finalStatus =
-                        rawStatus ||
-                        "Leave";
+                    finalStatus = "Leave";
 
                 }
                 else if (isHalfDay) {
@@ -1429,7 +1301,7 @@ function AttendanceChart({
                         "WFH";
 
                 }
-                else if (isPresent) {
+                else if (isPresent && status !== "early" && status !== "late") {
 
                     finalStatus =
                         "Present";
@@ -1456,6 +1328,10 @@ function AttendanceChart({
                 }
 
                 else if (isWeeklyOff) {
+                    displayHours = 0.65;
+                }
+
+                else if (isHoliday) {
                     displayHours = 0.65;
                 }
 
@@ -1712,7 +1588,7 @@ function AttendanceChart({
         /*
          * PRESENT = GREEN
          */
-        return "#22c55e";
+        return entry.isPresent ? "#22c55e" : "#94a3b8";
 
     };
 
@@ -2104,8 +1980,8 @@ function AttendanceChart({
                                                 textAnchor="middle"
                                                 fill={
                                                     weekend
-                                                        ? "#94a3b8"
-                                                        : "#64748b"
+                                                        ? "var(--attendance-chart-weekend, #94a3b8)"
+                                                        : "var(--attendance-chart-muted, #64748b)"
                                                 }
                                                 fontSize={10}
                                                 fontWeight={500}
@@ -2121,8 +1997,8 @@ function AttendanceChart({
                                                 textAnchor="middle"
                                                 fill={
                                                     weekend
-                                                        ? "#94a3b8"
-                                                        : "#1e293b"
+                                                        ? "var(--attendance-chart-weekend, #94a3b8)"
+                                                        : "var(--attendance-chart-text, #1e293b)"
                                                 }
                                                 fontSize={10}
                                                 fontWeight={700}

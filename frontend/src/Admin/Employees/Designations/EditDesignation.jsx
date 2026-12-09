@@ -35,7 +35,7 @@ function EditDesignation({
     user,
     profile,
     employeeId,
-    employeeCode,
+    AzureEmployeeId,
     employeeName,
     isAuthenticated,
     profileLoading,
@@ -60,15 +60,15 @@ function EditDesignation({
 
 
   // =========================================================
-  // EMPLOYEE CODE
+  // Employee ID
   // =========================================================
 
   const currentEmployeeCode =
-    employeeCode ??
-    profile?.employeeCode ??
-    profile?.EmployeeCode ??
-    user?.employeeCode ??
-    user?.EmployeeCode ??
+    AzureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
     null;
 
 
@@ -144,7 +144,7 @@ function EditDesignation({
       );
 
       console.log(
-        "EmployeeCode:",
+        "AzureEmployeeId:",
         currentEmployeeCode
       );
 
@@ -378,7 +378,7 @@ function EditDesignation({
     );
 
     console.log(
-      "Updated By EmployeeCode:",
+      "Updated By AzureEmployeeId:",
       currentEmployeeCode
     );
 
@@ -545,7 +545,7 @@ function EditDesignation({
 
             {" • "}
 
-            Employee Code:{" "}
+            Employee ID:{" "}
             {currentEmployeeCode ??
               "Not available"}
           </Typography>

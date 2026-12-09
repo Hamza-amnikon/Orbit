@@ -41,6 +41,7 @@ function Documents({ profile }) {
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
     const loadedUanNumberRef = useRef("");
+    const [onboardingLocked, setOnboardingLocked] = useState(false);
     const [draggingField, setDraggingField] = useState("");
     const [payslipPromptOpen, setPayslipPromptOpen] = useState(false);
     const payslipFileInputRef = useRef(null);
@@ -117,9 +118,10 @@ function Documents({ profile }) {
         try {
             setLoading(true);
 
-            const [documentsResult, onboardingResult] = await Promise.allSettled([
+            const [documentsResult, onboardingResult, onboardingStatusResult] = await Promise.allSettled([
                 axios.get(`${API_URL}/employee/${employeeId}`),
                 axios.get(`${ONBOARDING_API_URL}/api/Onboarding/${employeeId}/details`),
+                axios.get(`${ONBOARDING_API_URL}/api/Onboarding/${employeeId}`),
             ]);
 
             const data = documentsResult.status === "fulfilled"
@@ -136,6 +138,10 @@ function Documents({ profile }) {
             }
 
             setDocuments(data);
+            if (onboardingStatusResult.status === "fulfilled") {
+                const status = String(onboardingStatusResult.value.data?.data?.status ?? "").toLowerCase();
+                setOnboardingLocked(status === "approved" || status === "completed");
+            }
             const onboardingUan = onboardingResult.status === "fulfilled"
                 ? onboardingResult.value.data?.data?.uanNumber || ""
                 : "";
@@ -209,7 +215,7 @@ function Documents({ profile }) {
         // Approved onboarding details are immutable on the API. Avoid sending
         // an unchanged UAN on every document save, which otherwise prevents
         // the separate Document API upload from running.
-        if (currentUan === loadedUanNumberRef.current) {
+        if (onboardingLocked || currentUan === loadedUanNumberRef.current) {
             return;
         }
 
@@ -225,11 +231,21 @@ function Documents({ profile }) {
             }
         }
 
-        await axios.put(detailsUrl, {
-            ...existingDetails,
-            uanNumber: currentUan || null,
-        });
-        loadedUanNumberRef.current = currentUan;
+        try {
+            await axios.put(detailsUrl, {
+                ...existingDetails,
+                uanNumber: currentUan || null,
+            });
+            loadedUanNumberRef.current = currentUan;
+        } catch (error) {
+            if (error.response?.status !== 400 ||
+                error.response?.data?.message !== "Onboarding has already been approved.") {
+                throw error;
+            }
+
+            setOnboardingLocked(true);
+            setForm(previous => ({ ...previous, uanNumber: loadedUanNumberRef.current }));
+        }
     };
 
     /* ======================================================
@@ -936,7 +952,7 @@ const payload = {
            UAN
         ================================================== */
 
-        if (uan) {
+        if (!onboardingLocked && uan) {
             if (!validationRules.uan.test(uan)) {
                 errors.push(
                     "EPFO / UAN Number must be exactly 12 digits."
@@ -1633,6 +1649,7 @@ const payload = {
                                 type="text"
                                 placeholder="100XXXXXXXXXXX"
                                 maxLength="12"
+                                disabled={onboardingLocked}
                                 value={
                                     form.uanNumber
                                 }
@@ -1647,7 +1664,9 @@ const payload = {
                         </MuiLayoutBox>
 
                         <MuiText className="document-helper-copy" component="p" variant="body2">
-                            Your UAN helps HR maintain your provident fund and employment records.
+                            {onboardingLocked
+                                ? "UAN is locked after onboarding approval. You can still replace and submit documents below."
+                                : "Your UAN helps HR maintain your provident fund and employment records."}
                         </MuiText>
 
                     </MuiLayoutBox>

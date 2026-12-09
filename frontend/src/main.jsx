@@ -37,7 +37,20 @@ axios.interceptors.response.use(
     // employee out of the whole application.
     const requestUrl = String(error.config?.url || "").toLowerCase();
     const isProfileValidation = /\/auth\/profile(?:\?|$)/.test(requestUrl);
-    if (error.response?.status === 401 && isProfileValidation && localStorage.getItem("token")) {
+    const authorization =
+      error.config?.headers?.Authorization ||
+      error.config?.headers?.authorization ||
+      error.config?.headers?.get?.("Authorization");
+    const failedToken = typeof authorization === "string"
+      ? authorization.replace(/^Bearer\s+/i, "")
+      : null;
+    const currentToken = localStorage.getItem("token");
+    if (
+      error.response?.status === 401 &&
+      isProfileValidation &&
+      currentToken &&
+      failedToken === currentToken
+    ) {
       localStorage.removeItem("token");
       localStorage.removeItem("role");
       if (window.location.pathname !== "/login" && window.location.pathname !== "/auth/callback") {

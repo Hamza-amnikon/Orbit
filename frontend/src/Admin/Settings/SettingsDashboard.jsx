@@ -8,6 +8,7 @@ import ProfileHeader from "./Profile/ProfileHeader/ProfileHeader";
 import ProfileStats from "./Profile/ProfileStats";
 import ProfileTabs from "./Profile/ProfileTabs";
 import ProfileInfo from "./Profile/ProfileInfo";
+import ProfileSkills from "./Profile/ProfileSkills";
 import EmploymentInfo from "./Profile/EmploymentInfo";
 import ContactInfo from "./Profile/ContactInfo";
 import EmergencyContact from "./Profile/EmergencyContact";
@@ -24,7 +25,7 @@ const DOCUMENT_API_URL = `${import.meta.env.VITE_DOCUMENT_API_BASE_URL}/api/Docu
 
 export default function SettingsDashboard() {
 
-    const { updateProfile } = useAuth();
+    const { profile: authenticatedProfile, updateProfile } = useAuth();
 
     // =========================================================
     // URL QUERY PARAMETERS
@@ -37,9 +38,9 @@ export default function SettingsDashboard() {
     // PROFILE STATE
     // =========================================================
 
-    const [profile, setProfile] = useState(null);
+    const [profile, setProfile] = useState(authenticatedProfile || null);
 
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(!authenticatedProfile);
 
     const [error, setError] = useState("");
     const [photoUploading, setPhotoUploading] = useState(false);
@@ -172,7 +173,10 @@ export default function SettingsDashboard() {
 
             try {
 
-                const data = await getProfile();
+                // AuthContext already loaded this employee's profile during
+                // sign-in. Reuse it instead of blocking Settings on a second
+                // request to the same Auth endpoint.
+                const data = authenticatedProfile || await getProfile();
 
                 const employeeId =
                     data?.employeeId ??
@@ -180,7 +184,26 @@ export default function SettingsDashboard() {
                     data?.employeeID ??
                     data?.EmployeeID;
 
-                let employeeRecord = null;
+                const profileJoiningDate =
+                    data?.joiningDate ??
+                    data?.JoiningDate ??
+                    data?.dateOfJoining ??
+                    data?.DateOfJoining;
+
+                const initialProfile = {
+                    ...data,
+                    joinDate: profileJoiningDate,
+                    joiningDate: profileJoiningDate,
+                };
+
+                // Render the authenticated profile immediately. The employee
+                // lookup below only adds optional employment details and must
+                // not hold the whole Profile page behind a slow service call.
+                if (mounted) {
+                    setProfile(initialProfile);
+                    setLoading(false);
+                }
+
                 if (employeeId !== undefined && employeeId !== null && employeeId !== "") {
                     try {
                         const token = localStorage.getItem("token");
@@ -188,34 +211,30 @@ export default function SettingsDashboard() {
                             `${EMPLOYEE_API_URL}/${encodeURIComponent(employeeId)}`,
                             {
                                 headers: token ? { Authorization: `Bearer ${token}` } : {},
+                                timeout: 8000,
                             }
                         );
-                        employeeRecord = employeeResponse.data;
+
+                        const employeeRecord = employeeResponse.data;
+                        const joiningDate =
+                            employeeRecord?.joiningDate ??
+                            employeeRecord?.JoiningDate ??
+                            employeeRecord?.dateOfJoining ??
+                            employeeRecord?.DateOfJoining ??
+                            profileJoiningDate;
+
+                        if (mounted) {
+                            const enrichedProfile = {
+                                ...employeeRecord,
+                                ...data,
+                                joinDate: joiningDate,
+                                joiningDate,
+                            };
+                            setProfile(enrichedProfile);
+                        }
                     } catch (employeeError) {
                         console.warn("Unable to load employee details for Profile:", employeeError);
                     }
-                }
-
-                const joiningDate =
-                    employeeRecord?.joiningDate ??
-                    employeeRecord?.JoiningDate ??
-                    employeeRecord?.dateOfJoining ??
-                    employeeRecord?.DateOfJoining ??
-                    data?.joiningDate ??
-                    data?.JoiningDate ??
-                    data?.dateOfJoining ??
-                    data?.DateOfJoining;
-
-                if (mounted) {
-                    const currentProfile = {
-                        ...(employeeRecord || {}),
-                        ...data,
-                        joinDate: joiningDate,
-                        joiningDate,
-                    };
-                    setProfile(currentProfile);
-                    updateProfile?.(currentProfile);
-
                 }
 
             }
@@ -255,7 +274,7 @@ export default function SettingsDashboard() {
 
         };
 
-    }, [updateProfile]);
+    }, [authenticatedProfile]);
 
     const handleProfilePhotoUpload = async (file) => {
         if (!file) return;
@@ -565,21 +584,7 @@ export default function SettingsDashboard() {
                 SKILLS
             ================================================= */}
 
-            {activeTab === "skills" && (
-
-                <MuiLayoutBox className="coming-soon-card" component="div">
-
-                    <MuiText component="h2" variant="h5">
-                        Skills
-                    </MuiText>
-
-                    <MuiText component="p" variant="body1">
-                        Skills and certifications will appear here.
-                    </MuiText>
-
-                </MuiLayoutBox>
-
-            )}
+            {activeTab === "skills" && <ProfileSkills />}
 
 
             {/* =================================================

@@ -167,7 +167,7 @@ export default function EmployeeDashboard() {
         user,
         profile,
         employeeId,
-        employeeCode,
+        AzureEmployeeId,
         employeeName,
         email,
         department,
@@ -192,12 +192,12 @@ export default function EmployeeDashboard() {
             null,
 
 
-        employeeCode:
-            employeeCode ??
-            profile?.employeeCode ??
-            profile?.EmployeeCode ??
-            user?.employeeCode ??
-            user?.EmployeeCode ??
+        AzureEmployeeId:
+            AzureEmployeeId ??
+            profile?.AzureEmployeeId ??
+            profile?.AzureEmployeeId ??
+            user?.AzureEmployeeId ??
+            user?.AzureEmployeeId ??
             null,
 
 

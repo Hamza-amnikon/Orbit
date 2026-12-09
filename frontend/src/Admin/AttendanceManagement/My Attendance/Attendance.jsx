@@ -3,11 +3,13 @@ import "./Attendance.css";
 
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 import {
     Alert,
     Box,
     Button,
+    ButtonBase,
     Chip,
     CircularProgress,
     Paper,
@@ -20,8 +22,13 @@ import {
     DialogContent,
     DialogActions,
     TextField,
+    TablePagination,
     Tooltip,
 } from "@mui/material";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import dayjs from "dayjs";
 
 import {
     AccessTimeOutlined,
@@ -39,6 +46,7 @@ import {
     MoreHorizOutlined,
     WeekendOutlined,
     HistoryOutlined,
+    SwapHorizRounded,
 } from "@mui/icons-material";
 
 import { getProfile } from "../../Services/ProfileService";
@@ -47,6 +55,37 @@ import { useAuth } from "../../../context/AuthContext";
 import { Box as MuiLayoutBox, Typography as MuiText } from "@mui/material";
 import { exportRowsToExcel } from "../../../utils/exportExcel";
 import { getAttendanceStatusForDuration } from "../AttendanceLogs/attendanceRules";
+import { attendanceCalendarDate, attendanceDateKey } from "../attendanceDate";
+import { getAttendanceSummaryStatus } from "../attendanceSummary";
+import { getActiveHolidayEvents } from "../holidayEvents";
+
+const emptyHistoryFilters = { from: "", to: "", status: "" };
+const EVENT_API = `${import.meta.env.VITE_EVENT_API_BASE_URL}/api/Event`;
+const calendarStatusLabels = {
+    present: "Present",
+    half: "Half Day",
+    absent: "Absent",
+    weekend: "Weekly Off",
+    leave: "Leave",
+    holiday: "Holiday",
+    wfh: "Work From Home",
+};
+
+const getStatus = (item) => getAttendanceStatusForDuration(
+    item?.status || item?.attendanceStatus || item?.Status || "Not Marked",
+    item?.checkIn || item?.checkInTime || item?.inTime,
+    item?.checkOut || item?.checkOutTime || item?.outTime,
+    item?.totalHours
+);
+
+const getDateValue = (item) => item?.attendanceDate || item?.date || item?.AttendanceDate || item?.createdAt;
+
+const historyStatusKey = (status) => {
+    const key = String(status).trim().toLowerCase().replace(/[_-]/g, " ").replace(/\s+/g, " ");
+    if (["off", "week off", "weekly off", "weekend"].includes(key)) return "weekly off";
+    if (key === "work from home") return "wfh";
+    return key === "halfday" ? "half day" : key;
+};
 
 
 function Attendance() {
@@ -61,6 +100,7 @@ function Attendance() {
 
     const [profile, setProfile] = useState(null);
     const [attendance, setAttendance] = useState([]);
+    const [companyHolidays, setCompanyHolidays] = useState([]);
     const [todayAttendance, setTodayAttendance] = useState(null);
     const [shiftAssignment, setShiftAssignment] = useState(null);
 
@@ -68,10 +108,10 @@ function Attendance() {
     const [error, setError] = useState("");
 
     const [calendarDate, setCalendarDate] =
-        useState(new Date());
+        useState(() => attendanceCalendarDate(new Date()));
 
     const [selectedDate, setSelectedDate] =
-        useState(new Date());
+        useState(() => attendanceCalendarDate(new Date()));
     const [regularizationRequests, setRegularizationRequests] = useState([]);
     const [actionAnchor, setActionAnchor] = useState(null);
     const [actionRecord, setActionRecord] = useState(null);
@@ -79,6 +119,52 @@ function Attendance() {
     const [regularizationForm, setRegularizationForm] = useState({ checkIn: "", checkOut: "", reason: "" });
     const [submittingRegularization, setSubmittingRegularization] = useState(false);
     const [regularizationMessage, setRegularizationMessage] = useState("");
+    const [historyFilters, setHistoryFilters] = useState(emptyHistoryFilters);
+    const [historyPage, setHistoryPage] = useState(0);
+    const [historyPageSize, setHistoryPageSize] = useState(10);
+
+    const historyRecords = useMemo(() => attendance.map((item) => ({
+        item,
+        date: attendanceDateKey(getDateValue(item)),
+        status: historyStatusKey(getStatus(item)),
+    })).sort((a, b) => b.date.localeCompare(a.date)), [attendance]);
+
+    const historyStatuses = useMemo(() => [...new Set([
+        ...historyRecords.map((record) => record.status), historyFilters.status,
+    ])].filter(Boolean).sort(), [historyRecords, historyFilters.status]);
+    const invalidHistoryRange = Boolean(historyFilters.from && historyFilters.to && historyFilters.from > historyFilters.to);
+    const matchingHistory = invalidHistoryRange ? [] : historyRecords.filter(({ date, status }) => (
+        (!historyFilters.from || date >= historyFilters.from) &&
+        (!historyFilters.to || (date && date <= historyFilters.to)) &&
+        (!historyFilters.status || status === historyFilters.status)
+    ));
+    const visibleHistoryPage = historyPageSize === -1 ? 0 : Math.min(
+        historyPage, Math.max(0, Math.ceil(matchingHistory.length / historyPageSize) - 1)
+    );
+    const visibleHistory = historyPageSize === -1 ? matchingHistory : matchingHistory.slice(
+        visibleHistoryPage * historyPageSize, (visibleHistoryPage + 1) * historyPageSize
+    );
+    const hasHistoryFilters = Object.values(historyFilters).some(Boolean);
+    const updateHistoryFilter = (key, value) => {
+        setHistoryFilters((filters) => ({ ...filters, [key]: value }));
+        setHistoryPage(0);
+    };
+    const clearHistoryFilters = () => {
+        setHistoryFilters(emptyHistoryFilters);
+        setHistoryPage(0);
+    };
+
+    const companyHolidaysByDate = useMemo(() => {
+        const holidaysByDate = new Map();
+        companyHolidays.forEach((holiday) => {
+            const dateKey = attendanceDateKey(holiday.date);
+            if (!dateKey) return;
+            const holidaysForDate = holidaysByDate.get(dateKey) || [];
+            holidaysForDate.push(holiday);
+            holidaysByDate.set(dateKey, holidaysForDate);
+        });
+        return holidaysByDate;
+    }, [companyHolidays]);
 
     const handleExport = async () => {
         try {
@@ -92,16 +178,26 @@ function Attendance() {
         }
     };
 
+    const loadCompanyHolidays = async () => {
+        try {
+            const response = await axios.get(EVENT_API);
+            setCompanyHolidays(getActiveHolidayEvents(response.data));
+        } catch (holidayError) {
+            // Holiday data is supplemental; an API outage should not block the attendance calendar.
+            console.warn("Unable to load company holidays:", holidayError);
+        }
+    };
+
 
     /* =========================================================
        LOAD ATTENDANCE
     ========================================================= */
 
-    const loadAttendance = async () => {
+    const loadAttendance = async (showLoading = true) => {
 
         try {
 
-            setLoading(true);
+            if (showLoading) setLoading(true);
             setError("");
 
             const employee = await getProfile();
@@ -166,7 +262,7 @@ function Attendance() {
                     employee?.azureEmployeeID;
 
                 const profileCode =
-                    employee?.employeeCode;
+                    employee?.AzureEmployeeId;
 
                 const profileName =
                     employee?.displayName ||
@@ -180,12 +276,7 @@ function Attendance() {
                         .trim()
                         .toLowerCase();
 
-                const today = new Date();
-                const todayOnly = new Date(
-                    today.getFullYear(),
-                    today.getMonth(),
-                    today.getDate()
-                );
+                const todayOnly = attendanceCalendarDate(new Date());
 
                 const activeShifts = shifts.filter((shift) => {
                     if (
@@ -196,10 +287,10 @@ function Attendance() {
                     }
 
                     const from = shift?.fromDate
-                        ? new Date(shift.fromDate)
+                        ? attendanceCalendarDate(shift.fromDate)
                         : null;
                     const to = shift?.toDate
-                        ? new Date(shift.toDate)
+                        ? attendanceCalendarDate(shift.toDate)
                         : null;
 
                     if (from && !Number.isNaN(from.getTime())) {
@@ -242,7 +333,7 @@ function Attendance() {
 
                         if (
                             profileCode &&
-                            normalizeIdentity(shift?.employeeCode) ===
+                            normalizeIdentity(shift?.AzureEmployeeId) ===
                                 normalizeIdentity(profileCode)
                         ) {
                             score += 20;
@@ -308,7 +399,7 @@ function Attendance() {
                TODAY
             ================================================= */
 
-            const now = new Date();
+            const now = attendanceCalendarDate(new Date());
 
             const todayString =
                 `${now.getFullYear()}-${String(
@@ -333,7 +424,7 @@ function Attendance() {
                     }
 
                     const date =
-                        new Date(value);
+                        attendanceCalendarDate(value);
 
                     if (
                         Number.isNaN(
@@ -379,20 +470,19 @@ function Attendance() {
                 "Unable to load attendance."
             );
 
-            setAttendance([]);
-            setTodayAttendance(null);
+            if (showLoading) {
+                setAttendance([]);
+                setTodayAttendance(null);
+            }
 
         }
         finally {
 
-            setLoading(false);
+            if (showLoading) setLoading(false);
 
         }
 
     };
-
-    const attendanceDateKey = (value) =>
-        String(value ?? "").match(/^\d{4}-\d{2}-\d{2}/)?.[0] ?? null;
 
     const requestForAttendance = (item) => {
         const attendanceId = Number(item?.attendanceId ?? item?.id);
@@ -474,15 +564,21 @@ function Attendance() {
     useEffect(() => {
         if (!canView) return;
 
+        void loadCompanyHolidays();
         loadAttendance();
         const refreshWhenVisible = () => {
-            if (document.visibilityState === "visible") loadAttendance();
+            if (document.visibilityState === "visible") loadAttendance(false);
+        };
+        const refreshHolidaysWhenVisible = () => {
+            if (document.visibilityState === "visible") void loadCompanyHolidays();
         };
         const timer = window.setInterval(refreshWhenVisible, 30000);
         document.addEventListener("visibilitychange", refreshWhenVisible);
+        document.addEventListener("visibilitychange", refreshHolidaysWhenVisible);
         return () => {
             window.clearInterval(timer);
             document.removeEventListener("visibilitychange", refreshWhenVisible);
+            document.removeEventListener("visibilitychange", refreshHolidaysWhenVisible);
         };
     }, [canView]);
 
@@ -490,19 +586,6 @@ function Attendance() {
     /* =========================================================
        HELPERS
     ========================================================= */
-
-    const getStatus = (item) => {
-
-        const status = item?.status || item?.attendanceStatus || "Not Marked";
-        return getAttendanceStatusForDuration(
-            status,
-            item?.checkIn || item?.checkInTime || item?.inTime,
-            item?.checkOut || item?.checkOutTime || item?.outTime,
-            item?.totalHours
-        );
-
-    };
-
 
     const getCheckIn = (item) => {
 
@@ -528,15 +611,7 @@ function Attendance() {
     };
 
 
-    const getDateValue = (item) => {
-
-        return (
-            item?.attendanceDate ||
-            item?.date ||
-            item?.createdAt
-        );
-
-    };
+    const parseAttendanceCalendarDate = attendanceCalendarDate;
 
 
     const getDate = (item) => {
@@ -549,7 +624,7 @@ function Attendance() {
         }
 
         const date =
-            new Date(value);
+            parseAttendanceCalendarDate(value);
 
         if (
             Number.isNaN(
@@ -581,7 +656,7 @@ function Attendance() {
         }
 
         const date =
-            new Date(value);
+            parseAttendanceCalendarDate(value);
 
         if (
             Number.isNaN(
@@ -819,7 +894,7 @@ function Attendance() {
                 }
 
                 const date =
-                    new Date(value);
+                    parseAttendanceCalendarDate(value);
 
                 return (
                     date.getFullYear() ===
@@ -836,6 +911,16 @@ function Attendance() {
     };
 
 
+    const getCompanyHolidaysForDay = (day) => {
+        const date = new Date(
+            calendarDate.getFullYear(),
+            calendarDate.getMonth(),
+            day
+        );
+        return companyHolidaysByDate.get(attendanceDateKey(date)) || [];
+    };
+
+
     const getCalendarStatus = (
         day
     ) => {
@@ -844,6 +929,10 @@ function Attendance() {
             getAttendanceForDay(day);
 
         if (!record) {
+
+            if (getCompanyHolidaysForDay(day).length > 0) {
+                return "holiday";
+            }
 
             const date =
                 new Date(
@@ -860,36 +949,16 @@ function Attendance() {
 
         }
 
-        const status =
-            String(
-                getStatus(record)
-            ).toLowerCase();
-
-        if (
-            status.includes("present")
-        ) {
-            return "present";
+        const status = getStatus(record);
+        const normalizedStatus = historyStatusKey(status);
+        const isCompanyHoliday = getCompanyHolidaysForDay(day).length > 0;
+        if (isCompanyHoliday && ["absent", "not marked", "weekly off", "weekend", "holiday"].includes(normalizedStatus)) {
+            return "holiday";
         }
-
-        if (
-            status.includes("absent")
-        ) {
-            return "absent";
-        }
-
-        if (
-            status.includes("half")
-        ) {
-            return "half";
-        }
-
-        if (
-            status.includes("leave")
-        ) {
-            return "leave";
-        }
-
-        return "";
+        if (normalizedStatus === "wfh") return "wfh";
+        const { category } = getAttendanceSummaryStatus({ ...record, status });
+        if (category === "halfDay") return "half";
+        return calendarStatusLabels[category] ? category : "";
 
     };
 
@@ -897,7 +966,7 @@ function Attendance() {
     const isToday = (day) => {
 
         const today =
-            new Date();
+            attendanceCalendarDate(new Date());
 
         return (
             calendarDate.getFullYear() ===
@@ -969,9 +1038,10 @@ function Attendance() {
         status
     ) => {
 
-        const value =
-            String(status)
-                .toLowerCase();
+        const value = historyStatusKey(status);
+
+        if (value === "wfh") return "status-wfh";
+        if (value.includes("holiday")) return "status-holiday";
 
         if (
             value.includes("present")
@@ -1009,12 +1079,14 @@ function Attendance() {
     const selectedRecord = attendance.find((item) => {
         const value = getDateValue(item);
         if (!value) return false;
-        const date = new Date(value);
+        const date = parseAttendanceCalendarDate(value);
         return !Number.isNaN(date.getTime()) &&
             date.getFullYear() === selectedDate.getFullYear() &&
             date.getMonth() === selectedDate.getMonth() &&
             date.getDate() === selectedDate.getDate();
     });
+    const selectedCompanyHolidays = companyHolidaysByDate.get(attendanceDateKey(selectedDate)) || [];
+    const selectedStatus = selectedRecord ? getStatus(selectedRecord) : "";
     const selectedRegularizationStatus = String(
         requestForAttendance(selectedRecord)?.status || ""
     ).trim().toLowerCase();
@@ -1099,12 +1171,21 @@ function Attendance() {
 
                     <Button
                         variant="outlined"
+                        startIcon={<SwapHorizRounded />}
+                        onClick={() => navigate("/attendance/weekoff-swaps")}
+                    >
+                        Swap weekly off
+                    </Button>
+
+                    <Button
+                        variant="outlined"
                         startIcon={
                             <RefreshOutlined />
                         }
-                        onClick={
-                            loadAttendance
-                        }
+                        onClick={() => {
+                            loadAttendance();
+                            loadCompanyHolidays();
+                        }}
                         className="attendance-refresh-button"
                     >
                         Refresh
@@ -1380,9 +1461,15 @@ function Attendance() {
                                     getCalendarStatus(
                                         item.day
                                     );
+                                const dayHolidays = getCompanyHolidaysForDay(item.day);
                                 return (
-                                    <MuiButtonMigration
+                                    <ButtonBase
                                         key={index}
+                                        type="button"
+                                        aria-label={`${item.day}, ${calendarStatusLabels[status] ?? "No attendance status"}${dayHolidays.length ? `, Holiday: ${dayHolidays.map((holiday) => holiday.name).join(", ")}` : ""}`}
+                                        title={dayHolidays.map((holiday) => holiday.name).join(", ") || undefined}
+                                        aria-current={isToday(item.day) ? "date" : undefined}
+                                        aria-pressed={isSelected(item.day)}
                                         className={`
                                             calendar-day
                                             ${status}
@@ -1403,22 +1490,7 @@ function Attendance() {
                                             {item.day}
                                         </MuiText>
 
-                                        {status === "present" && (
-                                            <MuiLayoutBox className="calendar-dot present-dot" component="span" />
-                                        )}
-
-                                        {status === "absent" && (
-                                            <MuiLayoutBox className="calendar-dot absent-dot" component="span" />
-                                        )}
-
-                                        {status === "half" && (
-                                            <MuiLayoutBox className="calendar-dot half-dot" component="span" />
-                                        )}
-
-                                        {status === "leave" && (
-                                            <MuiLayoutBox className="calendar-dot leave-dot" component="span" />
-                                        )}
-                                    </MuiButtonMigration>
+                                    </ButtonBase>
                                 );
 
                             }
@@ -1449,6 +1521,21 @@ function Attendance() {
                             Weekly Off
                         </MuiText>
 
+                        <MuiText component="span" variant="inherit">
+                            <MuiLayoutBox className="legend-dot leave-dot" component="span" />
+                            Leave
+                        </MuiText>
+
+                        <MuiText component="span" variant="inherit">
+                            <MuiLayoutBox className="legend-dot holiday-dot" component="span" />
+                            {calendarStatusLabels.holiday}
+                        </MuiText>
+
+                        <MuiText component="span" variant="inherit">
+                            <MuiLayoutBox className="legend-dot wfh-dot" component="span" />
+                            {calendarStatusLabels.wfh}
+                        </MuiText>
+
                     </Box>
 
                     <Box className="calendar-selected-action">
@@ -1461,7 +1548,24 @@ function Attendance() {
                                 })}
                             </MuiText>
                             <MuiText component="span" variant="inherit">
-                                {selectedRecord ? getStatus(selectedRecord) : "No attendance record for this date."}
+                                {selectedCompanyHolidays.length > 0 ? (
+                                    <>
+                                        {selectedCompanyHolidays.map((holiday) => (
+                                            <MuiText key={holiday.id || `${holiday.name}-${holiday.date}`} component="span" variant="inherit">
+                                                {holiday.name} · {holiday.type}
+                                            </MuiText>
+                                        ))}
+                                        {selectedRecord && (
+                                            <MuiText component="span" variant="inherit">
+                                                Attendance: {historyStatusKey(selectedStatus) === "wfh"
+                                                    ? calendarStatusLabels.wfh
+                                                    : selectedStatus}
+                                            </MuiText>
+                                        )}
+                                    </>
+                                ) : historyStatusKey(selectedStatus) === "wfh"
+                                    ? calendarStatusLabels.wfh
+                                    : selectedStatus || "No attendance record for this date."}
                             </MuiText>
                         </Box>
                         {canRequestSelectedRegularization && (
@@ -1501,7 +1605,7 @@ function Attendance() {
                             </Typography>
 
                             <MuiText component="span" variant="inherit">
-                                {new Date().toLocaleDateString(
+                                {attendanceCalendarDate(new Date()).toLocaleDateString(
                                     "en-IN",
                                     {
                                         day: "2-digit",
@@ -1632,25 +1736,66 @@ function Attendance() {
                         <Box>
 
                         <Typography>
-                            Recent Attendance
+                            Attendance History
                         </Typography>
 
                         <MuiText component="span" variant="inherit">
-                            Your latest attendance records
+                            Browse your attendance records
                         </MuiText>
                         </Box>
 
                     </Box>
 
                     <Chip
-                        label={`${attendance.length} Records`}
+                        label={hasHistoryFilters ? `${matchingHistory.length} of ${attendance.length} records` : `${attendance.length} records`}
                         className="record-count-chip"
                     />
 
                 </Box>
 
+                <Box className="attendance-history-filters" role="group" aria-label="Attendance history filters">
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                        <DatePicker
+                            label="From date"
+                            format="DD-MM-YYYY"
+                            value={historyFilters.from ? dayjs(historyFilters.from) : null}
+                            onChange={(value) => {
+                                if (value === null || value.isValid()) updateHistoryFilter("from", value?.format("YYYY-MM-DD") ?? "");
+                            }}
+                            slotProps={{ textField: { size: "small", error: invalidHistoryRange || undefined },
+                                popper: { className: "attendance-date-popover" }, dialog: { className: "attendance-date-popover" } }}
+                        />
+                        <DatePicker
+                            label="To date"
+                            format="DD-MM-YYYY"
+                            value={historyFilters.to ? dayjs(historyFilters.to) : null}
+                            onChange={(value) => {
+                                if (value === null || value.isValid()) updateHistoryFilter("to", value?.format("YYYY-MM-DD") ?? "");
+                            }}
+                            slotProps={{ textField: { size: "small", error: invalidHistoryRange || undefined },
+                                popper: { className: "attendance-date-popover" }, dialog: { className: "attendance-date-popover" } }}
+                        />
+                    </LocalizationProvider>
+                    <TextField
+                        select
+                        label="Status"
+                        size="small"
+                        value={historyFilters.status}
+                        onChange={(event) => updateHistoryFilter("status", event.target.value)}
+                        slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true,
+                            MenuProps: { className: "attendance-history-status-menu" } } }}
+                    >
+                        <MenuItem value="">All statuses</MenuItem>
+                        {historyStatuses.map((status) => (
+                            <MenuItem key={status} value={status} sx={{ textTransform: "capitalize" }}>
+                                {status}
+                            </MenuItem>
+                        ))}
+                    </TextField>
+                    <Button onClick={clearHistoryFilters} disabled={!hasHistoryFilters}>Clear filters</Button>
+                </Box>
 
-                {attendance.length === 0 ? (
+                {matchingHistory.length === 0 ? (
 
                     <Box className="attendance-empty">
 
@@ -1659,18 +1804,20 @@ function Attendance() {
                         </Box>
 
                         <MuiText component="strong" variant="inherit">
-                            No attendance records
+                            {invalidHistoryRange ? "Check the date range" : hasHistoryFilters ? "No matching records" : "No attendance records"}
                         </MuiText>
 
                         <MuiText component="span" variant="inherit">
-                            There are no attendance records
-                            available for your account.
+                            {invalidHistoryRange ? "The from date must be on or before the to date."
+                                : hasHistoryFilters ? "Try a different date range or status."
+                                : "There are no attendance records available for your account."}
                         </MuiText>
 
                     </Box>
 
                 ) : (
 
+                    <>
                     <Box className="attendance-table-wrapper">
 
                         <MuiTableMigration className="attendance-table">
@@ -1700,10 +1847,8 @@ function Attendance() {
 
                             <MuiTableBodyMigration>
 
-                                {attendance
-                                    .slice(0, 10)
-                                    .map(
-                                        (item, index) => {
+                                {visibleHistory.map(
+                                        ({ item }, index) => {
 
                                             const status =
                                                 getStatus(item);
@@ -1836,6 +1981,20 @@ function Attendance() {
                         </MuiTableMigration>
 
                     </Box>
+                    <TablePagination
+                        component="div"
+                        className="attendance-history-pagination"
+                        count={matchingHistory.length}
+                        page={visibleHistoryPage}
+                        rowsPerPage={historyPageSize}
+                        rowsPerPageOptions={[10, 25, 50, 100, { value: -1, label: "All" }]}
+                        onPageChange={(_, page) => setHistoryPage(page)}
+                        onRowsPerPageChange={(event) => {
+                            setHistoryPageSize(Number(event.target.value));
+                            setHistoryPage(0);
+                        }}
+                    />
+                    </>
 
                 )}
 

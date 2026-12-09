@@ -33,7 +33,7 @@ function EditDepartment({
     user,
     profile,
     employeeId,
-    employeeCode,
+    AzureEmployeeId,
     employeeName,
     isAuthenticated,
   } = useAuth();
@@ -49,11 +49,11 @@ function EditDepartment({
 
 
   const currentEmployeeCode =
-    employeeCode ??
-    profile?.employeeCode ??
-    profile?.EmployeeCode ??
-    user?.employeeCode ??
-    user?.EmployeeCode ??
+    AzureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
     null;
 
 
@@ -217,7 +217,7 @@ function EditDepartment({
       );
 
       console.log(
-        "Updated By EmployeeCode:",
+        "Updated By AzureEmployeeId:",
         currentEmployeeCode
       );
 

@@ -41,6 +41,7 @@ import axios from "axios";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import api from "../Services/api";
+import LeaveService from "../Services/LeaveService";
 import { Box as MuiLayoutBox, Typography as MuiText, ButtonBase as MuiActionButton } from "@mui/material";
 import dayjs from "dayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -64,6 +65,9 @@ const ATTENDANCE_API_BASE_URL = String(
 // ============================================================
 // APPROVAL PAGE
 // ============================================================
+
+const isLeaveRequest = (request) => String(request.requestType ?? "").trim().toLowerCase() === "leave";
+const getRequestTypeLabel = (request) => request.leaveTypeName || request.requestType || "—";
 
 const Approval = ({ attendanceOnly = false }) => {
 
@@ -111,6 +115,9 @@ const Approval = ({ attendanceOnly = false }) => {
         useState(null);
 
     const [selectedStatus, setSelectedStatus] =
+        useState("");
+
+    const [rejectionComment, setRejectionComment] =
         useState("");
 
     const [profile, setProfile] =
@@ -395,15 +402,33 @@ const Approval = ({ attendanceOnly = false }) => {
                     }
                 );
 
-            setRequests(
-                normalizedRequests.filter(
-                    request =>
-                        String(request.requestType || "")
-                            .trim()
-                            .toLowerCase()
-                            .includes("bill") === false
-                )
+            const visible = normalizedRequests.filter(request =>
+                !String(request.requestType || "").trim().toLowerCase().includes("bill")
             );
+
+            if (attendanceOnly || !visible.some(isLeaveRequest)) {
+                setRequests(visible);
+            } else {
+                const [leaves, leaveTypes] = await Promise.allSettled([
+                    LeaveService.getLeaves(),
+                    LeaveService.getAllLeaveTypes(),
+                ]);
+                const leaveById = new Map((leaves.value ?? []).map(leave => [String(leave.leaveId), leave]));
+                const typeById = new Map((leaveTypes.value ?? []).map(type => [String(type.leaveTypeId), type.leaveTypeName]));
+
+                setRequests(visible.map(request => {
+                    if (!isLeaveRequest(request)) return request;
+
+                    const leave = leaveById.get(String(request.requestId));
+                    if (!leave || String(leave.employeeId) !== String(request.employeeId)) return request;
+
+                    return {
+                        ...request,
+                        leaveTypeName: leave.leaveTypeName || typeById.get(String(leave.leaveTypeId)),
+                        leaveReason: leave.reason,
+                    };
+                }));
+            }
 
         } catch (err) {
 
@@ -757,10 +782,7 @@ const Approval = ({ attendanceOnly = false }) => {
 
             const types =
                 visibleRequests
-                    .map(
-                        request =>
-                            request.requestType
-                    )
+                    .flatMap(request => [request.requestType, request.leaveTypeName])
                     .filter(Boolean);
 
             return [
@@ -838,17 +860,14 @@ const Approval = ({ attendanceOnly = false }) => {
                             .includes(
                                 searchText
                             ) ||
-                        requestTypeValue
-                            .toLowerCase()
-                            .includes(
-                                searchText
-                            );
+                        requestTypeValue.toLowerCase().includes(searchText) ||
+                        getRequestTypeLabel(request).toLowerCase().includes(searchText);
 
                     const matchesRequestType =
                         requestType ===
                             "All" ||
-                        requestTypeValue ===
-                            requestType;
+                        requestTypeValue === requestType ||
+                        request.leaveTypeName === requestType;
 
                     const matchesStatus =
                         status === "All" ||
@@ -916,6 +935,78 @@ const Approval = ({ attendanceOnly = false }) => {
                 month: "short",
                 year: "numeric"
             }
+        );
+    };
+
+    const isWeekOffSwapRequest = (request) =>
+        String(request?.requestType || "").trim().toLowerCase().replaceAll("_", "-").includes("week-off swap") ||
+        String(request?.requestType || "").trim().toLowerCase().includes("weekly-off swap");
+
+    const renderWeekOffSwapSummary = (request) => {
+        const swap = request?.weekOffSwapDetails || request?.swapDetails;
+        const requesterName = swap?.requesterName || getEmployeeName(request);
+        const targetName = swap?.targetEmployeeName || swap?.colleagueName;
+        const swapStatus = String(swap?.status || "").trim().toLowerCase();
+        const colleagueAccepted = Boolean(swap) && !["pending", "declined"].includes(swapStatus);
+        const colleagueAcceptedOn = swapStatus === "pendingteamleadapproval" ? swap?.respondedDate : null;
+
+        return (
+            <Box className="approval-weekoff-swap-summary" sx={{ gridColumn: "1 / -1" }}>
+                <Typography className="approval-weekoff-swap-heading">Swap participants</Typography>
+                {targetName ? (
+                    <>
+                        <Box className="approval-weekoff-swap-participants">
+                            <Box className="approval-weekoff-swap-person">
+                                <Typography className="approval-weekoff-swap-name">{requesterName}</Typography>
+                                <Typography className="approval-weekoff-swap-label">Their scheduled day off</Typography>
+                                <Typography className="approval-weekoff-swap-date">{formatDate(swap?.requesterOffDate)}</Typography>
+                            </Box>
+                            <Typography className="approval-weekoff-swap-arrow" aria-label="swaps with">↔</Typography>
+                            <Box className="approval-weekoff-swap-person">
+                                <Typography className="approval-weekoff-swap-name">{targetName}</Typography>
+                                <Typography className="approval-weekoff-swap-label">Their scheduled day off</Typography>
+                                <Typography className="approval-weekoff-swap-date">{formatDate(swap?.targetOffDate)}</Typography>
+                                {colleagueAccepted && <Typography className="approval-weekoff-swap-acceptance">Accepted the swap</Typography>}
+                            </Box>
+                        </Box>
+                        {colleagueAccepted && (
+                            <Typography className="approval-weekoff-swap-acceptance-note">
+                                Colleague acceptance: {targetName} accepted{colleagueAcceptedOn ? ` on ${formatDate(colleagueAcceptedOn)}` : ""}.
+                            </Typography>
+                        )}
+                    </>
+                ) : (
+                    <>
+                        <Box className="approval-weekoff-swap-participants">
+                            <Box className="approval-weekoff-swap-person">
+                                <Typography className="approval-weekoff-swap-label">Employee on this approval</Typography>
+                                <Typography className="approval-weekoff-swap-name">{requesterName}</Typography>
+                            </Box>
+                            <Typography className="approval-weekoff-swap-arrow" aria-label="swaps dates with">↔</Typography>
+                            <Box className="approval-weekoff-swap-person">
+                                <Typography className="approval-weekoff-swap-label">Swap partner</Typography>
+                                <Typography className="approval-weekoff-swap-name">Not provided by the Approval API</Typography>
+                            </Box>
+                        </Box>
+                        <Typography className="approval-weekoff-swap-note">
+                            Requested off dates: {formatDate(request?.fromDate)} ↔ {formatDate(request?.toDate)}. The partner name and the date-to-person pairing will appear when the API returns the swap record.
+                        </Typography>
+                        <Typography className="approval-weekoff-swap-note">
+                            Colleague acceptance is not included in the current Approval API response.
+                        </Typography>
+                    </>
+                )}
+                {targetName && (
+                    <Typography className="approval-weekoff-swap-note">
+                        If approved, these employees will exchange the displayed days off.
+                    </Typography>
+                )}
+                {swap?.reason && (
+                    <Typography className="approval-weekoff-swap-reason">
+                        <strong>Reason:</strong> {swap.reason}
+                    </Typography>
+                )}
+            </Box>
         );
     };
 
@@ -1051,6 +1142,18 @@ const Approval = ({ attendanceOnly = false }) => {
         requestedStatus
     ) => {
 
+        setRejectionComment("");
+        setAttendanceRequestDetails(null);
+
+        if (String(request?.requestType || "").toLowerCase().includes("attendance regularization")) {
+            axios.get(`${ATTENDANCE_API_BASE_URL}/api/Attendance/regularization-requests/${request.requestId}`)
+                .then((response) => setAttendanceRequestDetails(response.data))
+                .catch((detailError) => {
+                    console.error("Unable to load attendance regularization details:", detailError);
+                    setAttendanceRequestDetails({ loadError: "Request details could not be loaded." });
+                });
+        }
+
         setSelectedRequest(
             request
         );
@@ -1073,6 +1176,15 @@ const Approval = ({ attendanceOnly = false }) => {
         async () => {
 
             if (!selectedRequest) {
+                return;
+            }
+
+            if (selectedStatus === "Rejected" && !rejectionComment.trim()) {
+                showMessagePrompt(
+                    "Enter a reason for rejecting this request.",
+                    "warning",
+                    "Rejection reason required"
+                );
                 return;
             }
 
@@ -1213,7 +1325,9 @@ const Approval = ({ attendanceOnly = false }) => {
                         `${APPROVAL_API_BASE_URL}/Approval/${approvalRequestId}/reject`,
                         {
                             approverId:
-                                loggedInEmployeeId
+                                loggedInEmployeeId,
+                            rejectionComment:
+                                rejectionComment.trim()
                         },
                         {
                             headers:
@@ -1250,6 +1364,8 @@ const Approval = ({ attendanceOnly = false }) => {
                 setSelectedStatus(
                     ""
                 );
+
+                setRejectionComment("");
 
                 await loadApprovalRequests();
 
@@ -1563,9 +1679,7 @@ const response =
                                 request
                             ),
 
-                        "Request Type":
-                            request.requestType ||
-                            "",
+                        "Request Type": getRequestTypeLabel(request),
 
                         "Approval Level":
                             request.approvalLevel ||
@@ -1692,8 +1806,7 @@ const response =
                             request
                         ),
 
-                        request.requestType ||
-                        "",
+                        getRequestTypeLabel(request),
 
                         request.approvalLevel ||
                         "",
@@ -2181,8 +2294,7 @@ const response =
 
                                                 <MuiTableCellMigration>
 
-                                                    {request.requestType ||
-                                                        "—"}
+                                                    {getRequestTypeLabel(request)}
 
                                                 </MuiTableCellMigration>
 
@@ -2408,15 +2520,12 @@ const response =
                                     </MuiText>
 
                                     <MuiText component="strong" variant="inherit">
-                                        {
-                                            selectedRequest.requestType ||
-                                            "—"
-                                        }
+                                        {getRequestTypeLabel(selectedRequest)}
                                     </MuiText>
 
                                 </MuiLayoutBox>
 
-                                <MuiLayoutBox className="approval-detail-item" component="div">
+                                {!isWeekOffSwapRequest(selectedRequest) && <MuiLayoutBox className="approval-detail-item" component="div">
 
                                     <MuiText component="span" variant="inherit">
                                         Employee
@@ -2430,17 +2539,19 @@ const response =
                                         }
                                     </MuiText>
 
-                                </MuiLayoutBox>
+                                </MuiLayoutBox>}
 
-                                <MuiLayoutBox className="approval-detail-item" component="div">
+                                {!isWeekOffSwapRequest(selectedRequest) && <MuiLayoutBox className="approval-detail-item" component="div">
                                     <MuiText component="span" variant="inherit">From Date</MuiText>
                                     <MuiText component="strong" variant="inherit">{formatDate(selectedRequest.fromDate)}</MuiText>
-                                </MuiLayoutBox>
+                                </MuiLayoutBox>}
 
-                                <MuiLayoutBox className="approval-detail-item" component="div">
+                                {isWeekOffSwapRequest(selectedRequest) && renderWeekOffSwapSummary(selectedRequest)}
+
+                                {!isWeekOffSwapRequest(selectedRequest) && <MuiLayoutBox className="approval-detail-item" component="div">
                                     <MuiText component="span" variant="inherit">To Date</MuiText>
                                     <MuiText component="strong" variant="inherit">{formatDate(selectedRequest.toDate)}</MuiText>
-                                </MuiLayoutBox>
+                                </MuiLayoutBox>}
 
                                 <MuiLayoutBox className="approval-detail-item" component="div">
 
@@ -2491,6 +2602,13 @@ const response =
 
                                 </MuiLayoutBox>
 
+                                {String(selectedRequest.status || "").toLowerCase() === "rejected" && selectedRequest.rejectionComment && (
+                                    <MuiLayoutBox className="approval-detail-item" style={{ gridColumn: "1 / -1" }} component="div">
+                                        <MuiText component="span" variant="inherit">Reason for rejection</MuiText>
+                                        <MuiText component="strong" variant="inherit">{selectedRequest.rejectionComment}</MuiText>
+                                    </MuiLayoutBox>
+                                )}
+
                                 {String(selectedRequest.requestType || "").toLowerCase().includes("attendance regularization") && (
                                     <MuiLayoutBox className="approval-detail-item" style={{ gridColumn: "1 / -1" }} component="div">
                                         <MuiText component="span" variant="inherit">Attendance correction</MuiText>
@@ -2499,13 +2617,20 @@ const response =
                                         ) : attendanceRequestDetails ? (
                                             <MuiLayoutBox component="div" sx={{ display: "grid", gap: 1, mt: 1 }}>
                                                 <MuiText component="strong" variant="inherit">
-                                                    Requested times: {String(attendanceRequestDetails.requestedCheckIn || "").slice(0, 5)} – {String(attendanceRequestDetails.requestedCheckOut || "").slice(0, 5)}
+                                                    Requested times: {String(attendanceRequestDetails.requestedCheckIn || "").slice(0, 5) || "—"} – {String(attendanceRequestDetails.requestedCheckOut || "").slice(0, 5) || "—"}
                                                 </MuiText>
                                                 <MuiText component="span" variant="inherit">Reason: {attendanceRequestDetails.reason || "—"}</MuiText>
                                             </MuiLayoutBox>
                                         ) : (
                                             <MuiText component="span" variant="inherit">Loading request details…</MuiText>
                                         )}
+                                    </MuiLayoutBox>
+                                )}
+
+                                {selectedRequest.leaveReason && (
+                                    <MuiLayoutBox className="approval-detail-item" sx={{ gridColumn: "1 / -1" }} component="div">
+                                        <MuiText component="span" variant="inherit">Leave reason</MuiText>
+                                        <MuiText component="strong" variant="inherit">{selectedRequest.leaveReason}</MuiText>
                                     </MuiLayoutBox>
                                 )}
 
@@ -2599,6 +2724,8 @@ const response =
                                 ""
                             );
 
+                            setRejectionComment("");
+
                         }}
                         fullWidth
                         maxWidth="sm"
@@ -2661,6 +2788,8 @@ const response =
                                             ""
                                         );
 
+                                        setRejectionComment("");
+
                                     }}
                                 >
 
@@ -2687,6 +2816,8 @@ const response =
                                 className="approval-action-details-grid"
                             >
 
+                                {isWeekOffSwapRequest(selectedRequest) && renderWeekOffSwapSummary(selectedRequest)}
+
                                 <Box
                                     className="approval-action-detail"
                                 >
@@ -2700,15 +2831,12 @@ const response =
                                     <Typography
                                         className="approval-action-detail-value"
                                     >
-                                        {
-                                            selectedRequest.requestType ||
-                                            "—"
-                                        }
+                                        {getRequestTypeLabel(selectedRequest)}
                                     </Typography>
 
                                 </Box>
 
-                                <Box
+                                {!isWeekOffSwapRequest(selectedRequest) && <Box
                                     className="approval-action-detail"
                                 >
 
@@ -2728,17 +2856,17 @@ const response =
                                         }
                                     </Typography>
 
-                                </Box>
+                                </Box>}
 
-                                <Box className="approval-action-detail">
+                                {!isWeekOffSwapRequest(selectedRequest) && <Box className="approval-action-detail">
                                     <Typography className="approval-action-detail-label">From Date</Typography>
                                     <Typography className="approval-action-detail-value">{formatDate(selectedRequest.fromDate)}</Typography>
-                                </Box>
+                                </Box>}
 
-                                <Box className="approval-action-detail">
+                                {!isWeekOffSwapRequest(selectedRequest) && <Box className="approval-action-detail">
                                     <Typography className="approval-action-detail-label">To Date</Typography>
                                     <Typography className="approval-action-detail-value">{formatDate(selectedRequest.toDate)}</Typography>
-                                </Box>
+                                </Box>}
 
                                 <Box className="approval-action-detail">
                                     <Typography className="approval-action-detail-label">Submitted On</Typography>
@@ -2749,6 +2877,33 @@ const response =
                                     <Typography className="approval-action-detail-label">Current Status</Typography>
                                     <Typography className="approval-action-detail-value">{selectedRequest.status || "Pending"}</Typography>
                                 </Box>
+
+                                {String(selectedRequest.requestType || "").toLowerCase().includes("attendance regularization") && (
+                                    <Box className="approval-action-detail" sx={{ gridColumn: "1 / -1" }}>
+                                        <Typography className="approval-action-detail-label">Attendance correction</Typography>
+                                        {attendanceRequestDetails?.loadError ? (
+                                            <Typography className="approval-action-detail-value">{attendanceRequestDetails.loadError}</Typography>
+                                        ) : attendanceRequestDetails ? (
+                                            <>
+                                                <Typography className="approval-action-detail-value">
+                                                    Requested times: {String(attendanceRequestDetails.requestedCheckIn || "").slice(0, 5) || "—"} – {String(attendanceRequestDetails.requestedCheckOut || "").slice(0, 5) || "—"}
+                                                </Typography>
+                                                <Typography className="approval-action-detail-value">
+                                                    Reason: {attendanceRequestDetails.reason || "—"}
+                                                </Typography>
+                                            </>
+                                        ) : (
+                                            <Typography className="approval-action-detail-value">Loading request details…</Typography>
+                                        )}
+                                    </Box>
+                                )}
+
+                                {selectedRequest.leaveReason && (
+                                    <Box className="approval-action-detail" sx={{ gridColumn: "1 / -1" }}>
+                                        <Typography className="approval-action-detail-label">Leave reason</Typography>
+                                        <Typography className="approval-action-detail-value">{selectedRequest.leaveReason}</Typography>
+                                    </Box>
+                                )}
 
                                 {/* LEAVE ATTACHMENT */}
 
@@ -2814,6 +2969,28 @@ const response =
 
                             </Box>
 
+                            {selectedStatus === "Rejected" && (
+                                <Box className="approval-action-comment">
+                                    <Typography className="approval-action-comment-label" component="label" htmlFor="approval-rejection-comment">
+                                        Reason for rejection <span aria-hidden="true">*</span>
+                                    </Typography>
+                                    <TextField
+                                        id="approval-rejection-comment"
+                                        className="approval-action-comment-field"
+                                        fullWidth
+                                        required
+                                        multiline
+                                        minRows={3}
+                                        maxRows={6}
+                                        value={rejectionComment}
+                                        onChange={(event) => setRejectionComment(event.target.value.slice(0, 1000))}
+                                        placeholder="Explain why this request is being rejected"
+                                        inputProps={{ maxLength: 1000, "aria-label": "Reason for rejection" }}
+                                        helperText={`${rejectionComment.length}/1000 characters. This reason will be saved with the rejection.`}
+                                    />
+                                </Box>
+                            )}
+
                         </DialogContent>
 
                         <DialogActions
@@ -2834,6 +3011,8 @@ const response =
                                         ""
                                     );
 
+                                    setRejectionComment("");
+
                                 }}
                             >
                                 Cancel
@@ -2853,7 +3032,8 @@ const response =
                                         selectedStatus ===
                                         "Approved" &&
                                         !canApprove
-                                    )
+                                    ) ||
+                                    (selectedStatus === "Rejected" && !rejectionComment.trim())
                                 }
                                 className={
                                     selectedStatus ===

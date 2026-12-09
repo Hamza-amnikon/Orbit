@@ -117,7 +117,7 @@ function CompOff({ open, onClose }) {
                     </Typography>
 
                     <Typography className="compoff-subtitle">
-                        Assign compensatory leave to an employee.
+                        Assign compensatory leave. Unused days lapse 40 days after assignment.
                     </Typography>
                 </MuiLayoutBox>
 
@@ -174,7 +174,7 @@ function CompOff({ open, onClose }) {
                                         key={employee.employeeId}
                                         value={employee.azureEmployeeId}
                                     >
-                                        {employee.azureEmployeeId}
+                                        {`${employee.azureEmployeeId} — ${employee.employeeName || "Name unavailable"}`}
                                     </MenuItem>
                                 ))}
                             </Select>

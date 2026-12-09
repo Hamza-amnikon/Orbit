@@ -24,7 +24,7 @@ export default function AddAttendanceDialog({ open, onClose, onSaved }) {
 
     azureEmployeeId: "",
 
-    employeeCode: "",
+    AzureEmployeeId: "",
 
     employeeName: "",
 
@@ -110,7 +110,7 @@ const handleChange = (e) => {
 
       azureEmployeeId: selectedEmployee.azureEmployeeId,
 
-      employeeCode: selectedEmployee.employeeCode,
+      AzureEmployeeId: selectedEmployee.AzureEmployeeId,
 
       employeeName: selectedEmployee.employeeName,
 
@@ -203,7 +203,7 @@ const handleChange = (e) => {
       newErrors.status = "Status is required";
     }
 
-    if (["Present", "Late", "Half Day"].includes(form.status)) {
+    if (["Present", "Early", "Late", "Half Day"].includes(form.status)) {
       if (!form.checkIn) {
         newErrors.checkIn = "Check in time is required";
       }
@@ -240,7 +240,7 @@ const handleChange = (e) => {
 
         azureEmployeeId: form.azureEmployeeId,
 
-        employeeCode: form.employeeCode,
+        AzureEmployeeId: form.AzureEmployeeId,
 
         employeeName: form.employeeName,
 
@@ -319,7 +319,7 @@ const handleChange = (e) => {
                     key={employee.employeeId}
                     value={employee.employeeId}
                   >
-                    {employee.employeeCode}
+                    {employee.AzureEmployeeId}
                     {" - "}
                     {employee.employeeName}
                   </MenuItem>
@@ -377,6 +377,8 @@ const handleChange = (e) => {
               helperText={errors.status}
             >
               <MenuItem value="Present">Present</MenuItem>
+
+              <MenuItem value="Early">Early</MenuItem>
 
               <MenuItem value="Late">Late</MenuItem>
 

@@ -1,0 +1,34 @@
+diff --git a/AuthService.API/Program.cs b/AuthService.API/Program.cs
+--- a/AuthService.API/Program.cs
++++ b/AuthService.API/Program.cs
+@@ -9,5 +9,6 @@
+ using Microsoft.AspNetCore.Authentication.JwtBearer;
+ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
++using Microsoft.AspNetCore.HttpOverrides;
+ using Microsoft.Identity.Web;
+ using Microsoft.IdentityModel.Tokens;
+ 
+@@ -16,4 +17,15 @@
+ var builder = WebApplication.CreateBuilder(args);
+ builder.Services.AddSparkInternalServiceAuth(builder.Configuration);
++
++builder.Services.Configure<ForwardedHeadersOptions>(options =>
++{
++    options.ForwardedHeaders = ForwardedHeaders.XForwardedHost | ForwardedHeaders.XForwardedProto;
++    options.ForwardLimit = 1;
++    options.AllowedHosts.Add("spark.amnikontechnologies.com");
++    if (System.Net.IPAddress.TryParse(builder.Configuration["Gateway:TrustedProxyIp"], out var trustedProxy))
++    {
++        options.KnownProxies.Add(trustedProxy);
++    }
++});
+ 
+ // ======================================================
+@@ -256,5 +268,7 @@
+ 
+ app.UseSwaggerUI();
+ 
++app.UseForwardedHeaders();
++
+ // ======================================================
+ // CORS

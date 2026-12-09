@@ -56,7 +56,7 @@ function EmployeeList() {
     user,
     profile,
     employeeId,
-    employeeCode,
+    AzureEmployeeId,
     employeeName,
     isAuthenticated,
     hasPermission,
@@ -90,15 +90,15 @@ function EmployeeList() {
 
 
   // ==========================================
-  // CURRENT EMPLOYEE CODE
+  // CURRENT Employee ID
   // ==========================================
 
   const currentEmployeeCode =
-    employeeCode ??
-    profile?.employeeCode ??
-    profile?.EmployeeCode ??
-    user?.employeeCode ??
-    user?.EmployeeCode ??
+    AzureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
     null;
 
 
@@ -177,7 +177,7 @@ function EmployeeList() {
     );
 
     console.log(
-      "EmployeeCode:",
+      "AzureEmployeeId:",
       currentEmployeeCode
     );
 
@@ -391,7 +391,7 @@ function EmployeeList() {
     );
 
     console.log(
-      "Logged-in EmployeeCode:",
+      "Logged-in AzureEmployeeId:",
       currentEmployeeCode
     );
 
@@ -486,7 +486,7 @@ function EmployeeList() {
     );
 
     console.log(
-      "Deleted By EmployeeCode:",
+      "Deleted By AzureEmployeeId:",
       currentEmployeeCode
     );
 
@@ -639,7 +639,7 @@ function EmployeeList() {
               ?.toLowerCase()
               .includes(keyword) ||
 
-            employee.employeeCode
+            employee.AzureEmployeeId
               ?.toLowerCase()
               .includes(keyword) ||
 
@@ -818,7 +818,7 @@ function EmployeeList() {
       );
 
       console.log(
-        "Requested By EmployeeCode:",
+        "Requested By AzureEmployeeId:",
         currentEmployeeCode
       );
 

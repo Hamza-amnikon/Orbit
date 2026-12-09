@@ -32,7 +32,7 @@ function AddDepartment({
     user,
     profile,
     employeeId,
-    employeeCode,
+    AzureEmployeeId,
     employeeName,
     isAuthenticated,
   } = useAuth();
@@ -48,11 +48,11 @@ function AddDepartment({
 
 
   const currentEmployeeCode =
-    employeeCode ??
-    profile?.employeeCode ??
-    profile?.EmployeeCode ??
-    user?.employeeCode ??
-    user?.EmployeeCode ??
+    AzureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
     null;
 
 
@@ -179,7 +179,7 @@ function AddDepartment({
       );
 
       console.log(
-        "Created By EmployeeCode:",
+        "Created By AzureEmployeeId:",
         currentEmployeeCode
       );
 

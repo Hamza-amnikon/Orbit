@@ -286,8 +286,8 @@ function Reimbursement() {
             const employeeOptions = records.map((record) => {
                 const id = record?.employeeId ?? record?.EmployeeId ?? record?.employeeID ?? record?.EmployeeID ?? record?.id ?? record?.Id;
                 const name = record?.employeeName ?? record?.EmployeeName ?? record?.fullName ?? record?.FullName ?? record?.displayName ?? record?.DisplayName ?? record?.name ?? record?.Name ?? [record?.firstName ?? record?.FirstName, record?.lastName ?? record?.LastName].filter(Boolean).join(" ");
-                const employeeCode = record?.employeeCode ?? record?.EmployeeCode ?? record?.azureEmployeeId ?? record?.AzureEmployeeId ?? record?.employeeAzureId ?? record?.EmployeeAzureId ?? "";
-                return { id, name: name || "Employee", employeeCode };
+                const AzureEmployeeId = record?.AzureEmployeeId ?? record?.AzureEmployeeId ?? record?.azureEmployeeId ?? record?.AzureEmployeeId ?? record?.employeeAzureId ?? record?.EmployeeAzureId ?? "";
+                return { id, name: name || "Employee", AzureEmployeeId };
             }).filter((employee) => employee.id !== undefined && employee.id !== null && employee.id !== "");
 
             setEmployees(employeeOptions);
@@ -396,7 +396,7 @@ function Reimbursement() {
 
 
     /* =====================================================
-       EMPLOYEE CODE
+       Employee ID
     ===================================================== */
 
     const getEmployeeCode = (employeeId) => {
@@ -413,7 +413,7 @@ function Reimbursement() {
             );
 
         if (employee) {
-            return employee.employeeCode || "-";
+            return employee.AzureEmployeeId || "-";
         }
 
         return "-";
@@ -1708,7 +1708,7 @@ function Reimbursement() {
                                                 item.employee ||
                                                 "Unknown Employee";
 
-                                            const employeeCode =
+                                            const AzureEmployeeId =
                                                 getEmployeeCode(
                                                     item.employeeId
                                                 );
@@ -1767,7 +1767,7 @@ function Reimbursement() {
                                                                     className="employee-id"
                                                                 >
                                                                     {
-                                                                        employeeCode
+                                                                        AzureEmployeeId
                                                                     }
                                                                 </Typography>
 
@@ -2055,7 +2055,7 @@ function Reimbursement() {
                                             }
                                         >
                                             {employee.name}
-                                            {employee.employeeCode ? ` — ${employee.employeeCode}` : ""}
+                                            {employee.AzureEmployeeId ? ` — ${employee.AzureEmployeeId}` : ""}
                                         </MenuItem>
 
                                     )

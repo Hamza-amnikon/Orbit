@@ -215,7 +215,7 @@ export default function ShiftManagement() {
   const handleExport = async () => {
     try {
       await exportRowsToExcel(filteredEmployees, [
-        ["Employee ID", (row) => row.azureEmployeeId || row.employeeCode || ""], ["Employee", "employeeName"],
+        ["Employee ID", (row) => row.azureEmployeeId || row.AzureEmployeeId || ""], ["Employee", "employeeName"],
         ["Department", "department"], ["Designation", "designation"], ["Shift", (row) => row.shiftName || row.shift || ""],
         ["From Date", "fromDate"], ["To Date", "toDate"], ["Weekly Off 1", "weeklyOff1"], ["Weekly Off 2", "weeklyOff2"], ["Status", "status"],
       ], "Shift-Assignments.xlsx", "Shift Assignments");
@@ -289,7 +289,7 @@ export default function ShiftManagement() {
     const searchMatch =
       keyword === "" ||
       String(item.employeeName || "").toLowerCase().includes(keyword) ||
-      String(item.employeeCode || item.azureEmployeeId || "").toLowerCase().includes(keyword) ||
+      String(item.AzureEmployeeId || item.azureEmployeeId || "").toLowerCase().includes(keyword) ||
       String(item.department || "").toLowerCase().includes(keyword) ||
       String(item.designation || "").toLowerCase().includes(keyword);
 

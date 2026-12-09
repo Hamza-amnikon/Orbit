@@ -49,8 +49,7 @@ export default function AssignShiftDialog({
 
   const initialForm = {
     employeeId: "",
-    azureEmployeeId: "",
-    employeeCode: "",
+    AzureEmployeeId: "",
     employeeName: "",
     department: "",
     designation: "",
@@ -94,15 +93,11 @@ export default function AssignShiftDialog({
     const now = new Date();
     const firstOfNextMonth = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 1));
     const previousEnd = new Date(`${assignment.toDate}T00:00:00Z`);
-    const previousStart = new Date(`${assignment.fromDate}T00:00:00Z`);
-    const start = new Date(firstOfNextMonth);
-    if (previousEnd < start || previousStart >= start) {
-      start.setTime(previousEnd.getTime());
-      start.setUTCDate(start.getUTCDate() + 1);
-    }
-    if (start <= new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()))) {
-      start.setTime(firstOfNextMonth.getTime());
-    }
+    const dayAfterPreviousEnd = new Date(previousEnd);
+    dayAfterPreviousEnd.setUTCDate(dayAfterPreviousEnd.getUTCDate() + 1);
+    const start = dayAfterPreviousEnd > firstOfNextMonth
+      ? dayAfterPreviousEnd
+      : firstOfNextMonth;
     const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 0));
     return {
       fromDate: start.toISOString().slice(0, 10),
@@ -119,8 +114,7 @@ export default function AssignShiftDialog({
       if (initialAssignment) {
         setForm({
           employeeId: initialAssignment.employeeId,
-          azureEmployeeId: initialAssignment.azureEmployeeId,
-          employeeCode: initialAssignment.employeeCode || "",
+          AzureEmployeeId: initialAssignment.azureEmployeeId || initialAssignment.AzureEmployeeId || "",
           employeeName: initialAssignment.employeeName || "",
           department: initialAssignment.department || "",
           designation: initialAssignment.designation || "",
@@ -183,11 +177,8 @@ export default function AssignShiftDialog({
           employeeId:
             employee.employeeId,
 
-          azureEmployeeId:
-            employee.azureEmployeeId,
-
-          employeeCode:
-            employee.employeeCode,
+          AzureEmployeeId:
+            employee.azureEmployeeId || employee.AzureEmployeeId || "",
 
           employeeName:
             employee.employeeName,
@@ -333,11 +324,8 @@ export default function AssignShiftDialog({
       employeeId:
         Number(form.employeeId),
 
-      azureEmployeeId:
-        Number(form.azureEmployeeId),
-
-      employeeCode:
-        form.employeeCode,
+      AzureEmployeeId:
+        form.AzureEmployeeId,
 
       employeeName:
         form.employeeName,
@@ -486,7 +474,7 @@ export default function AssignShiftDialog({
                     }
                   >
                     {
-                      employee.employeeCode
+                      employee.azureEmployeeId || employee.AzureEmployeeId
                     }{" "}
                     -{" "}
                     {
@@ -501,9 +489,9 @@ export default function AssignShiftDialog({
           <Grid size={{ xs: 6 }}>
             <TextField
               fullWidth
-              label="Employee Code"
+              label="Employee ID"
               value={
-                form.employeeCode
+                form.AzureEmployeeId
               }
               disabled
             />

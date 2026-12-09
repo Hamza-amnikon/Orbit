@@ -876,9 +876,11 @@ function CreatePayslipTemplate({ onBack }) {
        ======================================================== */
 
     const formatCurrency = (value) =>
-        `₹${Number(value || 0).toLocaleString(
-            "en-IN"
-        )}`;
+        new Intl.NumberFormat(currency === "AED" ? "en-AE" : "en-IN", {
+            style: "currency",
+            currency: currency === "AED" ? "AED" : "INR",
+            maximumFractionDigits: 2,
+        }).format(Number(value) || 0);
 
     const previewGross = allComponents
         .filter(
@@ -1788,7 +1790,7 @@ function CreatePayslipTemplate({ onBack }) {
                                 </Box>
 
                                 <Typography className="cpt-preview-calculation-note">
-                                    Calculated from preview CTC of ₹50,000
+                                    Calculated from preview CTC of {formatCurrency(50000)}
                                 </Typography>
                             </Box>
                         </Card>

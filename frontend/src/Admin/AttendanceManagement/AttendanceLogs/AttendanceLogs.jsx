@@ -33,6 +33,7 @@ import AttendanceService from "../services/AttendanceService";
 import GroupsIcon from "@mui/icons-material/Groups";
 import PersonOffIcon from "@mui/icons-material/PersonOff";
 import TimerIcon from "@mui/icons-material/Timer";
+import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";
 import BeachAccessIcon from "@mui/icons-material/BeachAccess";
 import HomeWorkIcon from "@mui/icons-material/HomeWork";
 
@@ -171,7 +172,7 @@ export default function AttendanceLogs() {
     const searchMatch =
       keyword === "" ||
       item.employeeName?.toLowerCase().includes(keyword) ||
-      item.employeeCode?.toLowerCase().includes(keyword) ||
+      item.AzureEmployeeId?.toLowerCase().includes(keyword) ||
       item.department?.toLowerCase().includes(keyword) ||
       item.designation?.toLowerCase().includes(keyword);
 
@@ -188,12 +189,17 @@ export default function AttendanceLogs() {
   const filteredAttendance = filteredByOtherFilters.filter((item) => {
     if (!status) return true;
     if (status === "Leave") return item.status === "Leave" || item.status === "On Leave";
+    if (status === "Present") return item.status === "Present" || item.status === "Early";
     return item.status === status;
   });
 
   const filteredDashboard = {
     present: filteredByOtherFilters.filter(
-      x => x.status === "Present"
+      x => x.status === "Present" || x.status === "Early"
+    ).length,
+
+    early: filteredByOtherFilters.filter(
+      x => x.status === "Early"
     ).length,
 
     halfDay: filteredByOtherFilters.filter(
@@ -241,7 +247,7 @@ export default function AttendanceLogs() {
   const handleExport = async () => {
     try {
       await exportRowsToExcel(filteredAttendance, [
-        ["Employee ID", (row) => row.azureEmployeeId || row.employeeCode || ""],
+        ["Employee ID", (row) => row.azureEmployeeId || row.AzureEmployeeId || ""],
         ["Employee", "employeeName"], ["Department", "department"], ["Designation", "designation"],
         ["Date", (row) => row.attendanceDate ? new Date(row.attendanceDate).toLocaleDateString("en-GB") : ""],
         ["Shift", "shift"], ["Check In", "checkIn"], ["Check Out", "checkOut"], ["Total Hours", "totalHours"], ["Status", "status"],
@@ -328,11 +334,21 @@ export default function AttendanceLogs() {
         <DashboardCard
           title="Present"
           value={filteredDashboard.present}
-          subtitle="Employees Logs"
+          subtitle="Includes early arrivals"
           color="#10B981"
           icon={<GroupsIcon />}
           onClick={() => setStatus((current) => current === "Present" ? "" : "Present")}
           selected={status === "Present"}
+        />
+
+        <DashboardCard
+          title="Early"
+          value={filteredDashboard.early}
+          subtitle="Arrived before shift start"
+          color="#0EA5E9"
+          icon={<WbSunnyOutlinedIcon />}
+          onClick={() => setStatus((current) => current === "Early" ? "" : "Early")}
+          selected={status === "Early"}
         />
 
         <DashboardCard

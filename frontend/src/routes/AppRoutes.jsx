@@ -63,6 +63,7 @@ const DocumentManagement = lazy(() => import("../Admin/DocumentManagement/Docume
 const SettingsDashboard = lazy(() => import("../Admin/Settings/SettingsDashboard"));
 
 const MyAttendance = lazy(() => import("../Admin/AttendanceManagement/My Attendance/Attendance"));
+const WeekOffSwaps = lazy(() => import("../Admin/AttendanceManagement/WeekOffSwaps"));
 const MyLeave = lazy(() => import("../Admin/Leave/MyLeave/Leave/Leave"));
 const MyPayroll = lazy(() => import("../Admin/PayrollManagement/MyPayroll/Payrolls"));
 const MyDashboard = lazy(() => import("../Admin/MyDashboard/Dashboard"));
@@ -452,11 +453,14 @@ function PermissionGuard() {
         onboardingStep === "policies";
     const isAttendanceRegularizationPage =
         location.pathname.toLowerCase().replace(/\/$/, "") === "/attendance/regularization-requests";
+    const isWeekOffSwapPage =
+        location.pathname.toLowerCase().replace(/\/$/, "") === "/attendance/weekoff-swaps";
     const isAdvanceSalaryRequestPage =
         location.pathname.toLowerCase().replace(/\/$/, "") === "/payroll/advance-salary/request";
     const allowed =
         isRequiredPolicyPage ||
         hasPermission(location.pathname, "view") ||
+        isWeekOffSwapPage ||
         (isAttendanceRegularizationPage && hasPermission("/attendance/logs", "view")) ||
         (isAdvanceSalaryRequestPage && hasPermission("/payroll/my-advance-salary", "create"));
 
@@ -830,6 +834,11 @@ function AppRoutes() {
                         <Route
                             path="/attendance/my-attendance"
                             element={<MyAttendance />}
+                        />
+
+                        <Route
+                            path="/attendance/weekoff-swaps"
+                            element={<WeekOffSwaps />}
                         />
 
                         <Route

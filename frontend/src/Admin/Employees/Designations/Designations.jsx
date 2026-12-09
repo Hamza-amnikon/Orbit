@@ -73,7 +73,7 @@ function Designations() {
     user,
     profile,
     employeeId,
-    employeeCode,
+    AzureEmployeeId,
     employeeName,
     isAuthenticated,
     profileLoading,
@@ -111,15 +111,15 @@ function Designations() {
 
 
   // =========================================================
-  // NORMALIZE EMPLOYEE CODE
+  // NORMALIZE Employee ID
   // =========================================================
 
   const currentEmployeeCode =
-    employeeCode ??
-    profile?.employeeCode ??
-    profile?.EmployeeCode ??
-    user?.employeeCode ??
-    user?.EmployeeCode ??
+    AzureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
     null;
 
 
@@ -209,7 +209,7 @@ function Designations() {
     );
 
     console.log(
-      "EmployeeCode:",
+      "AzureEmployeeId:",
       currentEmployeeCode
     );
 
@@ -588,7 +588,7 @@ function Designations() {
     );
 
     console.log(
-      "EmployeeCode:",
+      "AzureEmployeeId:",
       currentEmployeeCode
     );
 
@@ -661,7 +661,7 @@ function Designations() {
       );
 
       console.log(
-        "Deleted By EmployeeCode:",
+        "Deleted By AzureEmployeeId:",
         currentEmployeeCode
       );
 
@@ -758,7 +758,7 @@ function Designations() {
       );
 
       console.log(
-        "Created By EmployeeCode:",
+        "Created By AzureEmployeeId:",
         currentEmployeeCode
       );
 
@@ -882,7 +882,7 @@ function Designations() {
       );
 
       console.log(
-        "Updated By EmployeeCode:",
+        "Updated By AzureEmployeeId:",
         currentEmployeeCode
       );
 

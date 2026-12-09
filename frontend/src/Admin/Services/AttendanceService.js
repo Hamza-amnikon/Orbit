@@ -3,12 +3,21 @@
 const API_BASE_URL = String(import.meta.env.VITE_ATTENDANCE_API_BASE_URL || "")
     .replace(/\/+$/, "");
 
-const authHeaders = (headers = {}) => {
+const localTestHeaders = (employeeId) => {
+    const localTestKey = import.meta.env.DEV ? import.meta.env.VITE_LOCAL_ATTENDANCE_TEST_KEY : "";
+    return localTestKey && employeeId ? {
+        "X-Spark-Local-Test-Key": localTestKey,
+        "X-Spark-Local-EmployeeId": String(employeeId),
+    } : {};
+};
+
+const authHeaders = (headers = {}, employeeId) => {
     const token = localStorage.getItem("token");
     return {
         Accept: "application/json",
         ...headers,
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...localTestHeaders(employeeId),
     };
 };
 
@@ -25,7 +34,7 @@ export async function getEmployeeAttendance(employeeId) {
 
     const response = await fetch(
         `${API_BASE_URL}/api/Attendance/employee/${employeeId}`,
-        { headers: authHeaders() }
+        { headers: authHeaders({}, employeeId) }
     );
 
     // Treat a missing employee attendance collection as empty so the page can
@@ -48,11 +57,11 @@ export async function getEmployeeAttendance(employeeId) {
 // GET TODAY'S ATTENDANCE
 // =====================================================
 
-export async function getTodayAttendance() {
+export async function getTodayAttendance(employeeId) {
 
     const response = await fetch(
         `${API_BASE_URL}/api/Attendance/today`,
-        { headers: authHeaders() }
+        { headers: authHeaders({}, employeeId) }
     );
 
     if (!response.ok) {
@@ -116,7 +125,7 @@ export async function getEmployeeRegularizationRequests(employeeId) {
     if (!employeeId) return [];
     const response = await fetch(
         `${API_BASE_URL}/api/Attendance/employee/${employeeId}/regularization-requests`,
-        { headers: authHeaders() }
+        { headers: authHeaders({}, employeeId) }
     );
     if (!response.ok) {
         throw new Error(`Failed to load regularization requests. Status: ${response.status}`);
@@ -129,7 +138,7 @@ export async function createRegularizationRequest(payload) {
         `${API_BASE_URL}/api/Attendance/regularization-requests`,
         {
             method: "POST",
-            headers: authHeaders({ "Content-Type": "application/json" }),
+            headers: authHeaders({ "Content-Type": "application/json" }, payload.employeeId),
             body: JSON.stringify(payload),
         }
     );

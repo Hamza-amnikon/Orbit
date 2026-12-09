@@ -28,7 +28,7 @@ function AddEmployee() {
     user,
     profile,
     employeeId,
-    employeeCode,
+    AzureEmployeeId,
     employeeName,
     email: loggedInEmail,
     isAuthenticated
@@ -75,7 +75,6 @@ function AddEmployee() {
   const [lastName, setLastName] = useState("");
   const [managerId, setManagerId] = useState("");
 
-  const [email, setEmail] = useState("");
   const [mobile, setMobile] = useState("");
   const [gender, setGender] = useState("");
 
@@ -146,8 +145,8 @@ function AddEmployee() {
     );
 
     console.log(
-      "Employee Code:",
-      employeeCode
+      "Employee ID:",
+      AzureEmployeeId
     );
 
     console.log(
@@ -182,7 +181,7 @@ function AddEmployee() {
   }, [
     isAuthenticated,
     employeeId,
-    employeeCode,
+    AzureEmployeeId,
     employeeName,
     loggedInEmail,
     profile,
@@ -424,7 +423,6 @@ function AddEmployee() {
       lastName,
       managerId,
 
-      email,
       mobile,
       gender,
 
@@ -453,8 +451,8 @@ function AddEmployee() {
       createdBy: employeeId,
       createdByEmployeeId: employeeId,
 
-      createdByEmployeeCode:
-        employeeCode || null,
+      createdByAzureEmployeeId:
+        AzureEmployeeId || null,
 
       createdByEmployeeName:
         employeeName || null
@@ -475,8 +473,8 @@ function AddEmployee() {
     );
 
     console.log(
-      "Logged-in EmployeeCode:",
-      employeeCode
+      "Logged-in AzureEmployeeId:",
+      AzureEmployeeId
     );
 
     console.log(
@@ -558,7 +556,9 @@ function AddEmployee() {
       // ----------------------------------------
 
       await showReactAlert(
-        "Employee Added Successfully"
+        response.data?.email
+          ? `Employee added successfully. Work email: ${response.data.email}`
+          : "Employee added successfully."
       );
 
       // ----------------------------------------
@@ -569,7 +569,6 @@ function AddEmployee() {
       setLastName("");
       setManagerId("");
 
-      setEmail("");
       setMobile("");
       setGender("");
 
@@ -697,9 +696,6 @@ function AddEmployee() {
 
       managerId={managerId}
       setManagerId={setManagerId}
-
-      email={email}
-      setEmail={setEmail}
 
       mobile={mobile}
       setMobile={setMobile}

@@ -43,6 +43,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import DescriptionIcon from "@mui/icons-material/Description";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
+import { formatPayrollMoney, payrollOfficeLabel, payrollRunCurrency, usePayrollCurrency } from "../payrollOffice";
 import ErrorIcon from "@mui/icons-material/Error";
 import EventIcon from "@mui/icons-material/Event";
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
@@ -124,7 +125,7 @@ const toNumber = (value) => {
     if (typeof value === "string") {
         const cleaned = value
             .replace(/[₹,\s]/g, "")
-            .replace(/Rs\./gi, "");
+            .replace(/(?:AED|INR|Rs\.)/gi, "");
 
         const number = Number(cleaned);
 
@@ -174,10 +175,6 @@ const toArray = (value) => {
     }
 
     return [];
-};
-
-const formatCurrency = (amount) => {
-    return `₹${toNumber(amount).toLocaleString("en-IN")}`;
 };
 
 const formatDate = (value) => {
@@ -695,6 +692,8 @@ const normalizePayroll = (
     return {
         ...source,
 
+        currency: payrollRunCurrency(source),
+
         id:
             id !== null &&
             id !== undefined
@@ -1106,6 +1105,8 @@ const PayrollHistory = ({
 }) => {
     const navigate = useNavigate();
     const { hasPermission } = useAuth();
+    const [currency, setCurrency] = usePayrollCurrency();
+    const formatCurrency = (amount) => formatPayrollMoney(amount, currency);
 
     const handleBack = () => {
         if (typeof onBack === "function") {
@@ -1377,6 +1378,7 @@ const PayrollHistory = ({
 
                 return payrolls.filter(
                     (payroll) => {
+                        if (payroll.currency !== currency) return false;
                         const searchable = [
                             payroll.month,
                             payroll.period,
@@ -1423,6 +1425,7 @@ const PayrollHistory = ({
             },
             [
                 payrolls,
+                currency,
                 search,
                 statusFilter,
                 monthFilter,
@@ -1439,7 +1442,7 @@ const PayrollHistory = ({
 
     useEffect(() => {
         setHistoryPage(0);
-    }, [search, statusFilter, monthFilter]);
+    }, [search, statusFilter, monthFilter, currency]);
 
     const handleExportHistory = async () => {
         if (!canExport || exportingHistory) return;
@@ -1448,6 +1451,7 @@ const PayrollHistory = ({
             const XLSX = await loadXlsx();
             const rows = filteredPayrolls.map((payroll) => ({
                 "Payroll Run ID": payroll.id,
+                Currency: payroll.currency,
                 "Payroll Month": payroll.month,
                 "Processing Period": payroll.period,
                 Employees: payroll.employees,
@@ -1459,14 +1463,14 @@ const PayrollHistory = ({
                 Status: payroll.status,
             }));
             const headers = [
-                "Payroll Run ID", "Payroll Month", "Processing Period", "Employees",
+                "Payroll Run ID", "Currency", "Payroll Month", "Processing Period", "Employees",
                 "Gross Salary", "Deductions", "Net Salary", "Processed Date",
                 "Processed By", "Status",
             ];
             const workbook = XLSX.utils.book_new();
             const runsSheet = XLSX.utils.json_to_sheet(rows, { header: headers });
             runsSheet["!cols"] = [
-                { wch: 18 }, { wch: 24 }, { wch: 32 }, { wch: 14 },
+                { wch: 18 }, { wch: 12 }, { wch: 24 }, { wch: 32 }, { wch: 14 },
                 { wch: 20 }, { wch: 18 }, { wch: 18 }, { wch: 20 },
                 { wch: 24 }, { wch: 16 },
             ];
@@ -1475,6 +1479,7 @@ const PayrollHistory = ({
             const summarySheet = XLSX.utils.json_to_sheet([
                 {
                     "Month Filter": monthFilter === "All" ? "All Months" : monthFilter,
+                    Currency: currency,
                     "Status Filter": statusFilter === "All" ? "All Statuses" : statusFilter,
                     "Payroll Runs": filteredPayrolls.length,
                     "Employees Processed": filteredPayrolls.reduce(
@@ -1795,10 +1800,10 @@ const PayrollHistory = ({
 
             const formatPdfCurrency =
                 (amount) =>
-                    `Rs. ${toNumber(
+                    `${currency} ${toNumber(
                         amount
                     ).toLocaleString(
-                        "en-IN"
+                        currency === "AED" ? "en-AE" : "en-IN"
                     )}`;
 
             /* HEADER */
@@ -2938,6 +2943,10 @@ const PayrollHistory = ({
                 </Box>
 
                 <Box className="ph-history-header-actions">
+                    <Select size="small" value={currency} onChange={(event) => { setCurrency(event.target.value); setSelectedPayroll(null); }} inputProps={{ "aria-label": "Payroll office" }}>
+                        <MenuItem value="INR">{payrollOfficeLabel("INR")}</MenuItem>
+                        <MenuItem value="AED">{payrollOfficeLabel("AED")}</MenuItem>
+                    </Select>
                     {canExport && (
                         <Button
                             variant="outlined"

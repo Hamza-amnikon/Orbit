@@ -183,7 +183,7 @@ const [employeeShifts, setEmployeeShifts] = useState([]);
                     employee?.azureEmployeeID;
 
                 const profileCode =
-                    employee?.employeeCode;
+                    employee?.AzureEmployeeId;
 
                 const profileName =
                     employee?.displayName ||
@@ -303,11 +303,11 @@ const [employeeShifts, setEmployeeShifts] = useState([]);
                                 score += 200;
                             }
 
-                            // Employee Code
+                            // Employee ID
                             if (
                                 profileCode &&
                                 normalizeIdentity(
-                                    shift?.employeeCode
+                                    shift?.AzureEmployeeId
                                 ) ===
                                     normalizeIdentity(
                                         profileCode
@@ -4227,6 +4227,24 @@ const closeViewLeaveDialog = () => {
                             )}
 
                         </TextField>
+
+                        {leaveForm.leaveTypeId &&
+                            leaveTypes.some((type) => {
+                                if (Number(type.leaveTypeId) !== Number(leaveForm.leaveTypeId)) {
+                                    return false;
+                                }
+
+                                const normalizedName = String(type.leaveTypeName || "")
+                                    .trim()
+                                    .toLowerCase()
+                                    .replace(/[\s-]/g, "");
+
+                                return normalizedName === "compoff" || normalizedName === "compensatoryoff";
+                            }) && (
+                                <Alert severity="info">
+                                    Comp-off must be taken within 40 days after it is assigned. Expired days cannot be used.
+                                </Alert>
+                            )}
 
 
 {/* DATES */}

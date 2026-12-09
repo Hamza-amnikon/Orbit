@@ -20,7 +20,21 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const requestUrl = String(error.config?.url || "").toLowerCase();
-    if (error.response?.status === 401 && /\/auth\/profile(?:\?|$)/.test(requestUrl)) {
+    const authorization =
+      error.config?.headers?.Authorization ||
+      error.config?.headers?.authorization ||
+      error.config?.headers?.get?.("Authorization");
+    const failedToken = typeof authorization === "string"
+      ? authorization.replace(/^Bearer\s+/i, "")
+      : null;
+    const currentToken = localStorage.getItem("token");
+
+    if (
+      error.response?.status === 401 &&
+      /\/auth\/profile(?:\?|$)/.test(requestUrl) &&
+      currentToken &&
+      failedToken === currentToken
+    ) {
       localStorage.removeItem("token");
       localStorage.removeItem("role");
       if (window.location.pathname !== "/login" && window.location.pathname !== "/auth/callback") {

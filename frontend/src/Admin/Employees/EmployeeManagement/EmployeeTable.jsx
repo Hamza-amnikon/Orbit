@@ -34,7 +34,7 @@ function EmployeeTable({
     user,
     profile,
     employeeId,
-    employeeCode,
+    AzureEmployeeId,
     employeeName,
     isAuthenticated,
     hasPermission,
@@ -66,15 +66,15 @@ function EmployeeTable({
 
 
   // =====================================================
-  // CURRENT EMPLOYEE CODE
+  // CURRENT Employee ID
   // =====================================================
 
   const currentEmployeeCode =
-    employeeCode ??
-    profile?.employeeCode ??
-    profile?.EmployeeCode ??
-    user?.employeeCode ??
-    user?.EmployeeCode ??
+    AzureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    profile?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
+    user?.AzureEmployeeId ??
     null;
 
 
@@ -125,7 +125,7 @@ function EmployeeTable({
     );
 
     console.log(
-      "EmployeeCode:",
+      "AzureEmployeeId:",
       currentEmployeeCode
     );
 
@@ -172,7 +172,7 @@ function EmployeeTable({
 
         ||
 
-        emp.employeeCode
+        emp.AzureEmployeeId
           ?.toLowerCase()
           .includes(keyword)
 
@@ -265,7 +265,7 @@ function EmployeeTable({
     );
 
     console.log(
-      "Updated By EmployeeCode:",
+      "Updated By AzureEmployeeId:",
       currentEmployeeCode
     );
 
@@ -338,7 +338,7 @@ function EmployeeTable({
     );
 
     console.log(
-      "Deleted By EmployeeCode:",
+      "Deleted By AzureEmployeeId:",
       currentEmployeeCode
     );
 

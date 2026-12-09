@@ -699,8 +699,8 @@ function EmployeeEditDialog({
       return employee.azureEmployeeId;
     }
 
-    if (employee?.employeeCode) {
-      return employee.employeeCode;
+    if (employee?.AzureEmployeeId) {
+      return employee.AzureEmployeeId;
     }
 
     if (employee?.employeeId) {

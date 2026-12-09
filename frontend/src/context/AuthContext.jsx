@@ -573,6 +573,19 @@ export function AuthProvider({ children }) {
     const checkAuth = useCallback(
         async () => {
 
+            // The OAuth callback supplies a fresh token in its URL. Skip the
+            // persisted-token check here so an older token cannot race with
+            // completeLogin() while the callback is finishing.
+            if (window.location.pathname === "/auth/callback") {
+
+                setUser(null);
+                setLoading(false);
+                setSparkAccessLoading(false);
+
+                return;
+
+            }
+
             const token =
                 localStorage.getItem("token");
 
@@ -1055,18 +1068,18 @@ export function AuthProvider({ children }) {
 
     /*
     =========================================================
-    CURRENT EMPLOYEE CODE
+    CURRENT Employee ID
     =========================================================
     */
 
-    const employeeCode =
+    const AzureEmployeeId =
 
-        profile?.employeeCode ??
-        profile?.EmployeeCode ??
-        profile?.employeeCODE ??
+        profile?.AzureEmployeeId ??
+        profile?.AzureEmployeeId ??
+        profile?.AzureEmployeeId ??
 
-        user?.employeeCode ??
-        user?.EmployeeCode ??
+        user?.AzureEmployeeId ??
+        user?.AzureEmployeeId ??
 
         null;
 
@@ -1986,7 +1999,7 @@ export function AuthProvider({ children }) {
 
                 employeeId,
 
-                employeeCode,
+                AzureEmployeeId,
 
                 employeeName,
 

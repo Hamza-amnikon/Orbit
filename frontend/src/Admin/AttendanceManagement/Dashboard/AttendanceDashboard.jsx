@@ -1,6 +1,6 @@
 import "./AttendanceDashboard.css";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import DashboardCard from "./DashboardCard";
@@ -14,6 +14,7 @@ import AttendanceService from "../services/AttendanceService";
 import GroupsIcon from "@mui/icons-material/Groups";
 import PersonOffIcon from "@mui/icons-material/PersonOff";
 import TimerIcon from "@mui/icons-material/Timer";
+import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";
 import BeachAccessIcon from "@mui/icons-material/BeachAccess";
 import HomeWorkIcon from "@mui/icons-material/HomeWork";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
@@ -39,17 +40,17 @@ export default function AttendanceDashboard() {
   const canDelete = hasPermission(permissionRoute, "delete");
 
   const [dashboard, setDashboard] = useState({
-    present: 0,
-    halfDay: 0,
-    absent: 0,
-    late: 0,
-    leave: 0,
-    wfh: 0,
+    present: null,
+    halfDay: null,
+    absent: null,
+    late: null,
+    leave: null,
+    wfh: null,
   });
 
   const [todayAttendance, setTodayAttendance] = useState([]);
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [summaryFilter, setSummaryFilter] = useState("");
   const [notice, setNotice] = useState({ open: false, message: "", severity: "success" });
 
@@ -63,13 +64,14 @@ export default function AttendanceDashboard() {
 
   const displayedAttendance = useMemo(() => !summaryFilter ? todayAttendance : todayAttendance.filter((item) => {
     if (summaryFilter === "Leave") return item.status === "Leave" || item.status === "On Leave";
+    if (summaryFilter === "Present") return item.status === "Present" || item.status === "Early";
     return item.status === summaryFilter;
   }), [todayAttendance, summaryFilter]);
 
   const handleExport = async () => {
     try {
       await exportRowsToExcel(displayedAttendance, [
-        ["Employee ID", (row) => row.azureEmployeeId || row.employeeCode || ""], ["Employee", "employeeName"], ["Date", (row) => row.attendanceDate ? new Date(row.attendanceDate).toLocaleDateString("en-GB") : ""],
+        ["Employee ID", (row) => row.azureEmployeeId || row.AzureEmployeeId || ""], ["Employee", "employeeName"], ["Date", (row) => row.attendanceDate ? new Date(row.attendanceDate).toLocaleDateString("en-GB") : ""],
         ["Shift", "shift"], ["Check In", "checkIn"], ["Check Out", "checkOut"], ["Total Hours", "totalHours"], ["Status", "status"],
       ], "Todays-Attendance.xlsx", "Attendance");
       setNotice({ open: true, severity: "success", message: `Exported ${displayedAttendance.length} attendance records.` });
@@ -78,6 +80,45 @@ export default function AttendanceDashboard() {
       setNotice({ open: true, severity: "error", message: "Could not export today's attendance." });
     }
   };
+
+  const loadDashboard = useCallback(async () => {
+    try {
+      setLoading(true);
+      const data = await AttendanceService.getToday();
+      if (!Array.isArray(data)) {
+        throw new Error("The attendance API returned an unexpected response.");
+      }
+
+      const normalizedAttendance = data.map((item) => ({
+        ...item,
+        status: getAttendanceStatusForDuration(item.status, item.checkIn, item.checkOut, item.totalHours),
+      }));
+      setTodayAttendance(normalizedAttendance);
+
+      setDashboard({
+        present: normalizedAttendance.filter(x => x.status === "Present" || x.status === "Early").length,
+        early: normalizedAttendance.filter(x => x.status === "Early").length,
+        halfDay: normalizedAttendance.filter(x => x.status === "Half Day").length,
+        absent: normalizedAttendance.filter(x => x.status === "Absent").length,
+        late: normalizedAttendance.filter(x => x.status === "Late").length,
+        leave: normalizedAttendance.filter(x => x.status === "Leave").length,
+        wfh: normalizedAttendance.filter(x => x.status === "WFH").length,
+      });
+    } catch (error) {
+      console.error(error);
+      setNotice({
+        open: true,
+        severity: "error",
+        message: error?.response?.data?.message || error?.message || "Could not load today's attendance. Check the attendance API and try again.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const refreshData = useCallback(() => {
+    loadDashboard();
+  }, [loadDashboard]);
 
   useEffect(() => {
     refreshData();
@@ -90,48 +131,7 @@ export default function AttendanceDashboard() {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
-  }, []);
-
-  const refreshData = () => {
-    loadDashboard();
-  };
-
-  const loadDashboard = async () => {
-    try {
-      const data = await AttendanceService.getToday();
-
-      const normalizedAttendance = data.map((item) => ({
-        ...item,
-        status: getAttendanceStatusForDuration(item.status, item.checkIn, item.checkOut, item.totalHours),
-      }));
-      setTodayAttendance(normalizedAttendance);
-
-      setDashboard({
-        present: normalizedAttendance.filter(x => x.status === "Present").length,
-        halfDay: normalizedAttendance.filter(x => x.status === "Half Day").length,
-        absent: normalizedAttendance.filter(x => x.status === "Absent").length,
-        late: normalizedAttendance.filter(x => x.status === "Late").length,
-        leave: normalizedAttendance.filter(x => x.status === "Leave").length,
-        wfh: normalizedAttendance.filter(x => x.status === "WFH").length,
-      });
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  const loadTodayAttendance = async () => {
-    try {
-      setLoading(true);
-
-      const data = await AttendanceService.getToday();
-
-      setTodayAttendance(data);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [refreshData]);
 
   const handleDelete = async () => {
     if (!canDelete) return;
@@ -186,8 +186,8 @@ export default function AttendanceDashboard() {
 
         <DashboardCard
           title="Present"
-          value={dashboard.present}
-          subtitle="Employees Present"
+          value={loading ? "…" : dashboard.present ?? "—"}
+          subtitle="Includes early arrivals"
           color="#10B981"
           icon={<GroupsIcon />}
           onClick={() => setSummaryFilter((current) => current === "Present" ? "" : "Present")}
@@ -196,7 +196,7 @@ export default function AttendanceDashboard() {
 
         <DashboardCard
           title="Half Day"
-          value={dashboard.halfDay}
+          value={loading ? "…" : dashboard.halfDay ?? "—"}
           subtitle="Under 8h 15m worked"
           color="#F59E0B"
           icon={<AccessTimeIcon />}
@@ -206,7 +206,7 @@ export default function AttendanceDashboard() {
 
         <DashboardCard
           title="Absent"
-          value={dashboard.absent}
+          value={loading ? "…" : dashboard.absent ?? "—"}
           subtitle="Employees Absent"
           color="#EF4444"
           icon={<PersonOffIcon />}
@@ -216,7 +216,7 @@ export default function AttendanceDashboard() {
 
         <DashboardCard
           title="Late"
-          value={dashboard.late}
+          value={loading ? "…" : dashboard.late ?? "—"}
           subtitle="Late Check-ins"
           color="#F59E0B"
           icon={<TimerIcon />}
@@ -225,8 +225,18 @@ export default function AttendanceDashboard() {
         />
 
         <DashboardCard
+          title="Early"
+          value={loading ? "…" : dashboard.early ?? "—"}
+          subtitle="Arrived before shift start"
+          color="#0EA5E9"
+          icon={<WbSunnyOutlinedIcon />}
+          onClick={() => setSummaryFilter((current) => current === "Early" ? "" : "Early")}
+          selected={summaryFilter === "Early"}
+        />
+
+        <DashboardCard
           title="On Leave"
-          value={dashboard.leave}
+          value={loading ? "…" : dashboard.leave ?? "—"}
           subtitle="Approved Leave"
           color="#8B5CF6"
           icon={<BeachAccessIcon />}
@@ -236,7 +246,7 @@ export default function AttendanceDashboard() {
 
         <DashboardCard
           title="WFH"
-          value={dashboard.wfh}
+          value={loading ? "…" : dashboard.wfh ?? "—"}
           subtitle="Work From Home"
           color="#06B6D4"
           icon={<HomeWorkIcon />}

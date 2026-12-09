@@ -11,6 +11,7 @@ import useProfile from "../../Services/useProfile";
 import { useAuth } from "../../../context/AuthContext";
 import AttendanceService from "../../Services/AttendanceService";
 import LeaveService from "../../Services/LeaveService";
+import { payrollRunCurrency } from "../payrollOffice";
 import { getAttendanceStatusForDuration } from "../../AttendanceManagement/AttendanceLogs/attendanceRules";
 
 import {
@@ -123,10 +124,10 @@ const dateText = (value) => {
     });
 };
 
-const currency = (value) =>
-    Number(value || 0).toLocaleString("en-IN", {
+const currency = (value, currencyCode = "INR") =>
+    Number(value || 0).toLocaleString(currencyCode === "AED" ? "en-AE" : "en-IN", {
         style: "currency",
-        currency: "INR",
+        currency: currencyCode,
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
     });
@@ -164,6 +165,7 @@ const SalaryTable = ({
     rowCount = rows.length,
     totalLabel = "Total",
     total = 0,
+    currencyCode = "INR",
 }) => (
     <Box className="payslip-salary-section">
         {title && (
@@ -175,7 +177,7 @@ const SalaryTable = ({
         <Box className="payslip-salary-table">
             <Box className="payslip-salary-header">
                 <Typography>Description</Typography>
-                <Typography>Amount (INR)</Typography>
+                <Typography>Amount ({currencyCode})</Typography>
             </Box>
 
             {Array.from({ length: Math.max(rowCount, rows.length) }, (_, index) => {
@@ -212,14 +214,14 @@ const SalaryTable = ({
                         key={`${label}-${index}`}
                     >
                         <Typography>{label}</Typography>
-                        <Typography>{currency(value)}</Typography>
+                        <Typography>{currency(value, currencyCode)}</Typography>
                     </Box>
                 );
             })}
 
             <Box className="payslip-salary-total">
                 <Typography>{totalLabel}</Typography>
-                <Typography>{currency(total)}</Typography>
+                <Typography>{currency(total, currencyCode)}</Typography>
             </Box>
         </Box>
     </Box>
@@ -327,7 +329,7 @@ const getStoredObjects = () => {
 const getIdentity = () => {
     const identity = {
         employeeId: null,
-        employeeCode: null,
+        AzureEmployeeId: null,
         name: null,
         email: null,
     };
@@ -349,12 +351,12 @@ const getIdentity = () => {
         identity.azure ||=
             extractEmployeeId(obj);
 
-        identity.employeeCode ||=
+        identity.AzureEmployeeId ||=
             getValue(
                 obj,
-                "employeeCode",
-                "EmployeeCode",
-                "employee_code"
+                "AzureEmployeeId",
+                "AzureEmployeeId",
+                "azure_employee_id"
             );
 
         identity.name ||=
@@ -584,9 +586,9 @@ const findEmployee = async (
             ? result.employees
             : [];
 
-        if (identity.employeeCode) {
+        if (identity.AzureEmployeeId) {
             const code = normalize(
-                identity.employeeCode
+                identity.AzureEmployeeId
             );
 
             const match =
@@ -595,8 +597,8 @@ const findEmployee = async (
                         normalize(
                             getValue(
                                 employee,
-                                "employeeCode",
-                                "EmployeeCode"
+                                "AzureEmployeeId",
+                                "AzureEmployeeId"
                             )
                         ) === code
                 );
@@ -900,7 +902,7 @@ function Payslips() {
         const counts = { present: 0, weeklyOff: 0, paidOff: 0, lwp: 0, absent: 0, paidLeave: 0 };
         byDate.forEach((record) => {
             const status = attendanceStatus(record);
-            if (["present", "late", "wfh", "workfromhome"].includes(status)) counts.present += 1;
+            if (["present", "early", "late", "wfh", "workfromhome"].includes(status)) counts.present += 1;
             else if (status === "halfday") counts.present += 0.5;
             else if (status.includes("weeklyoff") || status.includes("weekoff")) counts.weeklyOff += 1;
             else if (status.includes("paidoff") || status.includes("holiday")) counts.paidOff += 1;
@@ -1893,6 +1895,7 @@ function Payslips() {
                                 rowCount={salaryRowCount}
                                 totalLabel="TOTAL EARNINGS"
                                 total={displayTotalEarnings}
+                                currencyCode={payrollRunCurrency(payslip)}
                             />
                         </Box>
 
@@ -1903,6 +1906,7 @@ function Payslips() {
                                 rowCount={salaryRowCount}
                                 totalLabel="TOTAL DEDUCTIONS"
                                 total={effectiveTotalDeductions}
+                                currencyCode={payrollRunCurrency(payslip)}
                             />
                         </Box>
 
@@ -1915,7 +1919,7 @@ function Payslips() {
                     <Box className="net-pay-box">
                         <Typography className="net-pay-label">NET PAY</Typography>
                         <MuiText component="strong" variant="inherit" className="net-pay-value">
-                            {currency(effectiveNetSalary)}
+                            {currency(effectiveNetSalary, payrollRunCurrency(payslip))}
                         </MuiText>
                     </Box>
 
