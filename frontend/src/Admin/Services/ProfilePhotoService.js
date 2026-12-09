@@ -9,7 +9,14 @@ let pendingPhotoRequest = null;
 
 function canonicalEndpoint(photoUrl) {
     if (!photoUrl) return "";
-    const url = new URL(photoUrl, window.location.origin);
+    let url = new URL(photoUrl, window.location.origin);
+    const documentApiBase = import.meta.env.VITE_DOCUMENT_API_BASE_URL;
+    if (documentApiBase) {
+        const configuredApi = new URL(documentApiBase, window.location.origin);
+        if (configuredApi.pathname.startsWith("/services/") && url.pathname.toLowerCase() === "/api/document/profile-photo") {
+            url = new URL(`${configuredApi.pathname.replace(/\/$/, "")}/api/Document/profile-photo`, window.location.origin);
+        }
+    }
     url.search = "";
     url.hash = "";
     return url.toString();

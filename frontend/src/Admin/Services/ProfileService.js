@@ -3,7 +3,9 @@ import api from "./api";
 export async function getProfile() {
   const [auth, employee] = await Promise.allSettled([
     api.get("/Auth/profile"),
-    api.get(`${import.meta.env.VITE_EMPLOYEE_API_BASE_URL}/api/Employee/profile`),
+    api.get(`${import.meta.env.VITE_EMPLOYEE_API_BASE_URL}/api/Employee/profile`, {
+      baseURL: window.location.origin,
+    }),
   ]);
 
   if (auth.status === "rejected" && employee.status === "rejected") {
@@ -30,6 +32,7 @@ export async function updateEmergencyContact(contact) {
   const response = await api.put(
     `${import.meta.env.VITE_EMPLOYEE_API_BASE_URL}/api/Employee/profile/emergency-contact`,
     contact,
+    { baseURL: window.location.origin },
   );
   return response.data;
 }
