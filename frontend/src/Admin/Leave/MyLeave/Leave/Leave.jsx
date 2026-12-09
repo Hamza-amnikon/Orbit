@@ -4228,6 +4228,26 @@ const closeViewLeaveDialog = () => {
 
                         </TextField>
 
+                        {leaveForm.leaveTypeId &&
+                            leaveTypes.some((type) => {
+                                if (Number(type.leaveTypeId) !== Number(leaveForm.leaveTypeId)) {
+                                    return false;
+                                }
+
+                                const normalizedName = String(type.leaveTypeName || "")
+                                    .trim()
+                                    .toLowerCase()
+                                    .replace(/[\s-]/g, "");
+
+                                return normalizedName === "compoff" || normalizedName === "compensatoryoff";
+                            }) && (
+                                <Alert severity="info">
+                                    Comp-off must be taken within 40 days after it is assigned. Expired days cannot be used.
+                                </Alert>
+                            )}
+
+
+
 
 {/* DATES */}
 <Box
