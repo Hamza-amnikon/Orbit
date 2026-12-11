@@ -30,8 +30,8 @@ api.interceptors.response.use(
     const currentToken = localStorage.getItem("token");
 
     if (
-      error.response?.status === 401 &&
-      /\/auth\/profile(?:\?|$)/.test(requestUrl) &&
+      [401, 403].includes(error.response?.status) &&
+      /\/auth\/profile(?:\/identity)?(?:\?|$)/.test(requestUrl) &&
       currentToken &&
       failedToken === currentToken
     ) {

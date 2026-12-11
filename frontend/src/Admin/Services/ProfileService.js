@@ -28,6 +28,11 @@ export async function getProfile() {
   };
 }
 
+export async function validateEmployeeSession() {
+  const response = await api.get("/Auth/profile/identity");
+  return response.data;
+}
+
 export async function updateEmergencyContact(contact) {
   const response = await api.put(
     `${import.meta.env.VITE_EMPLOYEE_API_BASE_URL}/api/Employee/profile/emergency-contact`,

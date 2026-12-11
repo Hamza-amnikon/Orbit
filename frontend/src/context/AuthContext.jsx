@@ -9,7 +9,10 @@ import {
 
 import authService from "../Admin/Services/authService";
 
-import { getProfile } from "../Admin/Services/ProfileService";
+import {
+    getProfile,
+    validateEmployeeSession
+} from "../Admin/Services/ProfileService";
 import PolicyService from "../Admin/Services/PolicyService";
 
 import {
@@ -31,6 +34,11 @@ const ONBOARDING_API_URL =
     import.meta.env.VITE_ONBOARDING_API_URL ||
     "/services/onboarding";
 const DOCUMENT_API_URL = import.meta.env.VITE_DOCUMENT_API_BASE_URL;
+
+const isActiveEmployeeProfile = (employeeProfile) =>
+    String(employeeProfile?.status ?? employeeProfile?.Status ?? "")
+        .trim()
+        .toLowerCase() === "active";
 
 
 /*
@@ -392,6 +400,19 @@ export function AuthProvider({ children }) {
                 const profileData =
                     await getProfile();
 
+                if (!isActiveEmployeeProfile(profileData)) {
+                    localStorage.removeItem("token");
+                    localStorage.removeItem("role");
+                    setUser(null);
+                    setProfile(null);
+                    setPermissions([]);
+                    setPermissionCatalog([]);
+                    setSparkAccessGranted(false);
+                    setOnboardingStep("verification");
+                    setPendingPolicyIds([]);
+                    return null;
+                }
+
 
                 console.log(
                     "AuthContext Profile:",
@@ -535,17 +556,13 @@ export function AuthProvider({ children }) {
                 setPendingPolicyIds([]);
 
 
-                /*
-                -------------------------------------------------
-                KEEP AUTHENTICATED STATE IF TOKEN EXISTS
-                -------------------------------------------------
-                */
-
-                setUser({
-
-                    token
-
-                });
+                if ([401, 403].includes(error?.response?.status)) {
+                    localStorage.removeItem("token");
+                    localStorage.removeItem("role");
+                    setUser(null);
+                } else {
+                    setUser({ token });
+                }
 
 
                 return null;
@@ -579,6 +596,7 @@ export function AuthProvider({ children }) {
             if (window.location.pathname === "/auth/callback") {
 
                 setUser(null);
+                setProfile(null);
                 setLoading(false);
                 setSparkAccessLoading(false);
 
@@ -639,9 +657,6 @@ export function AuthProvider({ children }) {
             -----------------------------------------------------
             */
 
-            setLoading(false);
-
-
             /*
             -----------------------------------------------------
             LOAD CURRENT EMPLOYEE PROFILE
@@ -649,6 +664,7 @@ export function AuthProvider({ children }) {
             */
 
             await loadProfile();
+            setLoading(false);
 
         },
         [
@@ -673,6 +689,32 @@ export function AuthProvider({ children }) {
             checkAuth
         ]
     );
+
+    useEffect(() => {
+        if (!user?.token || !profile || !isActiveEmployeeProfile(profile)) return undefined;
+
+        let validationInFlight = false;
+        const validateSession = async () => {
+            if (validationInFlight || document.visibilityState === "hidden") return;
+            validationInFlight = true;
+            try {
+                await validateEmployeeSession();
+            } catch (error) {
+                if (![401, 403].includes(error?.response?.status)) {
+                    console.warn("AuthContext: Could not refresh employee access status.", error);
+                }
+            } finally {
+                validationInFlight = false;
+            }
+        };
+
+        const interval = window.setInterval(validateSession, 30_000);
+        window.addEventListener("focus", validateSession);
+        return () => {
+            window.clearInterval(interval);
+            window.removeEventListener("focus", validateSession);
+        };
+    }, [user?.token, profile]);
 
 
     /*
@@ -883,7 +925,7 @@ export function AuthProvider({ children }) {
                     // Only an explicit unauthorized profile response means
                     // this session is invalid. Preserve the token on transient
                     // network or server errors so the employee is not signed out.
-                    if (error?.response?.status === 401) {
+                    if ([401, 403].includes(error?.response?.status)) {
                         localStorage.removeItem("token");
                         localStorage.removeItem("role");
                         setUser(null);
@@ -1933,7 +1975,7 @@ export function AuthProvider({ children }) {
                 loading,
 
                 isAuthenticated:
-                    !!user,
+                    !!user && isActiveEmployeeProfile(profile),
 
 
                 /*
