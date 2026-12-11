@@ -1,19 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-const configDir = path.dirname(fileURLToPath(import.meta.url));
-const localCertDir = path.join(configDir, "node_modules", ".vite");
-const localHttpsKey = path.join(localCertDir, "spark-dev-cert.key");
-const localHttpsCert = path.join(localCertDir, "spark-dev-cert.pem");
-const localHttps = fs.existsSync(localHttpsKey) && fs.existsSync(localHttpsCert)
-  ? {
-      key: fs.readFileSync(localHttpsKey),
-      cert: fs.readFileSync(localHttpsCert),
-    }
-  : undefined;
+const localDevPort = Number.parseInt(process.env.SPARK_DEV_PORT || "80", 10);
 
 const uatApiPorts = {
   approval: 7128,
@@ -60,6 +48,12 @@ const authCallbackProxy = {
   target: `https://localhost:${uatApiPorts.auth}`,
   changeOrigin: false,
   secure: false,
+  configure: (proxy) => {
+    proxy.on("proxyReq", (proxyReq, req) => {
+      proxyReq.setHeader("X-Forwarded-Host", req.headers.host || "localhost");
+      proxyReq.setHeader("X-Forwarded-Proto", "http");
+    });
+  },
 };
 
 uatApiProxy["^/services/auth(?:/|$)"] = {
@@ -107,9 +101,9 @@ export default defineConfig(({ mode }) => ({
   plugins: [react()],
   define: mode === "production" ? productionApiDefines : {},
   server: {
-    port: 5174,
+    host: "localhost",
+    port: localDevPort,
     strictPort: true,
-    https: localHttps,
     proxy: uatApiProxy,
   },
 }));
