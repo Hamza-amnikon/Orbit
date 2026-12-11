@@ -63,8 +63,8 @@ uatApiProxy["^/services/auth(?:/|$)"] = {
 uatApiProxy["^/signin-oidc(?:/|$)"] = authCallbackProxy;
 uatApiProxy["^/api/auth(?:/|$)"] = authCallbackProxy;
 
-// Production SPARK API traffic always uses the same-origin IIS gateway.
-// This overrides host/port values in FRONTEND_ENV for Jenkins and other builds.
+// Both the local Vite proxy and production IIS gateway expose the APIs through
+// same-origin paths. This overrides host/port values from environment files.
 const productionApiBases = {
   VITE_APPROVAL_API_BASE_URL: "/services/approval",
   VITE_ATTENDANCE_API_BASE_URL: "/services/attendance",
@@ -97,9 +97,9 @@ const productionApiDefines = Object.fromEntries(
   ]),
 );
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig(() => ({
   plugins: [react()],
-  define: mode === "production" ? productionApiDefines : {},
+  define: productionApiDefines,
   server: {
     host: "localhost",
     port: localDevPort,
