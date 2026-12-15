@@ -142,7 +142,11 @@ export default function EditAttendanceDialog({
       updatedForm.attendanceDate
     );
 
-    if (updatedForm.checkIn && updatedForm.checkOut) {
+    if (
+      updatedForm.checkIn &&
+      updatedForm.checkOut &&
+      updatedForm.status !== "Work From Site Office"
+    ) {
       updatedForm.status = getAttendanceStatusForDuration(
         updatedForm.status,
         updatedForm.checkIn,
@@ -430,6 +434,10 @@ return (
 
             <MenuItem value="WFH">
               Work From Home
+            </MenuItem>
+
+            <MenuItem value="Work From Site Office">
+              Work From Site Office
             </MenuItem>
           </TextField>
         </Grid>

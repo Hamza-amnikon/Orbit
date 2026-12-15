@@ -189,13 +189,13 @@ export default function AttendanceLogs() {
   const filteredAttendance = filteredByOtherFilters.filter((item) => {
     if (!status) return true;
     if (status === "Leave") return item.status === "Leave" || item.status === "On Leave";
-    if (status === "Present") return item.status === "Present" || item.status === "Early";
+    if (status === "Present") return item.status === "Present" || item.status === "Early" || item.status === "Work From Site Office";
     return item.status === status;
   });
 
   const filteredDashboard = {
     present: filteredByOtherFilters.filter(
-      x => x.status === "Present" || x.status === "Early"
+      x => x.status === "Present" || x.status === "Early" || x.status === "Work From Site Office"
     ).length,
 
     early: filteredByOtherFilters.filter(
@@ -334,7 +334,7 @@ export default function AttendanceLogs() {
         <DashboardCard
           title="Present"
           value={filteredDashboard.present}
-          subtitle="Includes early arrivals"
+          subtitle="Includes early arrivals and site office days"
           color="#10B981"
           icon={<GroupsIcon />}
           onClick={() => setStatus((current) => current === "Present" ? "" : "Present")}

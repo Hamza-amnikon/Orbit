@@ -64,7 +64,7 @@ export default function AttendanceDashboard() {
 
   const displayedAttendance = useMemo(() => !summaryFilter ? todayAttendance : todayAttendance.filter((item) => {
     if (summaryFilter === "Leave") return item.status === "Leave" || item.status === "On Leave";
-    if (summaryFilter === "Present") return item.status === "Present" || item.status === "Early";
+    if (summaryFilter === "Present") return item.status === "Present" || item.status === "Early" || item.status === "Work From Site Office";
     return item.status === summaryFilter;
   }), [todayAttendance, summaryFilter]);
 
@@ -96,7 +96,7 @@ export default function AttendanceDashboard() {
       setTodayAttendance(normalizedAttendance);
 
       setDashboard({
-        present: normalizedAttendance.filter(x => x.status === "Present" || x.status === "Early").length,
+        present: normalizedAttendance.filter(x => x.status === "Present" || x.status === "Early" || x.status === "Work From Site Office").length,
         early: normalizedAttendance.filter(x => x.status === "Early").length,
         halfDay: normalizedAttendance.filter(x => x.status === "Half Day").length,
         absent: normalizedAttendance.filter(x => x.status === "Absent").length,
@@ -187,7 +187,7 @@ export default function AttendanceDashboard() {
         <DashboardCard
           title="Present"
           value={loading ? "…" : dashboard.present ?? "—"}
-          subtitle="Employees Present"
+          subtitle="Employees present, including site-office days"
           color="#10B981"
           icon={<GroupsIcon />}
           onClick={() => setSummaryFilter((current) => current === "Present" ? "" : "Present")}

@@ -1,6 +1,6 @@
 import { attendanceDateKey } from "./attendanceDate.js";
 
-const fullAttendance = new Set(["present", "present day", "on time", "early", "late", "wfh", "work from home"]);
+const fullAttendance = new Set(["present", "present day", "on time", "early", "late", "wfh", "work from home", "work from site office"]);
 const halfAttendance = new Set(["half day", "halfday"]);
 const absence = new Set(["absent", "absent day", "absentday"]);
 const weeklyOff = new Set(["off", "week off", "weekly off", "weekend"]);

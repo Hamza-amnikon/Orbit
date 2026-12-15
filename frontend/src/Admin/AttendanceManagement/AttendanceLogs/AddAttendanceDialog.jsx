@@ -165,7 +165,11 @@ const handleChange = (e) => {
       updatedForm.date
     );
 
-    if (updatedForm.checkIn && updatedForm.checkOut) {
+    if (
+      updatedForm.checkIn &&
+      updatedForm.checkOut &&
+      updatedForm.status !== "Work From Site Office"
+    ) {
       updatedForm.status = getAttendanceStatusForDuration(
         updatedForm.status,
         updatedForm.checkIn,
@@ -389,6 +393,7 @@ const handleChange = (e) => {
               <MenuItem value="Leave">Leave</MenuItem>
 
               <MenuItem value="WFH">Work From Home</MenuItem>
+              <MenuItem value="Work From Site Office">Work From Site Office</MenuItem>
             </TextField>
           </Grid>
 

@@ -301,7 +301,7 @@ export default function TeamAttendance() {
         </TextField>
         <TextField select fullWidth label="Status" value={status} onChange={(event) => { setStatus(event.target.value); setPage(0); }}>
           <MenuItem value="">All statuses</MenuItem>
-          {["Present", "Early", "Half Day", "Absent", "Late", "Leave", "WFH"].map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+          {["Present", "Early", "Half Day", "Absent", "Late", "Leave", "WFH", "Work From Site Office"].map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
         </TextField>
         <LocalizationProvider dateAdapter={AdapterDayjs}>
           <DatePicker

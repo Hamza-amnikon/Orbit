@@ -77,7 +77,7 @@ export default function AttendanceDetailsDialog({ open, onClose, attendance }) {
               <Chip
                 label={attendance.status}
                 color={
-                  attendance.status === "Present"
+                  attendance.status === "Present" || attendance.status === "Work From Site Office"
                     ? "success"
                     : attendance.status === "Early"
                       ? "info"
