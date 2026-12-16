@@ -1212,6 +1212,13 @@ function Attendance() {
                 </Alert>
             )}
 
+            <Alert
+                severity="info"
+                className="attendance-alert attendance-payroll-policy-notice"
+            >
+                <strong>Half-day payroll notice:</strong> Each Half Day and each completed group of three Late records in a payroll month uses 0.5 day of Casual Leave when payroll is processed. Sick Leave is not used. If less than 0.5 day of Casual Leave is available, that half-day is added to the salary deduction. The final adjustment appears after payroll is run.
+            </Alert>
+
 
             {/* =================================================
                 SUMMARY
