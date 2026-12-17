@@ -507,7 +507,9 @@
 .calendar-day.wfh { --attendance-day-fill: var(--attendance-wfh-fill, #bae6fd); --attendance-day-text: var(--attendance-wfh-text, #075985); }
 .calendar-day.weekend { --attendance-day-fill: var(--attendance-off-fill, #e5eaf2); --attendance-day-text: var(--attendance-off-text, #475569); }
 
-.attendance-calendar-card .calendar-day:is(.present, .half, .absent, .leave, .holiday, .wfh, .weekend) {
+.calendar-day.site-office { --attendance-day-fill: #0f766e; --attendance-day-text: #ffffff; }
+
+.attendance-calendar-card .calendar-day:is(.present, .half, .absent, .leave, .holiday, .wfh, .site-office, .weekend) {
     background-color: var(--attendance-day-fill);
     color: var(--attendance-day-text);
 }
@@ -557,6 +559,15 @@
 
 .wfh-dot {
     background: #0284c7;
+}
+
+.site-office-dot {
+    background: #2dd4bf;
+}
+
+.employee-attendance-page .table-status.status-site-office {
+    background: #0f766e !important;
+    color: #ffffff !important;
 }
 
 .weekend-dot {

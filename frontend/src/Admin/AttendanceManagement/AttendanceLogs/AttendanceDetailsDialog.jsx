@@ -1,4 +1,5 @@
 import "./AttendanceDetailsDialog.css";
+import { isSiteOfficeStatus, siteOfficeChipSx } from "../attendanceStatus";
 
 import {
   Dialog,
@@ -76,6 +77,8 @@ export default function AttendanceDetailsDialog({ open, onClose, attendance }) {
 
               <Chip
                 label={attendance.status}
+                className={isSiteOfficeStatus(attendance.status) ? "attendance-site-office" : undefined}
+                sx={isSiteOfficeStatus(attendance.status) ? siteOfficeChipSx : undefined}
                 color={
                   attendance.status === "Present" || attendance.status === "Work From Site Office"
                     ? "success"

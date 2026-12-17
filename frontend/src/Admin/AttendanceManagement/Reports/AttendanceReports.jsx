@@ -1,4 +1,5 @@
 import "./AttendanceReports.css";
+import { isSiteOfficeStatus, siteOfficeChipSx } from "../attendanceStatus";
 
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -151,7 +152,7 @@ export default function AttendanceReports() {
                   <TableCell>{row.azureEmployeeId || row.AzureEmployeeId || "—"}</TableCell><TableCell>{row.employeeName || "—"}</TableCell><TableCell>{row.department || "—"}</TableCell>
                   <TableCell>{row.attendanceDate ? new Date(row.attendanceDate).toLocaleDateString("en-GB") : "—"}</TableCell><TableCell>{row.shift || "—"}</TableCell>
                   <TableCell>{row.checkIn || "—"}</TableCell><TableCell>{row.checkOut || "—"}</TableCell><TableCell>{row.totalHours || "—"}</TableCell>
-                  <TableCell><Chip size="small" label={displayStatus(row.reportStatus)} color={isPresentStatus(row.reportStatus) ? "success" : normalizeStatus(row.reportStatus) === "absent" ? "error" : normalizeStatus(row.reportStatus) === "late" ? "warning" : ["leave", "on leave"].includes(normalizeStatus(row.reportStatus)) ? "secondary" : "default"} /></TableCell>
+                  <TableCell><Chip size="small" label={displayStatus(row.reportStatus)} sx={isSiteOfficeStatus(row.reportStatus) ? siteOfficeChipSx : undefined} color={isPresentStatus(row.reportStatus) ? "success" : normalizeStatus(row.reportStatus) === "absent" ? "error" : normalizeStatus(row.reportStatus) === "late" ? "warning" : ["leave", "on leave"].includes(normalizeStatus(row.reportStatus)) ? "secondary" : "default"} /></TableCell>
                 </TableRow>) : <TableRow><TableCell colSpan={9} align="center">No attendance records match these filters.</TableCell></TableRow>}
             </TableBody>
           </Table>

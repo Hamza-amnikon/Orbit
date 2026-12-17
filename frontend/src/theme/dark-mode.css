@@ -364,11 +364,11 @@ html[data-color-mode="dark"] .dashboard-content.workspace-ui .employee-attendanc
   color: #dce6f4;
 }
 
-html[data-color-mode="dark"] .dashboard-content.workspace-ui .employee-attendance-page .calendar-day:not(.present, .half, .absent, .leave, .holiday, .wfh, .weekend, .muted) {
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .employee-attendance-page .calendar-day:not(.present, .half, .absent, .leave, .holiday, .wfh, .site-office, .weekend, .muted) {
   background: var(--spark-surface);
 }
 
-html[data-color-mode="dark"] .dashboard-content.workspace-ui .employee-attendance-page .calendar-day:not(.present, .half, .absent, .leave, .holiday, .wfh, .weekend, .muted):hover {
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .employee-attendance-page .calendar-day:not(.present, .half, .absent, .leave, .holiday, .wfh, .site-office, .weekend, .muted):hover {
   background: var(--spark-hover);
 }
 
@@ -408,7 +408,7 @@ html[data-color-mode="dark"] .employee-attendance-page .attendance-calendar-card
   --attendance-calendar-ring: #a1c2ff;
 }
 
-html[data-color-mode="dark"] .dashboard-content.workspace-ui .employee-attendance-page .attendance-calendar-card .calendar-day:is(.present, .half, .absent, .leave, .holiday, .wfh, .weekend) {
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .employee-attendance-page .attendance-calendar-card .calendar-day:is(.present, .half, .absent, .leave, .holiday, .wfh, .site-office, .weekend) {
   background-color: var(--attendance-day-fill);
   color: var(--attendance-day-text);
 }
@@ -423,6 +423,12 @@ html[data-color-mode="dark"] .employee-attendance-page .attendance-calendar-card
 html[data-color-mode="dark"] .employee-attendance-page .attendance-calendar-card .legend-dot.leave-dot { background: #c4a8ff; }
 html[data-color-mode="dark"] .employee-attendance-page .attendance-calendar-card .legend-dot.holiday-dot { background: #f0abfc; }
 html[data-color-mode="dark"] .employee-attendance-page .attendance-calendar-card .legend-dot.wfh-dot { background: #7dd3fc; }
+html[data-color-mode="dark"] .employee-attendance-page .attendance-calendar-card .legend-dot.site-office-dot { background: #2dd4bf; }
+
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .employee-attendance-page .table-status.status-site-office {
+  background: #0f766e !important;
+  color: #ffffff !important;
+}
 html[data-color-mode="dark"] .employee-attendance-page .attendance-calendar-card .legend-dot.weekend-dot { background: #a8bad0; }
 
 html[data-color-mode="dark"] .employee-attendance-page :is(.attendance-history-filters, .attendance-history-pagination) {
@@ -3189,6 +3195,11 @@ html[data-color-mode="dark"] .attendance-details-dialog .details-section label {
 html[data-color-mode="dark"] .attendance-details-dialog .MuiChip-root {
   color: #d9e5f7 !important;
   background: var(--spark-hover) !important;
+}
+
+html[data-color-mode="dark"] .attendance-details-dialog .MuiChip-root.attendance-site-office {
+  color: #ffffff !important;
+  background: #0f766e !important;
 }
 
 html[data-color-mode="dark"] .attendance-dialog :is(

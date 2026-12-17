@@ -40,6 +40,7 @@ import { exportRowsToExcel } from "../../../utils/exportExcel";
 import { getAttendanceStatusForDuration } from "../AttendanceLogs/attendanceRules";
 import { attendanceCalendarDate, attendanceDateKey } from "../attendanceDate";
 import "./TeamAttendance.css";
+import { isSiteOfficeStatus, siteOfficeChipSx } from "../attendanceStatus";
 
 const TEAM_ROUTE = "/attendance/team-logs";
 const EXISTING_LOGS_ROUTE = "/attendance/logs";
@@ -376,7 +377,7 @@ export default function TeamAttendance() {
                   <TableCell>{formatTime(valueOf(row, "checkIn", "CheckIn"))}</TableCell>
                   <TableCell>{formatTime(valueOf(row, "checkOut", "CheckOut"))}</TableCell>
                   <TableCell className="team-attendance-hours">{valueOf(row, "totalHours", "TotalHours") || "—"}</TableCell>
-                  <TableCell><Chip size="small" label={row.status || "Unknown"} color={statusColor(row.status)} className={`team-attendance-status status-${normalizeStatus(row.status)}`} /></TableCell>
+                  <TableCell><Chip size="small" label={row.status || "Unknown"} color={statusColor(row.status)} sx={isSiteOfficeStatus(row.status) ? siteOfficeChipSx : undefined} className={`team-attendance-status status-${normalizeStatus(row.status)}`} /></TableCell>
                 </TableRow>;
               })}</TableBody>
             </Table>
