@@ -68,6 +68,7 @@ const calendarStatusLabels = {
     leave: "Leave",
     holiday: "Holiday",
     wfh: "Work From Home",
+    "site-office": "Work From Site Office",
 };
 
 const getStatus = (item) => getAttendanceStatusForDuration(
@@ -946,6 +947,7 @@ function Attendance() {
             return "holiday";
         }
         if (normalizedStatus === "wfh") return "wfh";
+        if (normalizedStatus === "work from site office") return "site-office";
         const { category } = getAttendanceSummaryStatus({ ...record, status });
         if (category === "halfDay") return "half";
         return calendarStatusLabels[category] ? category : "";
@@ -1031,6 +1033,7 @@ function Attendance() {
         const value = historyStatusKey(status);
 
         if (value === "wfh") return "status-wfh";
+        if (value === "work from site office") return "status-site-office";
         if (value.includes("holiday")) return "status-holiday";
 
         if (
@@ -1533,6 +1536,11 @@ function Attendance() {
                             {calendarStatusLabels.wfh}
                         </MuiText>
 
+                        <MuiText component="span" variant="inherit">
+                            <MuiLayoutBox className="legend-dot site-office-dot" component="span" />
+                            {calendarStatusLabels["site-office"]}
+                        </MuiText>
+
                     </Box>
 
                     <Box className="calendar-selected-action">
@@ -2000,13 +2008,18 @@ function Attendance() {
             </Menu>
 
             <Dialog
-                className="attendance-regularization-dialog"
+                className="attendance-regularization-dialog spark-dialog-sized spark-dialog--form"
                 open={Boolean(regularizationRecord)}
                 onClose={() => !submittingRegularization && setRegularizationRecord(null)}
                 fullWidth
                 maxWidth="sm"
-                PaperProps={{
-                    sx: { borderRadius: 3, overflow: "hidden" },
+                slotProps={{
+                  paper: {
+                    sx: {
+                      borderRadius: 3,
+                      overflow: "hidden"
+                    }
+                  }
                 }}
             >
                 <DialogTitle className="attendance-regularization-title">

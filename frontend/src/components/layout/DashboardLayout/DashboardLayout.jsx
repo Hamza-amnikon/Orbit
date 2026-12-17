@@ -213,7 +213,10 @@ function DashboardLayout() {
 
 
                     <MuiLayoutBox
-                        className={`onboarding-prompt${isPolicyAcknowledgementStage ? ` onboarding-prompt--policies onboarding-prompt--${mode}` : ""}`}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="onboarding-prompt-title"
+                        className={(`onboarding-prompt${isPolicyAcknowledgementStage ? ` onboarding-prompt--policies onboarding-prompt--${mode}` : ""}`) + " spark-dialog-sized spark-dialog--notice"}
                         component="div"
                     >
 
@@ -233,7 +236,7 @@ function DashboardLayout() {
                             TITLE
                         ================================================== */}
 
-                        <MuiText component="h2" variant="h5">
+                        <MuiText id="onboarding-prompt-title" component="h2" variant="h5">
 
                             {isPolicyAcknowledgementStage ? "Review Company Policies" : "Complete Your Onboarding"}
 

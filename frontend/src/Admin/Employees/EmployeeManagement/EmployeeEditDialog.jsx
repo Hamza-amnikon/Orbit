@@ -716,7 +716,7 @@ function EmployeeEditDialog({
 
   return (
     <Dialog
-      className="employee-edit-dialog"
+      className="employee-edit-dialog spark-dialog-sized spark-dialog--form"
       open={open}
       onClose={handleClose}
       fullWidth

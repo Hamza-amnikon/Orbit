@@ -206,7 +206,7 @@ export default function MyAdvanceSalary() {
                     </TableBody></Table></TableContainer>}
         </Card>
 
-        <Dialog open={requestOpen} onClose={() => !saving && setRequestOpen(false)} fullWidth maxWidth="sm" className="advance-salary-dialog">
+        <Dialog open={requestOpen} onClose={() => !saving && setRequestOpen(false)} fullWidth maxWidth="sm" className="advance-salary-dialog spark-dialog-sized spark-dialog--form">
             <Box component="form" onSubmit={submit}>
                 <DialogTitle className="advance-request-title">Request a Salary Advance</DialogTitle>
                 <DialogContent className="advance-salary-dialog-content">

@@ -2981,7 +2981,7 @@ const confirmDelete = async () => {
                 VIEW DIALOG
             ===================================================== */}
 
-            <Dialog
+            <Dialog className="epr-details-dialog spark-dialog-sized spark-dialog--details"
                 open={
                     Boolean(
                         viewAssignment
@@ -3275,13 +3275,17 @@ const confirmDelete = async () => {
 
             </Dialog>
 
-            <Dialog
+            <Dialog className="spark-dialog-sized spark-dialog--confirmation"
                 open={Boolean(deleteConfirmation)}
                 onClose={() => setDeleteConfirmation(null)}
                 maxWidth="xs"
                 fullWidth
                 aria-labelledby="epr-delete-confirm-title"
-                PaperProps={{ className: "epr-delete-confirm-dialog" }}
+                slotProps={{
+                  paper: {
+                    className: "epr-delete-confirm-dialog"
+                  }
+                }}
             >
                 <DialogTitle id="epr-delete-confirm-title">
                     Delete payroll assignment?

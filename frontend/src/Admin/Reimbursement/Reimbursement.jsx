@@ -1973,7 +1973,7 @@ function Reimbursement() {
                 onClose={handleCloseForm}
                 fullWidth
                 maxWidth="md"
-                className="new-reimbursement-dialog"
+                className="new-reimbursement-dialog spark-dialog-sized spark-dialog--form"
             >
 
                 <Box
@@ -2374,7 +2374,7 @@ function Reimbursement() {
                 DETAILS / REVIEW DIALOG
             ========================================================= */}
 
-            <Dialog
+            <Dialog className="reimbursement-review-dialog spark-dialog-sized spark-dialog--details"
                 open={
                     Boolean(
                         selectedReimbursement

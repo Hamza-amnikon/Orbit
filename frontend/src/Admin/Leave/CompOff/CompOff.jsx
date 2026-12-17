@@ -98,7 +98,7 @@ function CompOff({ open, onClose }) {
 
     return (
         <Dialog
-            className="compoff-dialog"
+            className="compoff-dialog spark-dialog-sized spark-dialog--form"
             open={open}
             onClose={onClose}
             fullWidth

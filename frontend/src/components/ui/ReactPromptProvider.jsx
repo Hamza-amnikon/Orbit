@@ -104,8 +104,12 @@ export default function ReactPromptProvider({ children }) {
         onClose={close}
         fullWidth
         maxWidth={dialog?.type === "prompt" ? "sm" : "xs"}
-        className="app-react-dialog"
-        slotProps={{ paper: { className: "app-react-dialog-paper" } }}
+        className={`app-react-dialog spark-dialog-sized ${dialog?.type === "prompt" ? "spark-dialog--form" : "spark-dialog--confirmation"}`}
+        slotProps={{
+          paper: {
+            className: "app-react-dialog-paper"
+          }
+        }}
         aria-labelledby="app-react-dialog-title"
         aria-describedby="app-react-dialog-description"
       >

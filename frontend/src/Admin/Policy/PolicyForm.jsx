@@ -426,20 +426,20 @@ const PolicyForm = ({
             onClose={handleClose}
             fullWidth
             maxWidth="md"
-            className="policy-form-dialog"
+            className="policy-form-dialog spark-dialog-sized spark-dialog--form"
             slotProps={{
-                paper: {
-                    className: "policy-form-paper",
-                    sx: {
-                    width: "min(900px, calc(100% - 32px))",
-                    maxWidth: "900px",
-                    maxHeight: "calc(100% - 32px)",
-                    margin: "16px",
-                    borderRadius: "18px",
-                    overflow: "hidden",
-                    border: "1px solid #e0e8f2",
-                    },
-                },
+              paper: {
+                className: "policy-form-paper",
+                sx: {
+                  width: "min(900px, calc(100% - 32px))",
+                  maxWidth: "900px",
+                  maxHeight: "calc(100% - 32px)",
+                  margin: "16px",
+                  borderRadius: "18px",
+                  overflow: "hidden",
+                  border: "1px solid #e0e8f2"
+                }
+              }
             }}
         >
 

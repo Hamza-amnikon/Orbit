@@ -883,7 +883,7 @@ function DocumentManagement() {
         fullWidth
         maxWidth="lg"
         aria-labelledby="document-preview-title"
-        className="document-preview-dialog"
+        className="document-preview-dialog spark-dialog-sized spark-dialog--document"
       >
         <DialogTitle id="document-preview-title" className="document-preview-title">
           <MuiLayoutBox component="span" className="document-preview-heading">

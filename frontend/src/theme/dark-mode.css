@@ -364,11 +364,11 @@ html[data-color-mode="dark"] .dashboard-content.workspace-ui .employee-attendanc
   color: #dce6f4;
 }
 
-html[data-color-mode="dark"] .dashboard-content.workspace-ui .employee-attendance-page .calendar-day:not(.present, .half, .absent, .leave, .holiday, .wfh, .weekend, .muted) {
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .employee-attendance-page .calendar-day:not(.present, .half, .absent, .leave, .holiday, .wfh, .site-office, .weekend, .muted) {
   background: var(--spark-surface);
 }
 
-html[data-color-mode="dark"] .dashboard-content.workspace-ui .employee-attendance-page .calendar-day:not(.present, .half, .absent, .leave, .holiday, .wfh, .weekend, .muted):hover {
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .employee-attendance-page .calendar-day:not(.present, .half, .absent, .leave, .holiday, .wfh, .site-office, .weekend, .muted):hover {
   background: var(--spark-hover);
 }
 
@@ -408,7 +408,7 @@ html[data-color-mode="dark"] .employee-attendance-page .attendance-calendar-card
   --attendance-calendar-ring: #a1c2ff;
 }
 
-html[data-color-mode="dark"] .dashboard-content.workspace-ui .employee-attendance-page .attendance-calendar-card .calendar-day:is(.present, .half, .absent, .leave, .holiday, .wfh, .weekend) {
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .employee-attendance-page .attendance-calendar-card .calendar-day:is(.present, .half, .absent, .leave, .holiday, .wfh, .site-office, .weekend) {
   background-color: var(--attendance-day-fill);
   color: var(--attendance-day-text);
 }
@@ -423,6 +423,12 @@ html[data-color-mode="dark"] .employee-attendance-page .attendance-calendar-card
 html[data-color-mode="dark"] .employee-attendance-page .attendance-calendar-card .legend-dot.leave-dot { background: #c4a8ff; }
 html[data-color-mode="dark"] .employee-attendance-page .attendance-calendar-card .legend-dot.holiday-dot { background: #f0abfc; }
 html[data-color-mode="dark"] .employee-attendance-page .attendance-calendar-card .legend-dot.wfh-dot { background: #7dd3fc; }
+html[data-color-mode="dark"] .employee-attendance-page .attendance-calendar-card .legend-dot.site-office-dot { background: #2dd4bf; }
+
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .employee-attendance-page .table-status.status-site-office {
+  background: #0f766e !important;
+  color: #ffffff !important;
+}
 html[data-color-mode="dark"] .employee-attendance-page .attendance-calendar-card .legend-dot.weekend-dot { background: #a8bad0; }
 
 html[data-color-mode="dark"] .employee-attendance-page :is(.attendance-history-filters, .attendance-history-pagination) {
@@ -3189,6 +3195,11 @@ html[data-color-mode="dark"] .attendance-details-dialog .details-section label {
 html[data-color-mode="dark"] .attendance-details-dialog .MuiChip-root {
   color: #d9e5f7 !important;
   background: var(--spark-hover) !important;
+}
+
+html[data-color-mode="dark"] .attendance-details-dialog .MuiChip-root.attendance-site-office {
+  color: #ffffff !important;
+  background: #0f766e !important;
 }
 
 html[data-color-mode="dark"] .attendance-dialog :is(
@@ -9555,3 +9566,300 @@ html[data-color-mode="dark"] .advance-salary-dialog .advance-request-actions .ad
   border-color: #1d4ed8 !important;
 }
 
+/* Dialogs are portalled outside .workspace-ui. Keep shared chrome themed even
+   after lazy-loaded page styles have been added in a different navigation order. */
+html[data-color-mode="dark"] .MuiDialog-root .MuiDialog-paper {
+  background-color: var(--spark-surface-raised) !important;
+  background-image: none !important;
+  color: var(--spark-text);
+  border-color: var(--spark-border) !important;
+}
+
+html[data-color-mode="dark"] .MuiDialog-root :is(.MuiDialogTitle-root, .MuiDialogContent-root, .MuiDialogActions-root) {
+  background-color: var(--spark-surface-raised) !important;
+  background-image: none !important;
+  color: var(--spark-text);
+  border-color: var(--spark-border) !important;
+}
+
+html[data-color-mode="dark"] .MuiDialog-root .MuiDialogTitle-root,
+html[data-color-mode="dark"] .MuiDialog-root .MuiDialogTitle-root :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--spark-text) !important;
+}
+
+html[data-color-mode="dark"] .MuiDialog-root :is(.MuiOutlinedInput-root, .MuiPickersOutlinedInput-root) {
+  background-color: var(--spark-surface) !important;
+  color: var(--spark-text) !important;
+}
+
+html[data-color-mode="dark"] .MuiDialog-root :is(.MuiOutlinedInput-notchedOutline, .MuiPickersOutlinedInput-notchedOutline) {
+  border-color: var(--spark-border) !important;
+}
+
+html[data-color-mode="dark"] .MuiDialog-root .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline,
+html[data-color-mode="dark"] .MuiDialog-root .MuiPickersOutlinedInput-root:hover .MuiPickersOutlinedInput-notchedOutline {
+  border-color: #718198 !important;
+}
+
+html[data-color-mode="dark"] .MuiDialog-root .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline,
+html[data-color-mode="dark"] .MuiDialog-root .MuiPickersOutlinedInput-root.Mui-focused .MuiPickersOutlinedInput-notchedOutline {
+  border-color: #8db0ff !important;
+}
+
+html[data-color-mode="dark"] .MuiDialog-root :is(.MuiInputLabel-root, .MuiFormHelperText-root, .MuiDialogContentText-root) {
+  color: var(--spark-muted);
+}
+
+html[data-color-mode="dark"] .MuiDialog-root .MuiInputLabel-root.Mui-focused {
+  color: #a1c2ff !important;
+}
+
+html[data-color-mode="dark"] .MuiDialog-root .Mui-error :is(.MuiOutlinedInput-notchedOutline, .MuiPickersOutlinedInput-notchedOutline) {
+  border-color: #fb7185 !important;
+}
+
+html[data-color-mode="dark"] .MuiDialog-root :is(.MuiInputLabel-root.Mui-error, .MuiFormHelperText-root.Mui-error) {
+  color: #fda4af !important;
+}
+
+html[data-color-mode="dark"] .MuiDialog-root .MuiDialogActions-root .MuiButton-root:not(.MuiButton-contained) {
+  color: #c8d8ef;
+  border-color: var(--spark-border);
+}
+
+html[data-color-mode="dark"] .MuiDialog-root .MuiDialogActions-root .MuiButton-root:not(.MuiButton-contained):hover {
+  background-color: var(--spark-hover);
+}
+
+html[data-color-mode="dark"] .MuiDialog-root .MuiDialogActions-root .MuiButton-root.Mui-disabled {
+  color: #818181 !important;
+  border-color: var(--spark-border) !important;
+}
+
+/* Payroll previews and bank export forms share the same portalled dialog
+   treatment. These selectors intentionally do not require the page ancestor. */
+html[data-color-mode="dark"] .pr-run-payroll-dialog .pr-dialog-summary {
+  background: var(--spark-surface) !important;
+  border-color: var(--spark-border) !important;
+}
+
+html[data-color-mode="dark"] .pr-run-payroll-dialog :is(.pr-dialog-title, .pr-dialog-summary-row p:last-child, .pr-dialog-total p) {
+  color: var(--spark-text) !important;
+}
+
+html[data-color-mode="dark"] .pr-run-payroll-dialog :is(.pr-dialog-description, .pr-dialog-summary-row p) {
+  color: var(--spark-muted);
+}
+
+html[data-color-mode="dark"] .pr-run-payroll-dialog .pr-dialog-summary-row p.pr-deduction-text:last-child {
+  color: #fda4af !important;
+}
+
+html[data-color-mode="dark"] .pr-run-payroll-dialog .pr-dialog-icon {
+  background: var(--spark-primary-soft);
+  color: #a1c2ff;
+}
+
+html[data-color-mode="dark"] .pr-run-payroll-dialog .pr-payroll-run-error {
+  background: #35191f;
+  border-color: #713443;
+}
+
+html[data-color-mode="dark"] .pr-run-payroll-dialog .pr-payroll-run-error p {
+  color: #fda4af;
+}
+
+html[data-color-mode="dark"] .pr-bank-salary-dialog .MuiDialogContent-root > .MuiTypography-root {
+  color: var(--spark-muted);
+}
+
+html[data-color-mode="dark"] .MuiDialog-root :is(input[type="date"], input[type="time"], input[type="datetime-local"]) {
+  color-scheme: dark;
+}
+
+html[data-color-mode="dark"] .MuiDialog-root.spark-dialog-sized input::-webkit-calendar-picker-indicator {
+  filter: none !important;
+  opacity: 0.9;
+}
+
+html[data-color-mode="dark"] .approval-action-dialog-paper .approval-action-comment-label {
+  color: var(--spark-text) !important;
+}
+
+/* Individually audited portal content. Page ancestors cannot reach dialogs. */
+html[data-color-mode="dark"] .employee-type-dialog .designation-actor-panel {
+  background: var(--spark-surface) !important;
+  border-color: var(--spark-border) !important;
+}
+
+html[data-color-mode="dark"] .employee-type-dialog .designation-actor-panel .MuiTypography-root,
+html[data-color-mode="dark"] .compoff-dialog :is(.compoff-title, .compoff-section-title) {
+  color: var(--spark-text) !important;
+}
+
+html[data-color-mode="dark"] .compoff-dialog :is(.compoff-subtitle, .compoff-label),
+html[data-color-mode="dark"] .employee-type-dialog .designation-actor-panel .MuiTypography-caption {
+  color: var(--spark-muted) !important;
+}
+
+html[data-color-mode="dark"] .compoff-dialog .compoff-employee-name input.Mui-disabled {
+  color: var(--spark-muted) !important;
+  -webkit-text-fill-color: var(--spark-muted) !important;
+}
+
+html[data-color-mode="dark"] .MuiDialog-root :is(input, textarea):not(:disabled) {
+  color: var(--spark-text) !important;
+  -webkit-text-fill-color: var(--spark-text);
+}
+
+html[data-color-mode="dark"] .MuiDialog-root :is(input, textarea):disabled {
+  -webkit-text-fill-color: var(--spark-muted);
+}
+
+html[data-color-mode="dark"] .my-leave-apply-dialog .my-leave-duration {
+  color: #bdd5ff !important;
+  background: var(--spark-primary-soft) !important;
+}
+
+html[data-color-mode="dark"] .my-leave-details-dialog .MuiDialogContent-root .MuiTypography-root {
+  color: var(--spark-text) !important;
+}
+
+html[data-color-mode="dark"] .my-leave-details-dialog .MuiDialogContent-root .leave-status.rejected {
+  color: #fda4af !important;
+  background: #35191f !important;
+}
+
+html[data-color-mode="dark"] .my-leave-details-dialog .MuiDialogContent-root .leave-status.approved {
+  color: #86efac !important;
+  background: #12321f !important;
+}
+
+html[data-color-mode="dark"] .my-leave-details-dialog .MuiDialogContent-root .leave-status.pending {
+  color: #fcd68a !important;
+  background: #332714 !important;
+}
+
+html[data-color-mode="dark"] .leave-type-dialog .MuiDialogTitle-root .MuiIconButton-root,
+html[data-color-mode="dark"] .company-policy-dialog .MuiDialogActions-root .company-policy-dialog-close {
+  color: var(--spark-text) !important;
+  background: var(--spark-surface) !important;
+}
+
+html[data-color-mode="dark"] .leave-type-dialog .MuiDialogTitle-root .MuiIconButton-root:hover {
+  background: var(--spark-hover) !important;
+}
+
+html[data-color-mode="dark"] .advance-salary-dialog :is(.advance-salary-history, .advance-salary-history-heading, .advance-salary-history-row, .advance-salary-repayment-stats .MuiCard-root) {
+  color: var(--spark-text);
+  background: var(--spark-surface);
+  border-color: var(--spark-border);
+}
+
+html[data-color-mode="dark"] .advance-salary-dialog .advance-salary-history .MuiTypography-root {
+  color: var(--spark-text);
+}
+
+html[data-color-mode="dark"] .advance-salary-dialog .advance-salary-history-columns {
+  background: var(--spark-table-head);
+}
+
+html[data-color-mode="dark"] .epr-details-dialog :is(.epr-view-summary-box, .epr-view-component-list, .epr-view-component-row) {
+  background: var(--spark-surface) !important;
+  border-color: var(--spark-border) !important;
+}
+
+html[data-color-mode="dark"] .epr-details-dialog :is(.epr-view-employee-name, .epr-view-section-title, .epr-view-summary-box strong, .epr-view-component-row p) {
+  color: var(--spark-text) !important;
+}
+
+html[data-color-mode="dark"] .epr-details-dialog :is(.epr-view-employee-meta, .epr-view-summary-box p) {
+  color: var(--spark-muted) !important;
+}
+
+html[data-color-mode="dark"] .epr-details-dialog .epr-calculated-value {
+  color: #86efac !important;
+}
+
+html[data-color-mode="dark"] .epr-details-dialog .epr-deduction-value {
+  color: #fda4af !important;
+}
+
+html[data-color-mode="dark"] .ph-history-dialog :is(.ph-dialog-summary-item, .ph-dialog-meta-item, .ph-dialog-employee-table-wrapper, .ph-dialog-template-badge) {
+  color: var(--spark-text) !important;
+  background: var(--spark-surface) !important;
+  border-color: var(--spark-border) !important;
+}
+
+html[data-color-mode="dark"] .ph-history-dialog :is(.ph-dialog-summary-item strong, .ph-dialog-meta-item strong, .ph-dialog-employee-name, .ph-dialog-money, .ph-dialog-template) {
+  color: var(--spark-text) !important;
+}
+
+html[data-color-mode="dark"] .ph-history-dialog :is(.ph-dialog-summary-item p, .ph-dialog-meta-item p, .ph-dialog-employee-meta) {
+  color: var(--spark-muted) !important;
+}
+
+html[data-color-mode="dark"] .ph-history-dialog :is(.MuiTableCell-root, .MuiTableRow-root) {
+  color: var(--spark-text) !important;
+  background: var(--spark-surface) !important;
+  border-color: var(--spark-border) !important;
+}
+
+html[data-color-mode="dark"] .ph-history-dialog .MuiTableHead-root .MuiTableCell-root {
+  color: var(--spark-muted) !important;
+  background: var(--spark-table-head) !important;
+}
+
+html[data-color-mode="dark"] .ph-history-dialog .ph-dialog-deduction {
+  color: #fda4af !important;
+}
+
+html[data-color-mode="dark"] .ph-history-dialog .ph-dialog-net {
+  color: #86efac !important;
+}
+
+html[data-color-mode="dark"] .reimbursement-review-dialog :is(.detail-amount, .detail-value, .MuiDialogContent-root > .MuiStack-root > .MuiBox-root > .MuiTypography-body1) {
+  color: var(--spark-text) !important;
+}
+
+html[data-color-mode="dark"] .reimbursement-review-dialog :is(.detail-label, .dialog-overline, .MuiTypography-caption) {
+  color: var(--spark-muted) !important;
+}
+
+html[data-color-mode="dark"] .reimbursement-review-dialog .detail-receipt {
+  color: var(--spark-text);
+  background: var(--spark-surface);
+  border-color: var(--spark-border);
+}
+
+html[data-color-mode="dark"] .reimbursement-review-dialog .detail-receipt .MuiTypography-root,
+html[data-color-mode="dark"] .company-policy-dialog .company-policy-dialog-title strong {
+  color: var(--spark-text) !important;
+}
+
+html[data-color-mode="dark"] .reimbursement-review-dialog .MuiDialogContent-root :is(.MuiTypography-body1, .MuiTypography-body2) {
+  color: var(--spark-text) !important;
+}
+
+html[data-color-mode="dark"] .onboarding-prompt:not(.onboarding-prompt--policies) {
+  color: var(--spark-text);
+  background: var(--spark-surface-raised);
+  border: 1px solid var(--spark-border);
+}
+
+html[data-color-mode="dark"] .onboarding-prompt:not(.onboarding-prompt--policies) h2 {
+  color: var(--spark-text) !important;
+}
+
+html[data-color-mode="dark"] .onboarding-prompt:not(.onboarding-prompt--policies) p {
+  color: var(--spark-muted) !important;
+}
+
+html[data-color-mode="dark"] .onboarding-prompt:not(.onboarding-prompt--policies) .onboarding-document-list li {
+  color: var(--spark-text);
+  background: var(--spark-surface);
+}
+
+html[data-color-mode="dark"] .onboarding-prompt .onboarding-prompt-button {
+  color: #fff !important;
+}

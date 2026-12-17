@@ -294,7 +294,7 @@ const handleChange = (e) => {
   };
 
   return (
-    <Dialog className="attendance-dialog" open={open} onClose={handleCancel} fullWidth maxWidth="md">
+    <Dialog className="attendance-dialog spark-dialog-sized spark-dialog--form" open={open} onClose={handleCancel} fullWidth maxWidth="md">
       <DialogTitle className="attendance-dialog-title">
         Add Attendance
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>

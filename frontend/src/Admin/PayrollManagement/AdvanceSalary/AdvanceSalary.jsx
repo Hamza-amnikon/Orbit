@@ -312,7 +312,7 @@ export default function AdvanceSalary() {
                 )}
             </Card>
 
-            <Dialog open={requestOpen} onClose={() => !submitting && setRequestOpen(false)} fullWidth maxWidth="sm" className="advance-salary-dialog">
+            <Dialog open={requestOpen} onClose={() => !submitting && setRequestOpen(false)} fullWidth maxWidth="sm" className="advance-salary-dialog spark-dialog-sized spark-dialog--form">
                 <Box component="form" onSubmit={submitRequest}>
                     <DialogTitle>Request a salary advance</DialogTitle>
                     <DialogContent className="advance-salary-dialog-content">
@@ -327,7 +327,7 @@ export default function AdvanceSalary() {
                 </Box>
             </Dialog>
 
-            <Dialog open={Boolean(reviewRequest)} onClose={() => !submitting && setReviewRequest(null)} fullWidth maxWidth="sm" className="advance-salary-dialog">
+            <Dialog open={Boolean(reviewRequest)} onClose={() => !submitting && setReviewRequest(null)} fullWidth maxWidth="sm" className="advance-salary-dialog spark-dialog-sized spark-dialog--form">
                 <DialogTitle>{reviewStatus} Advance Salary Request</DialogTitle>
                 <DialogContent className="advance-salary-dialog-content">
                     <Alert severity={reviewStatus === "Approved" ? "success" : "warning"}>This decision will be recorded under {employeeName || "the signed-in approver"}.</Alert>
@@ -337,7 +337,7 @@ export default function AdvanceSalary() {
                 <DialogActions><Button onClick={() => setReviewRequest(null)} disabled={submitting}>Cancel</Button><Button variant="contained" color={reviewStatus === "Approved" ? "success" : "error"} onClick={submitReview} disabled={submitting}>{submitting ? "Saving…" : `Confirm ${reviewStatus.toLowerCase()}`}</Button></DialogActions>
             </Dialog>
 
-            <Dialog open={Boolean(viewRequest)} onClose={() => setViewRequest(null)} fullWidth maxWidth="md" className="advance-salary-dialog">
+            <Dialog open={Boolean(viewRequest)} onClose={() => setViewRequest(null)} fullWidth maxWidth="md" className="advance-salary-dialog spark-dialog-sized spark-dialog--details">
                 <DialogTitle>Advance Salary Request</DialogTitle>
                 <DialogContent className="advance-salary-dialog-content">
                     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "repeat(3, minmax(0, 1fr))" }, gap: 1.5, py: 0.5 }}>

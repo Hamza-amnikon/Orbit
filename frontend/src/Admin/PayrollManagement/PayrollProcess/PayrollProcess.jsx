@@ -1161,7 +1161,7 @@ const PayrollProcess = () => {
 
             {payrollRunResult && <Box className="pr-payroll-run-result"><Box className="pr-payroll-run-result-icon"><CheckCircleIcon /></Box><Box><Typography className="pr-payroll-run-result-title">Payroll processed successfully</Typography><Typography className="pr-payroll-run-result-text">{selectedMonth} payroll was processed by the backend.</Typography></Box></Box>}
 
-            <Dialog open={runDialogOpen && canCreate} onClose={() => !payrollRunning && setRunDialogOpen(false)} fullWidth maxWidth="sm">
+            <Dialog className="pr-run-payroll-dialog spark-dialog-sized spark-dialog--form" open={runDialogOpen && canCreate} onClose={() => !payrollRunning && setRunDialogOpen(false)} fullWidth maxWidth="sm">
                 <DialogTitle>Run Payroll</DialogTitle>
                 <DialogContent>
                     <Box className="pr-dialog-content">
@@ -1220,7 +1220,7 @@ const PayrollProcess = () => {
                     <Button onClick={handleRunPayroll} variant="contained" startIcon={payrollRunning ? <CircularProgress size={16} color="inherit" /> : <PlayArrowIcon />} disabled={payrollRunning || !payrollEmployees.length || (missingSalaryEmployees.length > 0 && (missingSalaryEmployees.some((employee) => !excludedPayrollEmployeeIds.includes(employee.employeeId)) || !payrollExclusionReason.trim()))}>{payrollRunning ? "Processing..." : "Run Payroll"}</Button>
                 </DialogActions>
             </Dialog>
-            <Dialog className="pr-bank-salary-dialog" open={bankExportOpen && canExport} onClose={() => !exporting && setBankExportOpen(false)} fullWidth maxWidth="sm">
+            <Dialog className="pr-bank-salary-dialog spark-dialog-sized spark-dialog--form" open={bankExportOpen && canExport} onClose={() => !exporting && setBankExportOpen(false)} fullWidth maxWidth="sm">
                 <DialogTitle>Download bank salary format</DialogTitle>
                 <DialogContent>
                     <Typography sx={{ mb: 2 }}>

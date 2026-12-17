@@ -381,15 +381,17 @@ export default function EditShiftAssignmentDialog({
 
   return (
     <Dialog
-      className="shift-assignment-dialog"
+      className="shift-assignment-dialog spark-dialog-sized spark-dialog--form"
       open={open}
       onClose={onClose}
       fullWidth
       maxWidth="lg"
-      PaperProps={{
-        sx: {
-          borderRadius: 4,
-        },
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: 4
+          }
+        }
       }}
     >
       {/* ================================================= */}

@@ -4088,7 +4088,7 @@ const closeViewLeaveDialog = () => {
             ================================================= */}
 
             <Dialog
-                className="my-leave-apply-dialog"
+                className="my-leave-apply-dialog spark-dialog-sized spark-dialog--form"
                 open={
                     openLeaveDialog
                 }
@@ -4315,7 +4315,7 @@ const closeViewLeaveDialog = () => {
                             leaveForm.toDate >=
                                 leaveForm.fromDate && (
 
-                                <Box
+                                <Box className="my-leave-duration"
                                     sx={{
                                         px: 2,
                                         py: 1.2,
@@ -4544,7 +4544,7 @@ const closeViewLeaveDialog = () => {
 ========================================================= */}
 
 <Dialog
-    className="my-leave-details-dialog"
+    className="my-leave-details-dialog spark-dialog-sized spark-dialog--details"
     open={openViewLeaveDialog}
     onClose={closeViewLeaveDialog}
     maxWidth="sm"
@@ -4576,7 +4576,7 @@ const closeViewLeaveDialog = () => {
                     <MuiLayoutBox
                         style={{
                             fontSize: "12px",
-                            color: "#64748b",
+                            color: "var(--spark-muted, #64748b)",
                             marginBottom: "5px",
                         }}
                      component="div">
@@ -4587,7 +4587,7 @@ const closeViewLeaveDialog = () => {
                         style={{
                             fontSize: "15px",
                             fontWeight: 600,
-                            color: "#1e293b",
+                            color: "var(--spark-text, #1e293b)",
                         }}
                      component="div">
                         {getLeaveTypeName(
@@ -4610,7 +4610,7 @@ const closeViewLeaveDialog = () => {
                         <MuiLayoutBox
                             style={{
                                 fontSize: "12px",
-                                color: "#64748b",
+                                color: "var(--spark-muted, #64748b)",
                                 marginBottom: "5px",
                             }}
                          component="div">
@@ -4621,7 +4621,7 @@ const closeViewLeaveDialog = () => {
                             style={{
                                 fontSize: "15px",
                                 fontWeight: 600,
-                                color: "#1e293b",
+                                color: "var(--spark-text, #1e293b)",
                             }}
                          component="div">
                             {formatDate(
@@ -4634,7 +4634,7 @@ const closeViewLeaveDialog = () => {
                         <MuiLayoutBox
                             style={{
                                 fontSize: "12px",
-                                color: "#64748b",
+                                color: "var(--spark-muted, #64748b)",
                                 marginBottom: "5px",
                             }}
                          component="div">
@@ -4645,7 +4645,7 @@ const closeViewLeaveDialog = () => {
                             style={{
                                 fontSize: "15px",
                                 fontWeight: 600,
-                                color: "#1e293b",
+                                color: "var(--spark-text, #1e293b)",
                             }}
                          component="div">
                             {formatDate(
@@ -4661,7 +4661,7 @@ const closeViewLeaveDialog = () => {
                     <MuiLayoutBox
                         style={{
                             fontSize: "12px",
-                            color: "#64748b",
+                            color: "var(--spark-muted, #64748b)",
                             marginBottom: "5px",
                         }}
                      component="div">
@@ -4672,7 +4672,7 @@ const closeViewLeaveDialog = () => {
                         style={{
                             fontSize: "15px",
                             fontWeight: 600,
-                            color: "#1e293b",
+                            color: "var(--spark-text, #1e293b)",
                         }}
                      component="div">
                         {getEffectiveLeaveDays(
@@ -4687,7 +4687,7 @@ const closeViewLeaveDialog = () => {
                     <MuiLayoutBox
                         style={{
                             fontSize: "12px",
-                            color: "#64748b",
+                            color: "var(--spark-muted, #64748b)",
                             marginBottom: "5px",
                         }}
                      component="div">
@@ -4717,7 +4717,7 @@ const closeViewLeaveDialog = () => {
                             <MuiLayoutBox
                                 style={{
                                     fontSize: "12px",
-                                    color: "#64748b",
+                                    color: "var(--spark-muted, #64748b)",
                                     marginBottom: "5px",
                                 }}
                              component="div">
@@ -4728,7 +4728,7 @@ const closeViewLeaveDialog = () => {
                                 style={{
                                     fontSize: "15px",
                                     fontWeight: 600,
-                                    color: "#1e293b",
+                                    color: "var(--spark-text, #1e293b)",
                                 }}
                              component="div">
                                 {selectedLeave.approvedByName ||
@@ -4745,7 +4745,7 @@ const closeViewLeaveDialog = () => {
                             <MuiLayoutBox
                                 style={{
                                     fontSize: "12px",
-                                    color: "#64748b",
+                                    color: "var(--spark-muted, #64748b)",
                                     marginBottom: "5px",
                                 }}
                              component="div">
@@ -4756,7 +4756,7 @@ const closeViewLeaveDialog = () => {
                                 style={{
                                     fontSize: "15px",
                                     fontWeight: 600,
-                                    color: "#1e293b",
+                                    color: "var(--spark-text, #1e293b)",
                                 }}
                              component="div">
                                 {selectedLeave.approvedDate
@@ -4788,7 +4788,7 @@ const closeViewLeaveDialog = () => {
                             <MuiLayoutBox
                                 style={{
                                     fontSize: "12px",
-                                    color: "#64748b",
+                                    color: "var(--spark-muted, #64748b)",
                                     marginBottom: "5px",
                                 }}
                              component="div">
@@ -4799,7 +4799,7 @@ const closeViewLeaveDialog = () => {
                                 style={{
                                     fontSize: "15px",
                                     fontWeight: 600,
-                                    color: "#1e293b",
+                                    color: "var(--spark-text, #1e293b)",
                                 }}
                              component="div">
                                 {selectedLeave.rejectedByName ||
@@ -4814,7 +4814,7 @@ const closeViewLeaveDialog = () => {
                             <MuiLayoutBox
                                 style={{
                                     fontSize: "12px",
-                                    color: "#64748b",
+                                    color: "var(--spark-muted, #64748b)",
                                     marginBottom: "5px",
                                 }}
                              component="div">
@@ -4825,7 +4825,7 @@ const closeViewLeaveDialog = () => {
                                 style={{
                                     fontSize: "15px",
                                     fontWeight: 600,
-                                    color: "#1e293b",
+                                    color: "var(--spark-text, #1e293b)",
                                 }}
                              component="div">
                                 {selectedLeave.rejectedDate
@@ -4850,7 +4850,7 @@ const closeViewLeaveDialog = () => {
                     <MuiLayoutBox
                         style={{
                             fontSize: "12px",
-                            color: "#64748b",
+                            color: "var(--spark-muted, #64748b)",
                             marginBottom: "5px",
                         }}
                      component="div">
@@ -4859,12 +4859,12 @@ const closeViewLeaveDialog = () => {
 
                     <MuiLayoutBox
                         style={{
-                            background: "#f8fafc",
-                            border: "1px solid #e2e8f0",
+                            background: "var(--spark-surface, #f8fafc)",
+                            border: "1px solid var(--spark-border, #e2e8f0)",
                             borderRadius: "8px",
                             padding: "12px",
                             fontSize: "14px",
-                            color: "#334155",
+                            color: "var(--spark-text, #334155)",
                             minHeight: "60px",
                         }}
                      component="div">
@@ -4879,7 +4879,7 @@ const closeViewLeaveDialog = () => {
                         <MuiLayoutBox
                             style={{
                                 fontSize: "12px",
-                                color: "#64748b",
+                                color: "var(--spark-muted, #64748b)",
                                 marginBottom: "8px",
                             }}
                          component="div">
@@ -4893,16 +4893,16 @@ const closeViewLeaveDialog = () => {
                                 justifyContent: "space-between",
                                 gap: "12px",
                                 padding: "12px 14px",
-                                border: "1px solid #e2e8f0",
+                                border: "1px solid var(--spark-border, #e2e8f0)",
                                 borderRadius: "8px",
-                                background: "#f8fafc",
+                                background: "var(--spark-surface, #f8fafc)",
                             }}
                          component="div">
                             <Typography
                                 sx={{
                                     fontSize: "14px",
                                     fontWeight: 600,
-                                    color: "#334155",
+                                    color: "var(--spark-text, #334155)",
                                     overflow: "hidden",
                                     textOverflow: "ellipsis",
                                     whiteSpace: "nowrap",

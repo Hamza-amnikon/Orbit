@@ -424,7 +424,7 @@ function AddDesignation({
       onClose={closeDialog}
       fullWidth
       maxWidth="md"
-      className="employee-type-dialog"
+      className="employee-type-dialog spark-dialog-sized spark-dialog--form"
     >
 
       {/* =====================================================
@@ -450,7 +450,7 @@ function AddDesignation({
             AUTHENTICATED EMPLOYEE
         =================================================== */}
 
-        <Box
+        <Box className="designation-actor-panel"
           sx={{
             marginBottom: 3,
             padding: "14px 18px",

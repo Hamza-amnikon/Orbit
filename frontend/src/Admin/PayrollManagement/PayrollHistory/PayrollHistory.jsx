@@ -3620,7 +3620,7 @@ const PayrollHistory = ({
                 }
                 fullWidth
                 maxWidth="lg"
-                className="ph-history-dialog"
+                className="ph-history-dialog spark-dialog-sized spark-dialog--table"
             >
 
                 {selectedPayroll && (

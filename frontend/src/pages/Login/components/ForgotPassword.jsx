@@ -68,18 +68,20 @@ function ForgotPassword({ open, onClose }) {
 
   return (
     <>
-      <Dialog
+      <Dialog className="spark-dialog-sized spark-dialog--form"
         open={open}
         onClose={onClose}
         fullWidth
         maxWidth="sm"
-        PaperProps={{
-          className: "login-recovery-dialog",
-          sx: {
-            borderRadius: 5,
-            overflow: "hidden",
-            boxShadow: "0 30px 80px rgba(15,23,42,.18)",
-          },
+        slotProps={{
+          paper: {
+            className: "login-recovery-dialog",
+            sx: {
+              borderRadius: 5,
+              overflow: "hidden",
+              boxShadow: "0 30px 80px rgba(15,23,42,.18)"
+            }
+          }
         }}
       >
         {/* Header */}

@@ -1139,7 +1139,7 @@
    DIALOG
 =========================================================== */
 
-.MuiDialog-paper{
+:is(.shift-management, .shift-assignment-dialog, .shift-details-dialog, .shift-delete-dialog) .MuiDialog-paper{
 
     border-radius:22px !important;
 
@@ -1155,7 +1155,7 @@
    DIALOG HEADER
 =========================================================== */
 
-.MuiDialogTitle-root{
+:is(.shift-management, .shift-assignment-dialog, .shift-details-dialog, .shift-delete-dialog) .MuiDialogTitle-root{
 
     padding:22px 28px !important;
 
@@ -1176,7 +1176,7 @@
    DIALOG CONTENT
 =========================================================== */
 
-.MuiDialogContent-root{
+:is(.shift-management, .shift-assignment-dialog, .shift-details-dialog, .shift-delete-dialog) .MuiDialogContent-root{
 
     padding:28px !important;
 
@@ -1189,7 +1189,7 @@
    DIALOG ACTIONS
 =========================================================== */
 
-.MuiDialogActions-root{
+:is(.shift-management, .shift-assignment-dialog, .shift-details-dialog, .shift-delete-dialog) .MuiDialogActions-root{
 
     padding:20px 28px !important;
 
@@ -1202,13 +1202,13 @@
    TEXTFIELDS
 =========================================================== */
 
-.MuiTextField-root{
+:is(.shift-management, .shift-assignment-dialog, .shift-details-dialog, .shift-delete-dialog) .MuiTextField-root{
 
     width:100%;
 
 }
 
-.MuiOutlinedInput-root{
+:is(.shift-management, .shift-assignment-dialog, .shift-details-dialog, .shift-delete-dialog) .MuiOutlinedInput-root{
 
     border-radius:14px !important;
 
@@ -1216,13 +1216,13 @@
 
 }
 
-.MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline{
+:is(.shift-management, .shift-assignment-dialog, .shift-details-dialog, .shift-delete-dialog) .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline{
 
     border-color:#2563eb;
 
 }
 
-.MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline{
+:is(.shift-management, .shift-assignment-dialog, .shift-details-dialog, .shift-delete-dialog) .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline{
 
     border-width:2px;
 
@@ -1230,7 +1230,7 @@
 
 }
 
-.MuiInputLabel-root.Mui-focused{
+:is(.shift-management, .shift-assignment-dialog, .shift-details-dialog, .shift-delete-dialog) .MuiInputLabel-root.Mui-focused{
 
     color:#2563eb;
 
@@ -1404,7 +1404,7 @@
 
     }
 
-    .MuiDialog-paper{
+    :is(.shift-management, .shift-assignment-dialog, .shift-details-dialog, .shift-delete-dialog) .MuiDialog-paper{
 
         margin:16px !important;
 
@@ -1643,9 +1643,7 @@
 =========================================================== */
 
 button:focus,
-
 input:focus,
-
 select:focus{
 
     outline:none;
@@ -1658,17 +1656,11 @@ select:focus{
 =========================================================== */
 
 button,
-
 input,
-
 select,
-
 .dashboard-card,
-
 .table-btn,
-
 .outline-btn,
-
 .primary-btn{
 
     transition:all .25s ease;

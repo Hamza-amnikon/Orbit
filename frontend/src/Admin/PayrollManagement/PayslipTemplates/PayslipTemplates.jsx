@@ -804,12 +804,16 @@ function PayslipTemplates() {
                 )}
             </Menu>
 
-            <Dialog
+            <Dialog className="spark-dialog-sized spark-dialog--confirmation"
                 open={Boolean(deleteTarget)}
                 onClose={() => !deleting && setDeleteTarget(null)}
                 maxWidth="xs"
                 fullWidth
-                PaperProps={{ className: "pt-template-delete-dialog" }}
+                slotProps={{
+                  paper: {
+                    className: "pt-template-delete-dialog"
+                  }
+                }}
             >
                 <DialogTitle className="pt-template-delete-title">
                     Deactivate template?

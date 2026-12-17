@@ -92,7 +92,7 @@ function EditEmployeeType({
             onClose={closeDialog}
             fullWidth
             maxWidth="md"
-            className="employee-type-dialog"
+            className="employee-type-dialog spark-dialog-sized spark-dialog--form"
         >
 
             <DialogTitle className="employee-type-dialog-title">

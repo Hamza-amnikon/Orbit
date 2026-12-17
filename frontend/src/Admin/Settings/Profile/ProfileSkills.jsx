@@ -148,7 +148,7 @@ export default function ProfileSkills() {
                 </>}
             </Stack>
 
-            <Dialog className="profile-project-dialog" open={Boolean(selectedEmployee)} onClose={() => !busy && setSelectedEmployee(null)} fullWidth maxWidth="xs">
+            <Dialog className="profile-project-dialog spark-dialog-sized spark-dialog--form" open={Boolean(selectedEmployee)} onClose={() => !busy && setSelectedEmployee(null)} fullWidth maxWidth="xs">
                 <Box component="form" onSubmit={(event) => {
                     event.preventDefault();
                     if (!selectedEmployee || !projectName.trim()) return;

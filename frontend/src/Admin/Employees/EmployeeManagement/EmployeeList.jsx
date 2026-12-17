@@ -1365,7 +1365,7 @@ function EmployeeList() {
         onNotify={showToast}
       />
 
-      <Dialog
+      <Dialog className="spark-dialog-sized spark-dialog--confirmation"
         open={Boolean(employeeToDelete)}
         onClose={() => setEmployeeToDelete(null)}
         aria-labelledby="delete-employee-title"
@@ -1406,7 +1406,7 @@ function EmployeeList() {
         </Alert>
       </Snackbar>
 
-      <Dialog
+      <Dialog className="spark-dialog-sized spark-dialog--confirmation"
         open={syncDialog.open}
         onClose={() => {
           if (!syncInProgress) setSyncDialog((current) => ({ ...current, open: false }));

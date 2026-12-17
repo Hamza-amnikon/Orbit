@@ -571,7 +571,7 @@
    DIALOG
 ========================================================== */
 
-.MuiDialog-paper{
+.login-recovery-dialog.MuiDialog-paper{
 
     animation:dialogFade .25s ease;
 
@@ -601,13 +601,13 @@
    TITLE
 ========================================================== */
 
-.MuiDialogTitle-root{
+.login-recovery-dialog .MuiDialogTitle-root{
 
     background:#fff;
 
 }
 
-.MuiDialogTitle-root h5{
+.login-recovery-dialog .MuiDialogTitle-root h5{
 
     color:#0f172a;
 
@@ -619,7 +619,7 @@
    INPUT
 ========================================================== */
 
-.MuiDialogContent-root .MuiOutlinedInput-root{
+.login-recovery-dialog .MuiDialogContent-root .MuiOutlinedInput-root{
 
     border-radius:14px;
 
@@ -627,13 +627,13 @@
 
 }
 
-.MuiDialogContent-root .MuiOutlinedInput-root:hover{
+.login-recovery-dialog .MuiDialogContent-root .MuiOutlinedInput-root:hover{
 
     box-shadow:0 8px 20px rgba(37,99,235,.08);
 
 }
 
-.MuiDialogContent-root .MuiOutlinedInput-root.Mui-focused{
+.login-recovery-dialog .MuiDialogContent-root .MuiOutlinedInput-root.Mui-focused{
 
     box-shadow:0 10px 25px rgba(37,99,235,.12);
 
@@ -643,7 +643,8 @@
    ALERT
 ========================================================== */
 
-.MuiAlert-root{
+.login-page .MuiAlert-root,
+.login-recovery-dialog .MuiAlert-root{
 
     border-radius:14px !important;
 
@@ -655,13 +656,13 @@
    BUTTONS
 ========================================================== */
 
-.MuiDialogActions-root{
+.login-recovery-dialog .MuiDialogActions-root{
 
     gap:12px;
 
 }
 
-.MuiDialogActions-root .MuiButton-root{
+.login-recovery-dialog .MuiDialogActions-root .MuiButton-root{
 
     min-width:150px;
 
@@ -677,7 +678,7 @@
 
 }
 
-.MuiDialogActions-root .MuiButton-contained{
+.login-recovery-dialog .MuiDialogActions-root .MuiButton-contained{
 
     background:linear-gradient(
         135deg,
@@ -689,7 +690,7 @@
 
 }
 
-.MuiDialogActions-root .MuiButton-contained:hover{
+.login-recovery-dialog .MuiDialogActions-root .MuiButton-contained:hover{
 
     transform:translateY(-2px);
 
@@ -697,13 +698,13 @@
 
 }
 
-.MuiDialogActions-root .MuiButton-text{
+.login-recovery-dialog .MuiDialogActions-root .MuiButton-text{
 
     color:#64748b;
 
 }
 
-.MuiDialogActions-root .MuiButton-text:hover{
+.login-recovery-dialog .MuiDialogActions-root .MuiButton-text:hover{
 
     background:#f8fafc;
 

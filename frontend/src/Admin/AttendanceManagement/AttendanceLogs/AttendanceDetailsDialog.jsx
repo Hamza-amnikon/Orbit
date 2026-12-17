@@ -1,4 +1,5 @@
 import "./AttendanceDetailsDialog.css";
+import { isSiteOfficeStatus, siteOfficeChipSx } from "../attendanceStatus";
 
 import {
   Dialog,
@@ -16,7 +17,7 @@ export default function AttendanceDetailsDialog({ open, onClose, attendance }) {
   if (!attendance) return null;
 
   return (
-    <Dialog className="attendance-details-dialog" open={open} onClose={onClose} fullWidth maxWidth="md">
+    <Dialog className="attendance-details-dialog spark-dialog-sized spark-dialog--details" open={open} onClose={onClose} fullWidth maxWidth="md">
       <DialogTitle className="attendance-details-title">
         Attendance Details
       </DialogTitle>
@@ -76,6 +77,8 @@ export default function AttendanceDetailsDialog({ open, onClose, attendance }) {
 
               <Chip
                 label={attendance.status}
+                className={isSiteOfficeStatus(attendance.status) ? "attendance-site-office" : undefined}
+                sx={isSiteOfficeStatus(attendance.status) ? siteOfficeChipSx : undefined}
                 color={
                   attendance.status === "Present" || attendance.status === "Work From Site Office"
                     ? "success"

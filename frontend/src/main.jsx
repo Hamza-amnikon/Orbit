@@ -7,6 +7,7 @@ import App from "./App";
 import { ColorModeProvider } from "./context/ColorModeContext";
 import { AuthProvider } from "./context/AuthContext";
 import "./theme/dark-mode.css";
+import "./theme/dialogs.css";
 
 // ============================================================================
 // GLOBAL AUTHENTICATION LAYER
