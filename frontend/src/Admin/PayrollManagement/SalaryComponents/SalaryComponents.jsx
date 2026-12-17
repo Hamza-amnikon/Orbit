@@ -1109,13 +1109,15 @@ const confirmDelete = async () => {
                 ADD / EDIT DIALOG
             ========================================================= */}
 
-            <Dialog
+            <Dialog className="spark-dialog-sized spark-dialog--form"
                 open={dialogOpen}
                 onClose={closeDialog}
                 fullWidth
                 maxWidth="sm"
                 slotProps={{
-                    paper: { className: "sc-salary-component-dialog-paper" },
+                  paper: {
+                    className: "sc-salary-component-dialog-paper"
+                  }
                 }}
             >
 
@@ -1321,7 +1323,7 @@ const confirmDelete = async () => {
                 DELETE CONFIRMATION
             ========================================================= */}
 
-            <Dialog
+            <Dialog className="spark-dialog-sized spark-dialog--confirmation"
                 open={Boolean(deleteId)}
                 onClose={() =>
                     deleting

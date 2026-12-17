@@ -2758,7 +2758,7 @@ const response =
             {selectedRequest &&
                 selectedStatus && (
 
-                    <Dialog
+                    <Dialog className="spark-dialog-sized spark-dialog--form"
                         open={
                             Boolean(
                                 selectedRequest &&
@@ -2781,15 +2781,14 @@ const response =
                         fullWidth
                         maxWidth="sm"
                         aria-labelledby="approval-dialog-title"
-                        PaperProps={{
-                            className:
-                                "approval-action-dialog-paper"
-                        }}
+
                         slotProps={{
-                            backdrop: {
-                                className:
-                                    "approval-action-dialog-backdrop"
-                            }
+                          backdrop: {
+                            className: "approval-action-dialog-backdrop"
+                          },
+                          paper: {
+                            className: "approval-action-dialog-paper"
+                          }
                         }}
                     >
 
@@ -3112,13 +3111,17 @@ const response =
 
                 )}
 
-            <Dialog
+            <Dialog className="spark-dialog-sized spark-dialog--confirmation"
                 open={Boolean(messagePrompt)}
                 onClose={() => setMessagePrompt(null)}
                 maxWidth="xs"
                 fullWidth
                 aria-labelledby="approval-feedback-title"
-                PaperProps={{ className: "approval-feedback-dialog-paper" }}
+                slotProps={{
+                  paper: {
+                    className: "approval-feedback-dialog-paper"
+                  }
+                }}
             >
                 <DialogTitle id="approval-feedback-title" className="approval-feedback-dialog-title">
                     {messagePrompt?.title || "Notice"}

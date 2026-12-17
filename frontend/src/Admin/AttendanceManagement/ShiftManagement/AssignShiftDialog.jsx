@@ -408,7 +408,7 @@ export default function AssignShiftDialog({
 
   return (
     <Dialog
-      className="shift-assignment-dialog"
+      className="shift-assignment-dialog spark-dialog-sized spark-dialog--form"
       open={open}
       onClose={handleCancel}
       fullWidth

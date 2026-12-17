@@ -2153,7 +2153,7 @@ const payload = {
             {payslipPromptOpen && (
                 <MuiLayoutBox className="onboarding-prompt-overlay" component="div">
                     <MuiLayoutBox
-                        className="onboarding-prompt payslip-required-prompt"
+                        className="onboarding-prompt payslip-required-prompt spark-dialog-sized spark-dialog--notice"
                         component="section"
                         role="dialog"
                         aria-modal="true"

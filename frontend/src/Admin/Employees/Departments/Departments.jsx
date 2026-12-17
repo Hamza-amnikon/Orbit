@@ -1229,7 +1229,7 @@ function Department() {
       )}
 
       <Dialog
-        className="employee-type-dialog"
+        className="employee-type-dialog spark-dialog-sized spark-dialog--confirmation"
         open={Boolean(departmentToDelete)}
         onClose={() => setDepartmentToDelete(null)}
         aria-labelledby="delete-department-title"

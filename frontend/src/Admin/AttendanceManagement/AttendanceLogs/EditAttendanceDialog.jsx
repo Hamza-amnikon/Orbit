@@ -291,7 +291,7 @@ const handleCancel = () => {
 };
 return (
   <Dialog
-    className="attendance-dialog"
+    className="attendance-dialog spark-dialog-sized spark-dialog--form"
     open={open}
     onClose={handleCancel}
     fullWidth

@@ -161,7 +161,7 @@ export default function ProfileCover() {
                 <MenuItem onClick={openEditor}>Replace cover photo</MenuItem>
                 <MenuItem onClick={removeCover}>Remove cover photo</MenuItem>
             </Menu>
-            <Dialog className="profile-cover-editor" open={editorOpen} onClose={() => !busy && closeEditor()} fullWidth maxWidth="sm" aria-labelledby="cover-editor-title">
+            <Dialog className="profile-cover-editor spark-dialog-sized spark-dialog--form" open={editorOpen} onClose={() => !busy && closeEditor()} fullWidth maxWidth="sm" aria-labelledby="cover-editor-title">
                 <DialogTitle id="cover-editor-title">Edit cover photo</DialogTitle>
                 <DialogContent>
                     <Stack spacing={2}>

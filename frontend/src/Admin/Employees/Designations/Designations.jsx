@@ -1411,7 +1411,7 @@ function Designations() {
       )}
 
       <Dialog
-        className="employee-type-dialog"
+        className="employee-type-dialog spark-dialog-sized spark-dialog--confirmation"
         open={Boolean(designationToDelete)}
         onClose={() => setDesignationToDelete(null)}
         aria-labelledby="delete-designation-title"

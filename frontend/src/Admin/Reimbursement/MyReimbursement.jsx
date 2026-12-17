@@ -1581,8 +1581,12 @@ if (form.receipt.size > maxSize) {
                 }}
                 fullWidth
                 maxWidth="sm"
-                className="my-reimbursement-create-dialog"
-                PaperProps={{ className: "my-reimbursement-create-paper" }}
+                className="my-reimbursement-create-dialog spark-dialog-sized spark-dialog--form"
+                slotProps={{
+                  paper: {
+                    className: "my-reimbursement-create-paper"
+                  }
+                }}
             >
 
                 <DialogTitle className="my-reimbursement-create-title">
@@ -1764,18 +1768,20 @@ if (form.receipt.size > maxSize) {
                 REIMBURSEMENT DETAILS DIALOG
             ================================================== */}
 
-            <Dialog
+            <Dialog className="my-reimbursement-details-dialog spark-dialog-sized spark-dialog--details"
                 open={detailsOpen}
                 onClose={
                     handleCloseDetails
                 }
                 fullWidth
                 maxWidth="sm"
-                PaperProps={{
+                slotProps={{
+                  paper: {
                     sx: {
-                        borderRadius: "18px",
-                        overflow: "hidden",
-                    },
+                      borderRadius: "18px",
+                      overflow: "hidden"
+                    }
+                  }
                 }}
             >
 
@@ -1792,7 +1798,8 @@ if (form.receipt.size > maxSize) {
                                 padding:
                                     "24px 24px 20px",
                                 borderBottom:
-                                    "1px solid #e2e8f0",
+                                    "1px solid",
+                                    borderColor: "divider",
                             }}
                         >
 
@@ -1803,7 +1810,7 @@ if (form.receipt.size > maxSize) {
                                     fontWeight:
                                         700,
                                     color:
-                                        "#94a3b8",
+                                        "text.secondary",
                                     letterSpacing:
                                         "0.5px",
                                     textTransform:
@@ -1822,7 +1829,7 @@ if (form.receipt.size > maxSize) {
                                     fontWeight:
                                         600,
                                     color:
-                                        "#0f172a",
+                                        "text.primary",
                                 }}
                             >
                                 {selectedClaimNumber}
@@ -1854,7 +1861,8 @@ if (form.receipt.size > maxSize) {
                                     paddingBottom:
                                         "22px",
                                     borderBottom:
-                                        "1px solid #e2e8f0",
+                                        "1px solid",
+                                    borderColor: "divider",
                                     marginBottom:
                                         "24px",
                                 }}
@@ -1869,7 +1877,7 @@ if (form.receipt.size > maxSize) {
                                             fontWeight:
                                                 700,
                                             color:
-                                                "#94a3b8",
+                                                "text.secondary",
                                             marginBottom:
                                                 "5px",
                                             textTransform:
@@ -1888,7 +1896,7 @@ if (form.receipt.size > maxSize) {
                                             fontWeight:
                                                 700,
                                             color:
-                                                "#0f172a",
+                                                "text.primary",
                                         }}
                                     >
                                         ₹
@@ -1988,7 +1996,7 @@ if (form.receipt.size > maxSize) {
                                         fontWeight:
                                             700,
                                         color:
-                                            "#94a3b8",
+                                            "text.secondary",
                                         marginBottom:
                                             "7px",
                                         textTransform:
@@ -2005,7 +2013,7 @@ if (form.receipt.size > maxSize) {
                                         lineHeight:
                                             1.6,
                                         color:
-                                            "#475569",
+                                            "text.secondary",
                                     }}
                                 >
                                     {selectedDescription}
@@ -2029,7 +2037,7 @@ if (form.receipt.size > maxSize) {
                                         fontWeight:
                                             700,
                                         color:
-                                            "#94a3b8",
+                                            "text.secondary",
                                         marginBottom:
                                             "7px",
                                         textTransform:
@@ -2046,7 +2054,7 @@ if (form.receipt.size > maxSize) {
                                         lineHeight:
                                             1.6,
                                         color:
-                                            "#475569",
+                                            "text.secondary",
                                     }}
                                 >
                                     {selectedRemarks}
@@ -2063,7 +2071,8 @@ if (form.receipt.size > maxSize) {
                                     padding:
                                         "13px 14px",
                                     border:
-                                        "1px solid #dfe5ed",
+                                        "1px solid",
+                                    borderColor: "divider",
                                     borderRadius:
                                         "10px",
                                     display:
@@ -2072,8 +2081,8 @@ if (form.receipt.size > maxSize) {
                                         "center",
                                     justifyContent:
                                         "space-between",
-                                    background:
-                                        "#fbfcfe",
+                                    backgroundColor:
+                                        "background.default",
                                 }}
                             >
 
@@ -2098,8 +2107,8 @@ if (form.receipt.size > maxSize) {
                                                 "34px",
                                             borderRadius:
                                                 "8px",
-                                            background:
-                                                "#eef3ff",
+                                            backgroundColor:
+                                                "action.hover",
                                             display:
                                                 "flex",
                                             alignItems:
@@ -2134,7 +2143,7 @@ if (form.receipt.size > maxSize) {
                                                 fontSize:
                                                     "12px",
                                                 color:
-                                                    "#475569",
+                                                    "text.secondary",
                                                 fontWeight:
                                                     500,
                                             }}
@@ -2147,7 +2156,7 @@ if (form.receipt.size > maxSize) {
                                                 fontSize:
                                                     "11px",
                                                 color:
-                                                    "#94a3b8",
+                                                    "text.secondary",
                                                 marginTop:
                                                     "2px",
                                                 overflow:
@@ -2239,7 +2248,8 @@ if (form.receipt.size > maxSize) {
                                 padding:
                                     "16px 24px",
                                 borderTop:
-                                    "1px solid #e2e8f0",
+                                    "1px solid",
+                                borderColor: "divider",
                             }}
                         >
 
@@ -2271,20 +2281,20 @@ if (form.receipt.size > maxSize) {
                 RECEIPT DIALOG
             ================================================== */}
 
-            <Dialog
+            <Dialog className="spark-dialog-sized spark-dialog--document"
                 open={receiptOpen}
                 onClose={() =>
                     setReceiptOpen(false)
                 }
                 fullWidth
                 maxWidth="md"
-                PaperProps={{
+                slotProps={{
+                  paper: {
                     sx: {
-                        borderRadius:
-                            "16px",
-                        overflow:
-                            "hidden",
-                    },
+                      borderRadius: "16px",
+                      overflow: "hidden"
+                    }
+                  }
                 }}
             >
 
@@ -2372,7 +2382,7 @@ const DetailItem = ({
                     fontWeight:
                         700,
                     color:
-                        "#94a3b8",
+                        "text.secondary",
                     marginBottom:
                         "6px",
                     textTransform:
@@ -2389,7 +2399,7 @@ const DetailItem = ({
                     fontSize:
                         "13px",
                     color:
-                        "#334155",
+                        "text.primary",
                     fontWeight:
                         500,
                 }}

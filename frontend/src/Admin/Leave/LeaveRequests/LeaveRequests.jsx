@@ -1263,7 +1263,7 @@ approvedByEmployeeCode: currentEmployeeCode,
                 onClose={closeRejectDialog}
                 fullWidth
                 maxWidth="sm"
-                className="leave-reject-dialog"
+                className="leave-reject-dialog spark-dialog-sized spark-dialog--form"
             >
                 <DialogTitle sx={{ p: 0 }}>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 2, px: { xs: 2, sm: 3 }, py: 2.5, background: "linear-gradient(110deg, #fff1f1 0%, #fff8f7 100%)", borderBottom: "1px solid #f1dddd" }}>
@@ -1332,7 +1332,7 @@ approvedByEmployeeCode: currentEmployeeCode,
                 onClose={closePartialApprovalDialog}
                 fullWidth
                 maxWidth="md"
-                className="leave-approval-dialog"
+                className="leave-approval-dialog spark-dialog-sized spark-dialog--form"
             >
                 <DialogTitle sx={{ p: 0 }}>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 2, px: { xs: 2, sm: 3 }, py: 2.5, background: "linear-gradient(110deg, #eaf3ff 0%, #f5f9ff 100%)", borderBottom: "1px solid #e4ebf5" }}>
@@ -1419,7 +1419,7 @@ approvedByEmployeeCode: currentEmployeeCode,
             ================================================== */}
 
             {viewLeave && (
-                <Dialog open onClose={closeViewLeave} fullWidth maxWidth="md" className="leave-details-dialog">
+                <Dialog open onClose={closeViewLeave} fullWidth maxWidth="md" className="leave-details-dialog spark-dialog-sized spark-dialog--details">
                     <MuiLayoutBox className="leave-details-dialog-paper" component="div">
 
                         {/* Header */}

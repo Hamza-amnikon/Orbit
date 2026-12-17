@@ -80,13 +80,19 @@ export default function HolidayEventForm({ onClose, onSaved, selectedEvent }) {
     return (
         <LocalizationProvider dateAdapter={AdapterDayjs}>
             <Dialog
-                className="holiday-event-dialog"
+                className="holiday-event-dialog spark-dialog-sized spark-dialog--form"
                 open
                 onClose={saving ? undefined : onClose}
                 fullWidth
                 maxWidth="sm"
                 aria-labelledby="holiday-form-title"
-                PaperProps={{ sx: { borderRadius: 3 } }}
+                slotProps={{
+                  paper: {
+                    sx: {
+                      borderRadius: 3
+                    }
+                  }
+                }}
             >
                 <DialogTitle id="holiday-form-title" sx={{ pr: 7, pb: 1 }}>
                     {selectedEvent ? "Edit Holiday / Event" : "Add Holiday / Event"}

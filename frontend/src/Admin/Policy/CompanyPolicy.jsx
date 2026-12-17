@@ -1444,7 +1444,7 @@ const CompanyPolicy = () => {
                 }
                 fullWidth
                 maxWidth={false}
-                className="company-policy-dialog"
+                className="company-policy-dialog spark-dialog-sized spark-dialog--document"
             >
 
                 {/* ==================================================

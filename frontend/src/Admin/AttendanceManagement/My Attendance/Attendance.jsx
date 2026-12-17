@@ -2008,13 +2008,18 @@ function Attendance() {
             </Menu>
 
             <Dialog
-                className="attendance-regularization-dialog"
+                className="attendance-regularization-dialog spark-dialog-sized spark-dialog--form"
                 open={Boolean(regularizationRecord)}
                 onClose={() => !submittingRegularization && setRegularizationRecord(null)}
                 fullWidth
                 maxWidth="sm"
-                PaperProps={{
-                    sx: { borderRadius: 3, overflow: "hidden" },
+                slotProps={{
+                  paper: {
+                    sx: {
+                      borderRadius: 3,
+                      overflow: "hidden"
+                    }
+                  }
                 }}
             >
                 <DialogTitle className="attendance-regularization-title">

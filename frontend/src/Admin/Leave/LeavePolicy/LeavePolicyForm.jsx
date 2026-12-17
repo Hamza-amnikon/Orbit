@@ -92,7 +92,7 @@ export default function LeavePolicyForm({
             onClose={onCancel}
             fullWidth
             maxWidth="md"
-            className="leave-policy-dialog"
+            className="leave-policy-dialog spark-dialog-sized spark-dialog--form"
         >
 
             {/* =========================================================

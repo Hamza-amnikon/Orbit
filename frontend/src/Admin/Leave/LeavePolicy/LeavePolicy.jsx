@@ -785,7 +785,7 @@ export default function LeavePolicy() {
                 onClose={() => !deleting && setDeleteTarget(null)}
                 fullWidth
                 maxWidth="xs"
-                className="leave-policy-delete-dialog"
+                className="leave-policy-delete-dialog spark-dialog-sized spark-dialog--confirmation"
             >
                 <DialogTitle>Delete leave policy?</DialogTitle>
                 <DialogContent>

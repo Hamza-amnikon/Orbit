@@ -69,7 +69,7 @@ function ProfileHeader({ profile, onPhotoUpload, photoUploading, photoMessage })
             )}
 
             <Dialog
-                className="profile-photo-required-dialog"
+                className="profile-photo-required-dialog spark-dialog-sized spark-dialog--confirmation"
                 open={photoPromptOpen}
                 onClose={() => {}}
                 disableEscapeKeyDown

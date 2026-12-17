@@ -138,7 +138,7 @@ function EditLocation({
     return (
 
         <Dialog
-            className="employee-type-dialog"
+            className="employee-type-dialog spark-dialog-sized spark-dialog--form"
             open={open}
             onClose={handleClose}
             fullWidth

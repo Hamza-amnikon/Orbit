@@ -306,7 +306,7 @@ function Role() {
           canDelete={canDelete}
         />
       </MuiLayoutBox>
-      <Dialog className="employee-type-dialog" open={Boolean(pendingDelete)} onClose={() => setPendingDelete(null)}>
+      <Dialog className="employee-type-dialog spark-dialog-sized spark-dialog--confirmation" open={Boolean(pendingDelete)} onClose={() => setPendingDelete(null)}>
         <DialogTitle>Delete role?</DialogTitle>
         <DialogContent>Are you sure you want to delete {pendingDelete?.role || "this role"}?</DialogContent>
         <DialogActions><Button onClick={() => setPendingDelete(null)}>Cancel</Button><Button color="error" variant="contained" onClick={confirmDeleteRole}>Delete</Button></DialogActions>

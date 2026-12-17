@@ -28,7 +28,7 @@ export default function ShiftDetailsDialog({
   return (
 
     <Dialog
-      className="shift-details-dialog"
+      className="shift-details-dialog spark-dialog-sized spark-dialog--details"
 
       open={open}
 

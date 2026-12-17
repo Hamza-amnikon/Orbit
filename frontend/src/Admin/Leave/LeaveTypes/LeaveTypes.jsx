@@ -424,7 +424,7 @@ export default function LeaveTypes() {
                     ========================================== */}
 
                     <Dialog
-                        className="leave-type-dialog"
+                        className="leave-type-dialog spark-dialog-sized spark-dialog--form"
 
                         open={
                             showForm &&
@@ -437,17 +437,14 @@ export default function LeaveTypes() {
 
                         maxWidth="sm"
 
-                        PaperProps={{
+                        slotProps={{
+                          paper: {
                             sx: {
-
-                                borderRadius: "14px",
-
-                                boxShadow:
-                                    "0 20px 50px rgba(15, 23, 42, 0.25)",
-
-                                overflow: "hidden"
-
+                              borderRadius: "14px",
+                              boxShadow: "0 20px 50px rgba(15, 23, 42, 0.25)",
+                              overflow: "hidden"
                             }
+                          }
                         }}
 
                     >
@@ -1046,7 +1043,7 @@ export default function LeaveTypes() {
                     </Paper>
 
                     <Dialog
-                        className="leave-type-delete-dialog"
+                        className="leave-type-delete-dialog spark-dialog-sized spark-dialog--confirmation"
                         open={Boolean(deleteTarget)}
                         onClose={() => setDeleteTarget(null)}
                         maxWidth="xs"
