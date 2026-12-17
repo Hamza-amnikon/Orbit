@@ -2534,13 +2534,13 @@ const response =
 
                     <MuiLayoutBox className="approval-details-overlay" component="div">
 
-                        <MuiLayoutBox className="approval-details-modal" component="div">
+                        <MuiLayoutBox className="approval-details-modal spark-dialog-sized spark-dialog--details" role="dialog" aria-modal="true" aria-labelledby="approval-details-title" component="div">
 
                             <MuiLayoutBox className="approval-details-header" component="div">
 
                                 <MuiLayoutBox component="div">
 
-                                    <MuiText component="h2" variant="h5">
+                                    <MuiText component="h2" id="approval-details-title" variant="h5">
                                         {
                                             selectedRequest.requestType ||
                                             "Request"

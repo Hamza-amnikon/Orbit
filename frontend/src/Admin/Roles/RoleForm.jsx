@@ -1,3 +1,4 @@
+import { Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
 import { MuiButtonMigration, MuiInputMigration } from "../../components/ui/MuiCompat.jsx";
 import { useState, useEffect } from "react";
 import axios from "axios";
@@ -137,25 +138,28 @@ function RoleForm({
 
     return (
 
-        <MuiLayoutBox className="modal-overlay" component="div">
+        <Dialog className="role-dialog spark-dialog-sized spark-dialog--form" open={true} fullWidth maxWidth="md" aria-labelledby="role-form-title" slotProps={{
+  paper: {
+    className: "role-modal"
+  }
+}} onClose={() => {
+  setShowForm(false);
+  setEditRole(null);
+}}>
 
-            <MuiLayoutBox className="role-modal" component="div">
-
-                <MuiLayoutBox className="role-modal-header" component="div">
+                <DialogTitle className="role-modal-header" component="div" id="role-form-title">
 
                     <MuiText component="h2" variant="h5">
 
-                        {editRole
-                            ? "Edit Role"
-                            : "Add New Role"}
+                        {editRole ? "Edit Role" : "Add New Role"}
 
                     </MuiText>
 
-                </MuiLayoutBox>
+                </DialogTitle>
 
                 <MuiLayoutBox onSubmit={handleSubmit} component="form">
 
-                    <MuiLayoutBox className="role-form-grid" component="div">
+                    <DialogContent className="role-form-grid">
 
                         {/* Role */}
 
@@ -167,21 +171,7 @@ function RoleForm({
 
                             </MuiLayoutBox>
 
-                            <MuiInputMigration
-
-                                type="text"
-
-                                name="role"
-
-                                placeholder="Enter Role"
-
-                                value={role.role}
-
-                                onChange={handleChange}
-
-                                required
-
-                            />
+                            <MuiInputMigration type="text" name="role" placeholder="Enter Role" value={role.role} onChange={handleChange} required />
 
                         </MuiLayoutBox>
 
@@ -191,34 +181,27 @@ function RoleForm({
 
                             <MuiLayoutBox component="label">Created Date</MuiLayoutBox>
 
-                            <LocalizationProvider
-                                dateAdapter={AdapterDayjs}
-                            >
+                            <LocalizationProvider dateAdapter={AdapterDayjs}>
 
-<DatePicker
-    value={role.createdDate}
-    format="DD/MM/YYYY"
-    onChange={(newValue) => {
-        if (newValue) {
-            setRole({
+<DatePicker value={role.createdDate} format="DD/MM/YYYY" onChange={newValue => {
+            if (newValue) {
+              setRole({
                 ...role,
-                createdDate: newValue,
-            });
-        }
-    }}
-    slotProps={{
-        textField: {
-            fullWidth: true,
-            size: "medium",
-        },
-        popper: {
-            className: "role-date-popover",
-            sx: {
-                zIndex: 99999,
+                createdDate: newValue
+              });
+            }
+          }} slotProps={{
+            textField: {
+              fullWidth: true,
+              size: "medium"
             },
-        },
-    }}
-/>
+            popper: {
+              className: "role-date-popover",
+              sx: {
+                zIndex: 99999
+              }
+            }
+          }} />
 
                             </LocalizationProvider>
 
@@ -231,75 +214,40 @@ function RoleForm({
     <MuiLayoutBox component="label">Status</MuiLayoutBox>
 
     <FormControl fullWidth>
-<Select
-    name="status"
-    value={role.status}
-    onChange={(e) =>
-        setRole({
+<Select name="status" value={role.status} onChange={e => setRole({
             ...role,
-            status: e.target.value,
-        })
-    }
-    MenuProps={{
-        disablePortal: true,
-        PaperProps: {
-            sx: {
-                zIndex: 99999,
-            },
-        },
-    }}
->
+            status: e.target.value
+          })}>
     <MenuItem value="Active">Active</MenuItem>
     <MenuItem value="Inactive">Inactive</MenuItem>
 </Select>
 </FormControl>
 
 </MuiLayoutBox>
-                    </MuiLayoutBox>
+                    </DialogContent>
 
-                    <MuiLayoutBox className="modal-footer" component="div">
+                    <DialogActions className="role-form-actions">
 
-                        <MuiButtonMigration
-
-                            type="button"
-
-                            className="cancel-btn"
-
-                            onClick={() => {
-
-                                setShowForm(false);
-
-                                setEditRole(null);
-
-                            }}
-
-                        >
+                        <MuiButtonMigration type="button" className="cancel-btn" onClick={() => {
+        setShowForm(false);
+        setEditRole(null);
+      }}>
 
                             Cancel
 
                         </MuiButtonMigration>
 
-                        <MuiButtonMigration
+                        <MuiButtonMigration type="submit" className="save-btn">
 
-                            type="submit"
-
-                            className="save-btn"
-
-                        >
-
-                            {editRole
-                                ? "Update Role"
-                                : "Save Role"}
+                            {editRole ? "Update Role" : "Save Role"}
 
                         </MuiButtonMigration>
 
-                    </MuiLayoutBox>
+                    </DialogActions>
 
                 </MuiLayoutBox>
 
-            </MuiLayoutBox>
-
-        </MuiLayoutBox>
+            </Dialog>
 
     );
 

@@ -39,6 +39,32 @@ html .MuiDialog-root.spark-dialog-sized .MuiDialog-paper > form {
   overflow: hidden;
 }
 
+html .leave-policy-dialog.spark-dialog-sized .policy-dialog-content {
+  flex: 1 1 auto;
+  max-height: none;
+}
+
+html .approval-details-modal.spark-dialog-sized {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: calc(100vw - 48px);
+  max-width: var(--spark-dialog-width);
+  max-height: calc(100dvh - 48px);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+html .approval-details-modal.spark-dialog-sized .approval-details-header {
+  flex-shrink: 0;
+}
+
+html .approval-details-modal.spark-dialog-sized .approval-details-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 html .MuiDialog-root.spark-dialog-sized .MuiDialogActions-root {
   flex-shrink: 0;
   flex-wrap: wrap;
@@ -89,4 +115,18 @@ html .onboarding-prompt.spark-dialog-sized {
     max-height: calc(100dvh - 24px);
     padding: 24px 20px;
   }
+
+  html .approval-details-modal.spark-dialog-sized {
+    width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+}
+
+html .role-dialog .role-modal-header h2 { font-size: 20px; line-height: 1.4; }
+html .role-dialog .role-form-grid .MuiInputBase-root { min-height: 44px; }
+html .role-dialog .role-form-grid .MuiInputBase-input {
+  box-sizing: border-box;
+  height: 44px;
+  padding-top: 10px;
+  padding-bottom: 10px;
 }

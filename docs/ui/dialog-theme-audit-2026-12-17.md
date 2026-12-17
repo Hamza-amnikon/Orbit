@@ -91,3 +91,8 @@ All 66 inventoried dialog/overlay definitions were rendered from the actual fron
 | 64 | Shared prompt/confirm/alert | [Source](../../frontend/src/components/ui/ReactPromptProvider.jsx) | Visually checked |
 | 65 | Password recovery | [Source](../../frontend/src/pages/Login/components/ForgotPassword.jsx) | Visually checked |
 | 66 | Shared onboarding/policy reminder | [Source](../../frontend/src/components/layout/DashboardLayout/DashboardLayout.jsx) | Visually checked |
+
+## Screenshot follow-up
+The initial 66-dialog inventory missed the custom Role form and approval-details overlay. Both are now included (68 definitions). Role uses the shared MUI form dialog; approval details uses the shared responsive details width and scrollable body. The Role footer and payroll Ready badges now have explicit dark surfaces. Native date subfields in leave-policy forms have explicit dark-mode text colours, and the policy footer stays visible while content scrolls.
+
+Follow-up visual checks used source JSX with sample fixtures and mutation handlers disabled: Role form/status menu and leave-policy dates, top/bottom scroll positions and footer. These checks do not establish that every production workflow or employee record was exercised.

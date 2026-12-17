@@ -9863,3 +9863,51 @@ html[data-color-mode="dark"] .onboarding-prompt:not(.onboarding-prompt--policies
 html[data-color-mode="dark"] .onboarding-prompt .onboarding-prompt-button {
   color: #fff !important;
 }
+/* Custom role and approval overlays are also part of the dialog system. */
+html[data-color-mode="dark"] .role-dialog .role-form-actions {
+  background: var(--spark-surface-raised) !important;
+  border-top: 1px solid var(--spark-border);
+}
+
+html[data-color-mode="dark"] .role-dialog .role-modal-header h2 {
+  color: var(--spark-text) !important;
+}
+
+html[data-color-mode="dark"] .role-dialog .role-form-actions .cancel-btn {
+  color: var(--spark-text) !important;
+  background: var(--spark-surface) !important;
+  border-color: var(--spark-border) !important;
+}
+
+html[data-color-mode="dark"] .role-dialog .role-form-actions .cancel-btn:hover {
+  background: var(--spark-hover) !important;
+}
+
+html[data-color-mode="dark"] .role-dialog .role-form-actions .save-btn {
+  color: #fff !important;
+  background: #2563eb !important;
+}
+
+html[data-color-mode="dark"] .leave-policy-dialog input[type="date"]::-webkit-datetime-edit,
+html[data-color-mode="dark"] .leave-policy-dialog input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+html[data-color-mode="dark"] .leave-policy-dialog input[type="date"]::-webkit-datetime-edit-day-field,
+html[data-color-mode="dark"] .leave-policy-dialog input[type="date"]::-webkit-datetime-edit-month-field,
+html[data-color-mode="dark"] .leave-policy-dialog input[type="date"]::-webkit-datetime-edit-year-field {
+  color: var(--spark-text) !important;
+  -webkit-text-fill-color: var(--spark-text) !important;
+}
+
+html[data-color-mode="dark"] .leave-policy-dialog input[type="date"]::-webkit-datetime-edit-text {
+  color: var(--spark-muted) !important;
+}
+
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .pr-payroll-process-page .pr-employee-status-chip {
+  color: #bdd5ff !important;
+  background: var(--spark-primary-soft) !important;
+  border: 1px solid var(--spark-border);
+}
+
+html[data-color-mode="dark"] .dashboard-content.workspace-ui .pr-payroll-process-page .pr-employee-status-chip.pr-completed {
+  color: #86efac !important;
+  background: #12321f !important;
+}
