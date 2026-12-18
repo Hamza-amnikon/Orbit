@@ -14,7 +14,7 @@ try {
         # Audit and package lifecycle scripts retain npm's existing defaults.
         $verb = if (Test-Path -LiteralPath 'node_modules' -PathType Container) { 'install' } else { 'ci' }
         Write-Host "Running lock-verified npm $verb with the existing cache."
-        & npm.cmd $verb --prefer-offline --loglevel=info --fetch-timeout=60000 --fetch-retries=2
+        & npm.cmd $verb --prefer-offline --maxsockets=1000 --timing --loglevel=info --fetch-timeout=60000 --fetch-retries=2
         if ($LASTEXITCODE -ne 0) { throw "npm $verb failed with exit code $LASTEXITCODE." }
     }
     if ((Get-LockDigest) -cne $before) { throw 'npm changed package-lock.json. Refusing to build unreviewed dependency changes.' }
