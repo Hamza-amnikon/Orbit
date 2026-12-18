@@ -14,7 +14,7 @@ Polling provides automatic deployment while Jenkins is reachable only on the
 private network. An existing reachable GitHub webhook can trigger it immediately.
 Pushes to Hamza or other branches do not deploy.
 
-The fixed workspace is C:/JenkinsAgent-v2/workspace/Spark-Frontend-Main.
+The fixed workspace is C:/JenkinsAgent-v2/workspace/Spark-Frontend@4.
 Keep its verified dependency cache between builds. Install and audit run
 sequentially; dependency versions, the lock file, lint, tests and the production
 build must pass before publishing.
@@ -26,6 +26,6 @@ restores the previous static release. The temporary .env file is removed after
 each build; it is never archived.
 
 During replacement, disable the old SPARK job before enabling this job. Wait for
-its active build to finish before moving the old workspace to the fixed path.
+its active build to finish before reusing the fixed workspace.
 Preserve the agent and stored credentials. Old jobs/history can be deleted after
 the replacement pipeline has deployed successfully and deletion is confirmed.
