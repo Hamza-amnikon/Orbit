@@ -2,7 +2,7 @@ pipeline {
     agent {
         node {
             label 'windows-dotnet-build-v2'
-            customWorkspace 'C:/JenkinsAgent-v2/workspace/Spark-Frontend@4'
+            customWorkspace 'C:/JenkinsAgent-v2/workspace/Spark-Frontend-Main'
         }
     }
     options {
@@ -27,6 +27,11 @@ pipeline {
                 ])
                 bat 'git rev-parse HEAD'
                 bat 'node --version && npm --version'
+            }
+        }
+        stage('Reuse dependency cache') {
+            steps {
+                bat 'powershell.exe -NoProfile -NonInteractive -File frontend/scripts/Restore-CiDependencyCache.ps1'
             }
         }
         stage('Locked dependencies and audit') {
