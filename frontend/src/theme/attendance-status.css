@@ -104,3 +104,11 @@ html[data-color-mode] .dashboard-content.workspace-ui :is(.attendance-card .atte
 
 .attendance-status-option { display: inline-flex; align-items: center; gap: 7px; }
 .attendance-status-option-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; }
+
+/* Approval changes the display colour, while the attendance label stays unchanged. */
+html[data-color-mode] .dashboard-content.workspace-ui .employee-attendance-page .attendance-calendar-card .calendar-day.regularized-approved {
+  --attendance-day-fill: var(--spark-attendance-present-bg);
+  --attendance-day-text: var(--spark-attendance-present-text);
+  background-color: var(--attendance-day-fill) !important;
+  color: var(--attendance-day-text) !important;
+}

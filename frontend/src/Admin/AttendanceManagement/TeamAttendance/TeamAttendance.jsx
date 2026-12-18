@@ -378,7 +378,7 @@ export default function TeamAttendance() {
                   <TableCell>{formatTime(valueOf(row, "checkIn", "CheckIn"))}</TableCell>
                   <TableCell>{formatTime(valueOf(row, "checkOut", "CheckOut"))}</TableCell>
                   <TableCell className="team-attendance-hours">{valueOf(row, "totalHours", "TotalHours") || "—"}</TableCell>
-                  <TableCell><Chip size="small" label={row.status || "Unknown"} color={statusColor(row.status)} sx={attendanceStatusSx(row.status)} className={`${attendanceStatusClassName(row.status)} team-attendance-status status-${normalizeStatus(row.status)}`} /></TableCell>
+                  <TableCell><Chip size="small" label={row.status || "Unknown"} color={statusColor(row.status)} sx={attendanceStatusSx(row.status, row)} className={`${attendanceStatusClassName(row.status, row)} team-attendance-status status-${normalizeStatus(row.status)}`} /></TableCell>
                 </TableRow>;
               })}</TableBody>
             </Table>

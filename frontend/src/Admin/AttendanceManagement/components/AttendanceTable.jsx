@@ -155,8 +155,8 @@ export default function AttendanceTable({
             <MuiTableCellMigration>
               <Chip
                 label={row.status || "-"}
-                sx={attendanceStatusSx(row.status)}
-                className={`${attendanceStatusClassName(row.status)} status-chip ${String(row.status || "").toLowerCase().replace(/\s+/g, "-")}`}
+                sx={attendanceStatusSx(row.status, row)}
+                className={`${attendanceStatusClassName(row.status, row)} status-chip ${String(row.status || "").toLowerCase().replace(/\s+/g, "-")}`}
                 color="default"
                 size="small"
               />

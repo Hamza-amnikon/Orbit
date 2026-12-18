@@ -77,8 +77,8 @@ export default function AttendanceDetailsDialog({ open, onClose, attendance }) {
 
               <Chip
                 label={attendance.status}
-                className={`${attendanceStatusClassName(attendance.status)} ${isSiteOfficeStatus(attendance.status) ? "attendance-site-office" : ""}`}
-                sx={attendanceStatusSx(attendance.status)}
+                className={`${attendanceStatusClassName(attendance.status, attendance)} ${isSiteOfficeStatus(attendance.status) ? "attendance-site-office" : ""}`}
+                sx={attendanceStatusSx(attendance.status, attendance)}
                 color={
                   attendance.status === "Present" || attendance.status === "Work From Site Office"
                     ? "success"

@@ -1,5 +1,5 @@
 import AttendanceStatusOption from "../components/AttendanceStatusOption";
-import { attendanceStatusClassName, getAttendanceColourKey } from "../attendanceStatus";
+import { attendanceStatusClassName, getAttendanceColourKey, isApprovedRegularizedAttendance } from "../attendanceStatus";
 import { MuiButtonMigration, MuiTableBodyMigration, MuiTableCellMigration, MuiTableHeadMigration, MuiTableMigration, MuiTableRowMigration } from "../../../components/ui/MuiCompat.jsx";
 import "./Attendance.css";
 
@@ -1040,10 +1040,10 @@ function Attendance() {
     ========================================================= */
 
     const getStatusClass = (
-        status
+        status, record, request
     ) => {
 
-        const colourClass = attendanceStatusClassName(status);
+        const colourClass = attendanceStatusClassName(status, record, request);
         if (colourClass) return colourClass;
         const value = historyStatusKey(status);
 
@@ -1488,6 +1488,7 @@ function Attendance() {
                                         className={`
                                             calendar-day
                                             ${status}
+                                            ${isApprovedRegularizedAttendance(getAttendanceForDay(item.day), requestForAttendance(getAttendanceForDay(item.day))) ? "regularized-approved" : ""}
                                             ${isToday(item.day) ? "today" : ""}
                                             ${isSelected(item.day) ? "selected" : ""}
                                         `}
@@ -1576,7 +1577,7 @@ function Attendance() {
                                     year: "numeric",
                                 })}
                             </MuiText>
-                            <MuiText className={selectedCompanyHolidays.length === 0 ? attendanceStatusClassName(selectedStatus) : undefined} component="span" variant="inherit">
+                            <MuiText className={selectedCompanyHolidays.length === 0 ? attendanceStatusClassName(selectedStatus, selectedRecord, requestForAttendance(selectedRecord)) : undefined} component="span" variant="inherit">
                                 {selectedCompanyHolidays.length > 0
                                     ? selectedCompanyHolidays.map((holiday) => (
                                         <MuiText key={holiday.id || `${holiday.name}-${holiday.date}`} component="span" variant="inherit">
@@ -1587,7 +1588,7 @@ function Attendance() {
                                         ? calendarStatusLabels.wfh
                                         : selectedStatus || "No attendance record for this date."}
                                 {selectedRecord && selectedCompanyHolidays.length > 0 && (
-                                    <MuiText className={attendanceStatusClassName(selectedStatus)} component="span" variant="inherit">
+                                    <MuiText className={attendanceStatusClassName(selectedStatus, selectedRecord, requestForAttendance(selectedRecord))} component="span" variant="inherit">
                                         Attendance: {historyStatusKey(selectedStatus) === "wfh" ? calendarStatusLabels.wfh : selectedStatus}
                                     </MuiText>
                                 )}
@@ -1919,7 +1920,7 @@ function Attendance() {
 
                                                         <MuiText
                                                             className={`table-status ${getStatusClass(
-                                                                status
+                                                                status, item, regularizationRequest
                                                             )}`}
                                                          component="span" variant="inherit">
 
