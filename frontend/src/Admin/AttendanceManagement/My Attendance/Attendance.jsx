@@ -58,6 +58,8 @@ import { attendanceCalendarDate, attendanceDateKey } from "../attendanceDate";
 import { getAttendanceSummaryStatus } from "../attendanceSummary";
 import { getActiveHolidayEvents } from "../holidayEvents";
 
+import { regularizationWindowError, regularizationWindowNotice } from "../regularizationWindow";
+
 const emptyHistoryFilters = { from: "", to: "", status: "" };
 const EVENT_API = `${import.meta.env.VITE_EVENT_API_BASE_URL}/api/Event`;
 const calendarStatusLabels = {
@@ -507,7 +509,7 @@ function Attendance() {
 
     const openRegularizationForm = (item = actionRecord) => {
         closeRowActions();
-        if (!item) return;
+        if (!item || regularizationWindowError(getDateValue(item))) return;
         const normalizeTime = (value) => {
             if (!value || value === "-") return "";
             const match = String(value).match(/(\d{1,2}:\d{2})/);
@@ -528,6 +530,11 @@ function Attendance() {
     };
 
     const submitRegularization = async () => {
+        const windowError = regularizationWindowError(getDateValue(regularizationRecord));
+        if (windowError) {
+            setRegularizationMessage(windowError);
+            return;
+        }
         const attendanceId = regularizationRecord?.attendanceId ?? regularizationRecord?.id;
         const employeeId = profile?.employeeId ?? profile?.employeeID ?? profile?.id;
         if (!attendanceId || !employeeId) {
@@ -1574,10 +1581,17 @@ function Attendance() {
                                 variant="outlined"
                                 size="small"
                                 startIcon={<HistoryOutlined />}
+                                disabled={Boolean(regularizationWindowError(getDateValue(selectedRecord)))}
+                                title={regularizationWindowError(getDateValue(selectedRecord)) || regularizationWindowNotice}
                                 onClick={() => openRegularizationForm(selectedRecord)}
                             >
                                 Request regularization
                             </Button>
+                        )}
+                        {canRequestSelectedRegularization && regularizationWindowError(getDateValue(selectedRecord)) && (
+                            <Typography variant="caption" color="text.secondary" sx={{ maxWidth: 280 }}>
+                                {regularizationWindowError(getDateValue(selectedRecord))}
+                            </Typography>
                         )}
                         {selectedRegularizationStatus === "pending" && (
                             <Chip size="small" label="Regularization pending" color="warning" variant="outlined" />
@@ -2002,7 +2016,12 @@ function Attendance() {
             </Paper>
 
             <Menu anchorEl={actionAnchor} open={Boolean(actionAnchor)} onClose={closeRowActions}>
-                <MenuItem onClick={() => openRegularizationForm()}>
+                {actionRecord && regularizationWindowError(getDateValue(actionRecord)) && (
+                    <Box sx={{ px: 2, py: 1, maxWidth: 320 }}>
+                        <Typography variant="body2" color="text.secondary">{regularizationWindowError(getDateValue(actionRecord))}</Typography>
+                    </Box>
+                )}
+                <MenuItem disabled={Boolean(regularizationWindowError(getDateValue(actionRecord)))} onClick={() => openRegularizationForm()}>
                     <HistoryOutlined fontSize="small" sx={{ mr: 1 }} /> Request attendance regularization
                 </MenuItem>
             </Menu>
@@ -2045,7 +2064,7 @@ function Attendance() {
                         <span>{regularizationRecord ? `${getDate(regularizationRecord)} · ${getDay(regularizationRecord)}` : ""}</span>
                     </Box>
                     <Box className="attendance-regularization-note">
-                        Your request will go to your reporting approver. Attendance updates after approval.
+                        {regularizationWindowNotice} Your request will go to your reporting approver. Attendance updates after approval.
                     </Box>
                     {regularizationMessage && <Alert severity="error" sx={{ mb: 2 }}>{regularizationMessage}</Alert>}
                     <Box className="attendance-regularization-fields">
