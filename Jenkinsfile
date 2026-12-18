@@ -60,6 +60,9 @@ pipeline {
                     }
                 }
             }
+            post {
+                always { bat 'if exist frontend\\.env del /f /q frontend\\.env' }
+            }
         }
         stage('Archive verified release') {
             steps {
@@ -80,9 +83,6 @@ pipeline {
         }
     }
     post {
-        always {
-            bat 'if exist frontend\\.env del /f /q frontend\\.env'
-        }
         success { echo 'SPARK frontend main release deployed and public entry point verified.' }
     }
 }
