@@ -29,3 +29,5 @@ During replacement, disable the old SPARK job before enabling this job. Wait for
 its active build to finish. The first fresh build moves only node_modules from the old Spark-Frontend@4 workspace under the Jenkins account; later builds use the independent new cache.
 Preserve the agent and stored credentials. Old jobs/history can be deleted after
 the replacement pipeline has deployed successfully and deletion is confirmed.
+
+Dependency caches are reused only after a successful production build records the lock-file, Node major version and platform fingerprint. Unverified or changed caches get one clean npm ci install; interrupted installs cannot authorize cache reuse.

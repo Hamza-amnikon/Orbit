@@ -57,6 +57,7 @@ pipeline {
                     writeFile(file: 'frontend/.env', text: env.FRONTEND_ENV.replace('\\n', '\r\n') + '\r\n', encoding: 'UTF-8')
                     dir('frontend') {
                         timeout(time: 10, unit: 'MINUTES') { bat 'npm run build' }
+                        bat 'node scripts/Verify-LockedDependencies.cjs --write-cache-stamp'
                     }
                 }
             }

@@ -30,3 +30,20 @@ for (const [location, entry] of Object.entries(lock.packages || {})) {
   checked++;
 }
 console.log('Verified ' + checked + ' installed dependency versions against package-lock.json.');
+
+const crypto = require('node:crypto');
+const stampPath = path.join(root, '.ci', 'dependencies-verified.json');
+const fingerprint = {
+  lockDigest: crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8').replace(/\r\n/g, '\n').trim()).digest('base64'),
+  platform: process.platform, arch: process.arch, nodeMajor: process.versions.node.split('.')[0]
+};
+if (process.argv.includes('--check-cache-stamp')) {
+  if (!fs.existsSync(stampPath)) throw new Error('A clean install and successful build are required before cache reuse.');
+  const saved = JSON.parse(fs.readFileSync(stampPath, 'utf8'));
+  if (Object.keys(fingerprint).some(key => saved[key] !== fingerprint[key])) throw new Error('Dependency cache fingerprint changed; a clean install is required.');
+}
+if (process.argv.includes('--write-cache-stamp')) {
+  fs.mkdirSync(path.dirname(stampPath), { recursive: true });
+  fs.writeFileSync(stampPath, JSON.stringify(fingerprint) + '\n');
+  console.log('Recorded dependency cache after the successful production build.');
+}

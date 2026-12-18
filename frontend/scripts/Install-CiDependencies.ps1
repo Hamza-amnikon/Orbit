@@ -9,11 +9,12 @@ try {
         finally { $hash.Dispose() }
     }
     $before = Get-LockDigest
-    & node.exe scripts/Verify-LockedDependencies.cjs
+    & node.exe scripts/Verify-LockedDependencies.cjs --check-cache-stamp
     $cacheValid = $LASTEXITCODE -eq 0
     if (-not $cacheValid) {
         if ($VerifyOnly) { throw 'The installed cache does not match package-lock.json.' }
-        $verb = if (Test-Path -LiteralPath 'node_modules' -PathType Container) { 'install' } else { 'ci' }
+        if (Test-Path -LiteralPath '.ci/dependencies-verified.json') { Remove-Item -LiteralPath '.ci/dependencies-verified.json' -Force }
+        $verb = 'ci'
         # Install and audit sequentially: the mandatory full audit below is the single audit step.
         & npm.cmd $verb --prefer-offline --maxsockets=1000 --timing --loglevel=info --fetch-timeout=60000 --fetch-retries=2 --no-audit
         if ($LASTEXITCODE -ne 0) { throw "npm $verb failed with exit code $LASTEXITCODE." }
