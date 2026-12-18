@@ -989,7 +989,7 @@ const PayrollProcess = () => {
                     </Box>
                     {usesPayrollCycle(getMonthParts(selectedMonth).year, getMonthParts(selectedMonth).month) && (
                         <Alert severity="info" sx={{ mb: 2 }}>
-                            Attendance cycle: 26th–25th. Payroll processing: 26th. Complete attendance and leave corrections by 11:59 PM India time on the 25th and within the seven-day regularization limit. The scheduled salary release date is unchanged; late or incomplete records do not postpone it.
+                            Attendance cycle: 26th–25th. Automatic payroll and payslip generation: 26th at 10:00 PM India time. Complete attendance and leave corrections by 11:59 PM India time on the 25th and within the seven-day regularization limit. The scheduled salary release date is unchanged; late or incomplete records do not postpone it.
                         </Alert>
                     )}
                     {getMonthParts(selectedMonth).year === 2026 && getMonthParts(selectedMonth).month === 12 && (
