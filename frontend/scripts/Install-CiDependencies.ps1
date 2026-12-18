@@ -20,7 +20,10 @@ try {
         & node.exe scripts/Verify-LockedDependencies.cjs
         if ($LASTEXITCODE -ne 0) { throw 'Installed packages do not match the lock file.' }
     }
-    $invalidNative = @((& node.exe scripts/Verify-NativeDependencies.cjs --report) | ConvertFrom-Json)
+    $nativeReport = & node.exe scripts/Verify-NativeDependencies.cjs --report
+    $parsedNative = $nativeReport | ConvertFrom-Json
+    $invalidNative = @()
+    foreach ($package in $parsedNative) { $invalidNative += [string]$package }
     if ($LASTEXITCODE -ne 0) { throw 'Could not check native build modules.' }
     if ($invalidNative.Count) {
         if ($VerifyOnly) { throw 'Native build modules require repair.' }
