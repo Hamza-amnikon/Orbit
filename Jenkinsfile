@@ -2,7 +2,7 @@ pipeline {
     agent {
         node {
             label 'windows-dotnet-build-v2'
-            customWorkspace 'C:/JenkinsAgent-v2/workspace/Spark-Frontend-Main'
+            customWorkspace 'C:/JenkinsAgent-v2/workspace/Spark-Frontend@4'
         }
     }
     options {
