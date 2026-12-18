@@ -8,6 +8,7 @@ import { ColorModeProvider } from "./context/ColorModeContext";
 import { AuthProvider } from "./context/AuthContext";
 import "./theme/dark-mode.css";
 import "./theme/dialogs.css";
+import "./theme/attendance-status.css";
 
 // ============================================================================
 // GLOBAL AUTHENTICATION LAYER

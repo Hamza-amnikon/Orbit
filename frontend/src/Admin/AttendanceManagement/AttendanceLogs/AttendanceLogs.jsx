@@ -1,3 +1,5 @@
+import AttendanceStatusOption from "../components/AttendanceStatusOption";
+import { attendanceStatusAccent } from "../attendanceStatus";
 import { MuiButtonMigration } from "../../../components/ui/MuiCompat.jsx";
 import "./AttendanceLogs.css";
 
@@ -335,7 +337,7 @@ export default function AttendanceLogs() {
           title="Present"
           value={filteredDashboard.present}
           subtitle="Includes early arrivals and site office days"
-          color="#10B981"
+          color={attendanceStatusAccent("Present")}
           icon={<GroupsIcon />}
           onClick={() => setStatus((current) => current === "Present" ? "" : "Present")}
           selected={status === "Present"}
@@ -345,7 +347,7 @@ export default function AttendanceLogs() {
           title="Early"
           value={filteredDashboard.early}
           subtitle="Arrived before shift start"
-          color="#0EA5E9"
+          color={attendanceStatusAccent("Early")}
           icon={<WbSunnyOutlinedIcon />}
           onClick={() => setStatus((current) => current === "Early" ? "" : "Early")}
           selected={status === "Early"}
@@ -375,7 +377,7 @@ export default function AttendanceLogs() {
           title="Late"
           value={filteredDashboard.late}
           subtitle="Late Check-ins"
-          color="#F59E0B"
+          color={attendanceStatusAccent("Late")}
           icon={<TimerIcon />}
           onClick={() => setStatus((current) => current === "Late" ? "" : "Late")}
           selected={status === "Late"}
@@ -476,7 +478,7 @@ export default function AttendanceLogs() {
 
               {statuses.map((item) => (
                 <MenuItem key={item} value={item}>
-                  {item}
+                  <AttendanceStatusOption status={item} />
                 </MenuItem>
               ))}
             </TextField>

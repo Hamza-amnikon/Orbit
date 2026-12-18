@@ -1,3 +1,4 @@
+import { attendanceStatusClassName } from "../attendanceStatus";
 import "./AttendanceDetailsDialog.css";
 
 import {
@@ -92,7 +93,7 @@ export default function DeleteAttendanceDialog({
           <MuiLayoutBox className="delete-row" component="div">
             <MuiLayoutBox component="label">Status</MuiLayoutBox>
 
-            <MuiText component="span" variant="inherit">{attendance.status || "-"}</MuiText>
+            <MuiText className={attendanceStatusClassName(attendance.status)} component="span" variant="inherit">{attendance.status || "-"}</MuiText>
           </MuiLayoutBox>
         </MuiLayoutBox>
 

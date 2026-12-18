@@ -1,3 +1,4 @@
+import { attendanceStatusClassName } from "../attendanceStatus";
 import "./AttendanceTable.css";
 import { Typography as MuiText } from "@mui/material";
 
@@ -29,7 +30,7 @@ export default function StatusChip({ status }) {
     };
 
     return (
-        <MuiText className={getClass()} component="span" variant="inherit">
+        <MuiText className={`${getClass()} ${attendanceStatusClassName(status)}`} component="span" variant="inherit">
             {status}
         </MuiText>
     );

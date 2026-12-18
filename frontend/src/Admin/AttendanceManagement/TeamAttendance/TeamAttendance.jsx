@@ -1,3 +1,4 @@
+import AttendanceStatusOption from "../components/AttendanceStatusOption";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -40,7 +41,7 @@ import { exportRowsToExcel } from "../../../utils/exportExcel";
 import { getAttendanceStatusForDuration } from "../AttendanceLogs/attendanceRules";
 import { attendanceCalendarDate, attendanceDateKey } from "../attendanceDate";
 import "./TeamAttendance.css";
-import { isSiteOfficeStatus, siteOfficeChipSx } from "../attendanceStatus";
+import { attendanceStatusClassName, attendanceStatusSx } from "../attendanceStatus";
 
 const TEAM_ROUTE = "/attendance/team-logs";
 const EXISTING_LOGS_ROUTE = "/attendance/logs";
@@ -298,11 +299,11 @@ export default function TeamAttendance() {
         />
         <TextField select fullWidth label="Shift" value={shift} onChange={(event) => { setShift(event.target.value); setPage(0); }}>
           <MenuItem value="">All shifts</MenuItem>
-          {shifts.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+          {shifts.map((item) => <MenuItem key={item} value={item}><AttendanceStatusOption status={item} /></MenuItem>)}
         </TextField>
         <TextField select fullWidth label="Status" value={status} onChange={(event) => { setStatus(event.target.value); setPage(0); }}>
           <MenuItem value="">All statuses</MenuItem>
-          {["Present", "Early", "Half Day", "Absent", "Late", "Leave", "WFH", "Work From Site Office"].map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+          {["Present", "Early", "Half Day", "Absent", "Late", "Leave", "WFH", "Work From Site Office"].map((item) => <MenuItem key={item} value={item}><AttendanceStatusOption status={item} /></MenuItem>)}
         </TextField>
         <LocalizationProvider dateAdapter={AdapterDayjs}>
           <DatePicker
@@ -377,7 +378,7 @@ export default function TeamAttendance() {
                   <TableCell>{formatTime(valueOf(row, "checkIn", "CheckIn"))}</TableCell>
                   <TableCell>{formatTime(valueOf(row, "checkOut", "CheckOut"))}</TableCell>
                   <TableCell className="team-attendance-hours">{valueOf(row, "totalHours", "TotalHours") || "—"}</TableCell>
-                  <TableCell><Chip size="small" label={row.status || "Unknown"} color={statusColor(row.status)} sx={isSiteOfficeStatus(row.status) ? siteOfficeChipSx : undefined} className={`team-attendance-status status-${normalizeStatus(row.status)}`} /></TableCell>
+                  <TableCell><Chip size="small" label={row.status || "Unknown"} color={statusColor(row.status)} sx={attendanceStatusSx(row.status)} className={`${attendanceStatusClassName(row.status)} team-attendance-status status-${normalizeStatus(row.status)}`} /></TableCell>
                 </TableRow>;
               })}</TableBody>
             </Table>

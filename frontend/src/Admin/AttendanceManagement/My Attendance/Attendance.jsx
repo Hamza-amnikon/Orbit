@@ -1,3 +1,5 @@
+import AttendanceStatusOption from "../components/AttendanceStatusOption";
+import { attendanceStatusClassName, getAttendanceColourKey } from "../attendanceStatus";
 import { MuiButtonMigration, MuiTableBodyMigration, MuiTableCellMigration, MuiTableHeadMigration, MuiTableMigration, MuiTableRowMigration } from "../../../components/ui/MuiCompat.jsx";
 import "./Attendance.css";
 
@@ -64,6 +66,8 @@ const emptyHistoryFilters = { from: "", to: "", status: "" };
 const EVENT_API = `${import.meta.env.VITE_EVENT_API_BASE_URL}/api/Event`;
 const calendarStatusLabels = {
     present: "Present",
+    early: "Early",
+    late: "Late",
     half: "Half Day",
     absent: "Absent",
     weekend: "Weekly Off",
@@ -953,9 +957,11 @@ function Attendance() {
         if (isCompanyHoliday && ["absent", "not marked", "weekly off", "weekend", "holiday"].includes(normalizedStatus)) {
             return "holiday";
         }
+        const colourKey = getAttendanceColourKey(status);
         if (normalizedStatus === "wfh") return "wfh";
         if (normalizedStatus === "work from site office") return "site-office";
         const { category } = getAttendanceSummaryStatus({ ...record, status });
+        if (category === "present" && (colourKey === "early" || colourKey === "late")) return colourKey;
         if (category === "halfDay") return "half";
         return calendarStatusLabels[category] ? category : "";
 
@@ -1037,6 +1043,8 @@ function Attendance() {
         status
     ) => {
 
+        const colourClass = attendanceStatusClassName(status);
+        if (colourClass) return colourClass;
         const value = historyStatusKey(status);
 
         if (value === "wfh") return "status-wfh";
@@ -1512,6 +1520,15 @@ function Attendance() {
                             <MuiLayoutBox className="legend-dot present-dot"  component="span"/>
                             Present
                         </MuiText>
+                        <MuiText component="span" variant="inherit">
+                            <MuiLayoutBox className="legend-dot early-dot" component="span" />
+                            Early
+                        </MuiText>
+                        <MuiText component="span" variant="inherit">
+                            <MuiLayoutBox className="legend-dot late-dot" component="span" />
+                            Late
+                        </MuiText>
+
 
                         <MuiText component="span" variant="inherit">
                             <MuiLayoutBox className="legend-dot half-dot"  component="span"/>
@@ -1559,7 +1576,7 @@ function Attendance() {
                                     year: "numeric",
                                 })}
                             </MuiText>
-                            <MuiText component="span" variant="inherit">
+                            <MuiText className={selectedCompanyHolidays.length === 0 ? attendanceStatusClassName(selectedStatus) : undefined} component="span" variant="inherit">
                                 {selectedCompanyHolidays.length > 0
                                     ? selectedCompanyHolidays.map((holiday) => (
                                         <MuiText key={holiday.id || `${holiday.name}-${holiday.date}`} component="span" variant="inherit">
@@ -1570,7 +1587,7 @@ function Attendance() {
                                         ? calendarStatusLabels.wfh
                                         : selectedStatus || "No attendance record for this date."}
                                 {selectedRecord && selectedCompanyHolidays.length > 0 && (
-                                    <MuiText component="span" variant="inherit">
+                                    <MuiText className={attendanceStatusClassName(selectedStatus)} component="span" variant="inherit">
                                         Attendance: {historyStatusKey(selectedStatus) === "wfh" ? calendarStatusLabels.wfh : selectedStatus}
                                     </MuiText>
                                 )}
@@ -1803,7 +1820,7 @@ function Attendance() {
                         <MenuItem value="">All statuses</MenuItem>
                         {historyStatuses.map((status) => (
                             <MenuItem key={status} value={status} sx={{ textTransform: "capitalize" }}>
-                                {status}
+                                <AttendanceStatusOption status={status} />
                             </MenuItem>
                         ))}
                     </TextField>

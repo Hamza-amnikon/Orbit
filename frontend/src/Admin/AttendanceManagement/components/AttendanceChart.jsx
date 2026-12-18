@@ -35,8 +35,8 @@ export default function AttendanceChart() {
                 <Area
                     type="monotone"
                     dataKey="present"
-                    stroke="#2563EB"
-                    fill="#BFDBFE"
+                    stroke="var(--spark-attendance-present-accent)"
+                    fill="var(--spark-attendance-present-bg)"
                 />
 
             </AreaChart>

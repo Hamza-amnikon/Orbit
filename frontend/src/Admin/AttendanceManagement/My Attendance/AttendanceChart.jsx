@@ -1,3 +1,4 @@
+import { attendanceStatusAccent, attendanceStatusClassName } from "../attendanceStatus";
 import "./AttendanceChart.css";
 
 import {
@@ -1580,7 +1581,7 @@ function AttendanceChart({
             entry.isWeekend
         ) {
 
-            return "#94a3b8";
+            return attendanceStatusAccent("Off");
 
         }
 
@@ -1588,7 +1589,7 @@ function AttendanceChart({
         /*
          * PRESENT = GREEN
          */
-        return entry.isPresent ? "#22c55e" : "#94a3b8";
+        return attendanceStatusAccent(entry.status) || (entry.isPresent ? attendanceStatusAccent("Present") : attendanceStatusAccent("Off"));
 
     };
 
@@ -1677,7 +1678,7 @@ function AttendanceChart({
 
                     <MuiText
                         className={
-                             statusClass
+                             `${statusClass} ${attendanceStatusClassName(data.status)}`
                         }
                      component="strong" variant="inherit">
                         {data.status}

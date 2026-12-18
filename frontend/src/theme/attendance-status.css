@@ -1,0 +1,106 @@
+/* Shared display colours for attendance only, including portal dialogs and charts. */
+:root {
+  --spark-attendance-present-bg: #eaf8ef;
+  --spark-attendance-present-text: #087443;
+  --spark-attendance-present-accent: #16a34a;
+  --spark-attendance-early-bg: #eff6ff;
+  --spark-attendance-early-text: #1d4ed8;
+  --spark-attendance-early-accent: #2563eb;
+  --spark-attendance-late-bg: #fff7ed;
+  --spark-attendance-late-text: #c2410c;
+  --spark-attendance-late-accent: #ea580c;
+  --spark-attendance-off-bg: #f1f5f9;
+  --spark-attendance-off-text: #475569;
+  --spark-attendance-off-accent: #64748b;
+}
+html[data-color-mode="dark"] {
+  --spark-attendance-present-bg: #123526;
+  --spark-attendance-present-text: #8de0b0;
+  --spark-attendance-present-accent: #16a34a;
+  --spark-attendance-early-bg: #142e50;
+  --spark-attendance-early-text: #93c5fd;
+  --spark-attendance-early-accent: #2563eb;
+  --spark-attendance-late-bg: #442813;
+  --spark-attendance-late-text: #fdba74;
+  --spark-attendance-late-accent: #ea580c;
+  --spark-attendance-off-bg: #283341;
+  --spark-attendance-off-text: #cbd5e1;
+  --spark-attendance-off-accent: #64748b;
+}
+.attendance-status--present {
+  --spark-attendance-status-bg: var(--spark-attendance-present-bg);
+  --spark-attendance-status-text: var(--spark-attendance-present-text);
+  --spark-attendance-status-accent: var(--spark-attendance-present-accent);
+}
+.attendance-status--early {
+  --spark-attendance-status-bg: var(--spark-attendance-early-bg);
+  --spark-attendance-status-text: var(--spark-attendance-early-text);
+  --spark-attendance-status-accent: var(--spark-attendance-early-accent);
+}
+.attendance-status--late {
+  --spark-attendance-status-bg: var(--spark-attendance-late-bg);
+  --spark-attendance-status-text: var(--spark-attendance-late-text);
+  --spark-attendance-status-accent: var(--spark-attendance-late-accent);
+}
+.attendance-status--off {
+  --spark-attendance-status-bg: var(--spark-attendance-off-bg);
+  --spark-attendance-status-text: var(--spark-attendance-off-text);
+  --spark-attendance-status-accent: var(--spark-attendance-off-accent);
+}
+
+/* Match the existing scoped theme rules so legacy/lazy-loaded CSS cannot recolour badges. */
+html[data-color-mode] .dashboard-content.workspace-ui
+:is(.attendance-dashboard, .attendance-logs, .attendance-reports-page, .team-attendance-page, .employee-attendance-page, .attendance-card, .dashboard-cards)
+.spark-attendance-status:is(.MuiChip-root, .MuiTypography-root):is(.attendance-status--present, .attendance-status--early, .attendance-status--late, .attendance-status--off),
+html[data-color-mode] :is(.attendance-details-dialog, .attendance-delete-dialog)
+.spark-attendance-status:is(.MuiChip-root, .MuiTypography-root):is(.attendance-status--present, .attendance-status--early, .attendance-status--late, .attendance-status--off) {
+  background: var(--spark-attendance-status-bg) !important;
+  color: var(--spark-attendance-status-text) !important;
+  border-color: var(--spark-attendance-status-accent) !important;
+}
+html[data-color-mode] .spark-attendance-status .MuiChip-icon {
+  color: inherit !important;
+}
+html[data-color-mode] .dashboard-content.workspace-ui .employee-attendance-page .attendance-calendar-card .calendar-day.present {
+  --attendance-day-fill: var(--spark-attendance-present-bg);
+  --attendance-day-text: var(--spark-attendance-present-text);
+  background-color: var(--attendance-day-fill) !important;
+  color: var(--attendance-day-text) !important;
+}
+html[data-color-mode] .employee-attendance-page .attendance-calendar-card .legend-dot.present-dot {
+  background: var(--spark-attendance-present-accent) !important;
+}
+html[data-color-mode] .dashboard-content.workspace-ui .employee-attendance-page .attendance-calendar-card .calendar-day.early {
+  --attendance-day-fill: var(--spark-attendance-early-bg);
+  --attendance-day-text: var(--spark-attendance-early-text);
+  background-color: var(--attendance-day-fill) !important;
+  color: var(--attendance-day-text) !important;
+}
+html[data-color-mode] .employee-attendance-page .attendance-calendar-card .legend-dot.early-dot {
+  background: var(--spark-attendance-early-accent) !important;
+}
+html[data-color-mode] .dashboard-content.workspace-ui .employee-attendance-page .attendance-calendar-card .calendar-day.late {
+  --attendance-day-fill: var(--spark-attendance-late-bg);
+  --attendance-day-text: var(--spark-attendance-late-text);
+  background-color: var(--attendance-day-fill) !important;
+  color: var(--attendance-day-text) !important;
+}
+html[data-color-mode] .employee-attendance-page .attendance-calendar-card .legend-dot.late-dot {
+  background: var(--spark-attendance-late-accent) !important;
+}
+html[data-color-mode] .dashboard-content.workspace-ui .employee-attendance-page .attendance-calendar-card .calendar-day.weekend {
+  --attendance-day-fill: var(--spark-attendance-off-bg);
+  --attendance-day-text: var(--spark-attendance-off-text);
+  background-color: var(--attendance-day-fill) !important;
+  color: var(--attendance-day-text) !important;
+}
+html[data-color-mode] .employee-attendance-page .attendance-calendar-card .legend-dot.weekend-dot {
+  background: var(--spark-attendance-off-accent) !important;
+}
+html[data-color-mode] .dashboard-content.workspace-ui :is(.attendance-card .attendance-tooltip, .dashboard-cards .card-content, .employee-attendance-page .calendar-selected-details) .spark-attendance-status:is(.MuiTypography-root, .MuiChip-root):is(.attendance-status--present, .attendance-status--early, .attendance-status--late, .attendance-status--off) {
+  background: transparent !important;
+  color: var(--spark-attendance-status-text) !important;
+}
+
+.attendance-status-option { display: inline-flex; align-items: center; gap: 7px; }
+.attendance-status-option-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; }

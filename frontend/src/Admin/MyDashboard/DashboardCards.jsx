@@ -1,3 +1,4 @@
+import { attendanceStatusClassName } from "../AttendanceManagement/attendanceStatus";
 import { useEffect, useState } from "react";
 
 import AccessTimeFilledIcon from "@mui/icons-material/AccessTimeFilled";
@@ -1202,7 +1203,7 @@ function DashboardCards() {
                             </MuiText>
 
 
-                            <MuiText component="h2" variant="h5">
+                            <MuiText className={card.className === "attendance" ? attendanceStatusClassName(card.value) : undefined} component="h2" variant="h5">
                                 {card.value}
                             </MuiText>
 

@@ -1,6 +1,6 @@
 import { MuiTableBodyMigration, MuiTableCellMigration, MuiTableHeadMigration, MuiTableMigration, MuiTableRowMigration } from "../../../components/ui/MuiCompat.jsx";
 import "./AttendanceTable.css";
-import { isSiteOfficeStatus, siteOfficeChipSx } from "../attendanceStatus";
+import { attendanceStatusClassName, attendanceStatusSx } from "../attendanceStatus";
 
 import {
   Avatar,
@@ -155,8 +155,8 @@ export default function AttendanceTable({
             <MuiTableCellMigration>
               <Chip
                 label={row.status || "-"}
-                sx={isSiteOfficeStatus(row.status) ? siteOfficeChipSx : undefined}
-                className={`status-chip ${String(row.status || "").toLowerCase().replace(/\s+/g, "-")}`}
+                sx={attendanceStatusSx(row.status)}
+                className={`${attendanceStatusClassName(row.status)} status-chip ${String(row.status || "").toLowerCase().replace(/\s+/g, "-")}`}
                 color="default"
                 size="small"
               />

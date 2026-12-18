@@ -1,3 +1,4 @@
+import { attendanceStatusAccent } from "../attendanceStatus";
 import "./AttendanceDashboard.css";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -188,7 +189,7 @@ export default function AttendanceDashboard() {
           title="Present"
           value={loading ? "…" : dashboard.present ?? "—"}
           subtitle="Employees present, including site-office days"
-          color="#10B981"
+          color={attendanceStatusAccent("Present")}
           icon={<GroupsIcon />}
           onClick={() => setSummaryFilter((current) => current === "Present" ? "" : "Present")}
           selected={summaryFilter === "Present"}
@@ -218,7 +219,7 @@ export default function AttendanceDashboard() {
           title="Late"
           value={loading ? "…" : dashboard.late ?? "—"}
           subtitle="Late Check-ins"
-          color="#F59E0B"
+          color={attendanceStatusAccent("Late")}
           icon={<TimerIcon />}
           onClick={() => setSummaryFilter((current) => current === "Late" ? "" : "Late")}
           selected={summaryFilter === "Late"}
@@ -228,7 +229,7 @@ export default function AttendanceDashboard() {
           title="Early"
           value={loading ? "…" : dashboard.early ?? "—"}
           subtitle="Arrived before shift start"
-          color="#0EA5E9"
+          color={attendanceStatusAccent("Early")}
           icon={<WbSunnyOutlinedIcon />}
           onClick={() => setSummaryFilter((current) => current === "Early" ? "" : "Early")}
           selected={summaryFilter === "Early"}

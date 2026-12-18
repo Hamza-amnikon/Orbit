@@ -1,5 +1,6 @@
+import AttendanceStatusOption from "../components/AttendanceStatusOption";
 import "./AttendanceReports.css";
-import { isSiteOfficeStatus, siteOfficeChipSx } from "../attendanceStatus";
+import { attendanceStatusClassName, attendanceStatusSx } from "../attendanceStatus";
 
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -133,7 +134,7 @@ export default function AttendanceReports() {
           startAdornment: <InputAdornment position="start"><SearchRounded /></InputAdornment>,
           endAdornment: search ? <InputAdornment position="end"><IconButton aria-label="Clear search" size="small" onClick={() => setSearch("")}><CloseRounded fontSize="small" /></IconButton></InputAdornment> : null,
         } }} />
-        <TextField select label="Status" value={status} onChange={(event) => setStatus(event.target.value)}><MenuItem value="">All Status</MenuItem>{reportStatuses.map((item) => <MenuItem key={item} value={item}>{item}</MenuItem>)}</TextField>
+        <TextField select label="Status" value={status} onChange={(event) => setStatus(event.target.value)}><MenuItem value="">All Status</MenuItem>{reportStatuses.map((item) => <MenuItem key={item} value={item}><AttendanceStatusOption status={item} /></MenuItem>)}</TextField>
         <TextField type="date" label="From" value={fromDate} onChange={(event) => setFromDate(event.target.value)} slotProps={{ inputLabel: { shrink: true } }} />
         <TextField type="date" label="To" value={toDate} onChange={(event) => setToDate(event.target.value)} slotProps={{ inputLabel: { shrink: true } }} />
         <Button variant="text" onClick={() => { setSearch(""); setStatus(""); setFromDate(""); setToDate(""); setPage(0); }}>Clear filters</Button>
@@ -152,7 +153,7 @@ export default function AttendanceReports() {
                   <TableCell>{row.azureEmployeeId || row.AzureEmployeeId || "—"}</TableCell><TableCell>{row.employeeName || "—"}</TableCell><TableCell>{row.department || "—"}</TableCell>
                   <TableCell>{row.attendanceDate ? new Date(row.attendanceDate).toLocaleDateString("en-GB") : "—"}</TableCell><TableCell>{row.shift || "—"}</TableCell>
                   <TableCell>{row.checkIn || "—"}</TableCell><TableCell>{row.checkOut || "—"}</TableCell><TableCell>{row.totalHours || "—"}</TableCell>
-                  <TableCell><Chip size="small" label={displayStatus(row.reportStatus)} sx={isSiteOfficeStatus(row.reportStatus) ? siteOfficeChipSx : undefined} color={isPresentStatus(row.reportStatus) ? "success" : normalizeStatus(row.reportStatus) === "absent" ? "error" : normalizeStatus(row.reportStatus) === "late" ? "warning" : ["leave", "on leave"].includes(normalizeStatus(row.reportStatus)) ? "secondary" : "default"} /></TableCell>
+                  <TableCell><Chip className={attendanceStatusClassName(row.reportStatus)} size="small" label={displayStatus(row.reportStatus)} sx={attendanceStatusSx(row.reportStatus)} color={normalizeStatus(row.reportStatus) === "early" ? "info" : isPresentStatus(row.reportStatus) ? "success" : normalizeStatus(row.reportStatus) === "absent" ? "error" : normalizeStatus(row.reportStatus) === "late" ? "warning" : ["leave", "on leave"].includes(normalizeStatus(row.reportStatus)) ? "secondary" : "default"} /></TableCell>
                 </TableRow>) : <TableRow><TableCell colSpan={9} align="center">No attendance records match these filters.</TableCell></TableRow>}
             </TableBody>
           </Table>

@@ -1,3 +1,4 @@
+import AttendanceStatusOption from "../components/AttendanceStatusOption";
 import {
   Dialog,
   DialogTitle,
@@ -380,11 +381,11 @@ const handleChange = (e) => {
               error={!!errors.status}
               helperText={errors.status}
             >
-              <MenuItem value="Present">Present</MenuItem>
+              <MenuItem value="Present"><AttendanceStatusOption status="Present" /></MenuItem>
 
-              <MenuItem value="Early">Early</MenuItem>
+              <MenuItem value="Early"><AttendanceStatusOption status="Early" /></MenuItem>
 
-              <MenuItem value="Late">Late</MenuItem>
+              <MenuItem value="Late"><AttendanceStatusOption status="Late" /></MenuItem>
 
               <MenuItem value="Half Day">Half Day</MenuItem>
 
