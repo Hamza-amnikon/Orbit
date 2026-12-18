@@ -20,6 +20,32 @@ try {
         & node.exe scripts/Verify-LockedDependencies.cjs
         if ($LASTEXITCODE -ne 0) { throw 'Installed packages do not match the lock file.' }
     }
+    $invalidNative = @((& node.exe scripts/Verify-NativeDependencies.cjs --report) | ConvertFrom-Json)
+    if ($LASTEXITCODE -ne 0) { throw 'Could not check native build modules.' }
+    if ($invalidNative.Count) {
+        if ($VerifyOnly) { throw 'Native build modules require repair.' }
+        $root = [IO.Path]::GetFullPath((Get-Location).Path)
+        $modulesRoot = [IO.Path]::GetFullPath((Join-Path $root 'node_modules'))
+        $quarantine = [IO.Path]::GetFullPath((Join-Path $root ('.ci/native-cache-' + [guid]::NewGuid().ToString('N'))))
+        if (-not $quarantine.StartsWith($root + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'Invalid quarantine path.' }
+        New-Item -ItemType Directory -Path $quarantine -Force | Out-Null
+        foreach ($name in $invalidNative) {
+            if ($name -notmatch '^(@rolldown/binding-win32-(x64|arm64)-msvc|@oxlint/binding-win32-(x64|arm64|ia32)-msvc|lightningcss-win32-(x64|arm64)-msvc)$') { throw 'Unexpected native package.' }
+            $packagePath = [IO.Path]::GetFullPath((Join-Path $modulesRoot $name))
+            if (-not $packagePath.StartsWith($modulesRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'Package path escaped node_modules.' }
+            if (Test-Path -LiteralPath $packagePath) {
+                if ((Get-Item -LiteralPath $packagePath).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Refusing linked native package.' }
+                Move-Item -LiteralPath $packagePath -Destination (Join-Path $quarantine ($name.Replace('/','_').Replace('@','')))
+            }
+        }
+        Write-Host ('Reinstalling locked native modules: ' + ($invalidNative -join ', '))
+        & npm.cmd install --include=optional --prefer-offline --no-audit --fetch-timeout=60000 --fetch-retries=2
+        if ($LASTEXITCODE -ne 0) { throw 'Native dependency repair failed.' }
+    }
+    & node.exe scripts/Verify-NativeDependencies.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'Native modules still cannot load after repair.' }
+    & node.exe scripts/Verify-LockedDependencies.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'Repaired dependencies differ from the lock file.' }
     if ((Get-LockDigest) -cne $before) { throw 'npm changed package-lock.json. Refusing unreviewed dependency changes.' }
     & npm.cmd ls --all --json > dependency-tree.json
     if ($LASTEXITCODE -ne 0) { throw 'Dependency tree is invalid. See dependency-tree.json.' }
