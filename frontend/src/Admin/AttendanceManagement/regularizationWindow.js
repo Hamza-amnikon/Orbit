@@ -1,7 +1,8 @@
 import { attendanceDateKey } from "./attendanceDate.js";
+import { payrollCorrectionError } from "../../utils/payrollCycle.js";
 
 export const regularizationWindowNotice =
-  "Attendance regularization is available only for the past seven calendar days. After this period, regularization is blocked.";
+  "Attendance regularization is available only for the past seven calendar days. After this period, regularization is blocked. Payroll-cycle corrections must also be completed by the end of the 25th.";
 
 export function regularizationWindowError(value, now = new Date()) {
   const key = attendanceDateKey(value);
@@ -14,5 +15,5 @@ export function regularizationWindowError(value, now = new Date()) {
   const age = (current - date) / 86400000;
   if (age < 1) return "Regularization is available only for past attendance dates, not today or future dates.";
   if (age > 7) return "The seven-day regularization period has expired for this attendance date.";
-  return "";
+  return payrollCorrectionError(value, now);
 }

@@ -1,6 +1,8 @@
 import { MuiButtonMigration, MuiInputMigration, MuiTableBodyMigration, MuiTableCellMigration, MuiTableHeadMigration, MuiTableMigration, MuiTableRowMigration } from "../../../../components/ui/MuiCompat.jsx";
 import React, { useEffect, useMemo, useState } from "react";
 import "./Leave.css";
+import { payrollCorrectionError } from "../../../../utils/payrollCycle";
+import { attendanceDateKey } from "../../../AttendanceManagement/attendanceDate";
 
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import PendingActionsIcon from "@mui/icons-material/PendingActions";
@@ -1397,10 +1399,8 @@ const [employeeShifts, setEmployeeShifts] = useState([]);
             .split("T")[0];
 
     // Allow leave to be applied up to 7 calendar days back.
-    const oneWeekBackDate = new Date(today);
-    oneWeekBackDate.setDate(
-        oneWeekBackDate.getDate() - 7
-    );
+    const oneWeekBackDate = new Date(attendanceDateKey(today) + "T00:00:00Z");
+    oneWeekBackDate.setUTCDate(oneWeekBackDate.getUTCDate() - 7);
 
     const minLeaveDate =
         oneWeekBackDate
@@ -2207,6 +2207,9 @@ return null;
             // =====================================================
             // BACKDATED LEAVE VALIDATION
             // =====================================================
+
+            const cycleError = payrollCorrectionError(leaveForm.fromDate);
+            if (cycleError) { setFormError(cycleError); return; }
 
             const minimumAllowedDate =
                 new Date(`${minLeaveDate}T00:00:00`);

@@ -51,6 +51,8 @@ import { loadXlsx } from "../../../utils/exportLibraries";
 import { createBankSalarySheet } from "./bankSalaryExport";
 import { employeePayrollCurrency, formatPayrollMoney, payrollOfficeLabel, payrollRunCurrency, usePayrollCurrency } from "../payrollOffice";
 
+import { payrollCycle, payrollProcessingError, usesPayrollCycle } from "../../../utils/payrollCycle";
+
 const EMPLOYEE_API = `${import.meta.env.VITE_EMPLOYEE_API_BASE_URL}/api/Employee`;
 const PAYROLL_API_BASE_URL = String(
     import.meta.env.VITE_PAYROLL_API_BASE_URL || ""
@@ -461,8 +463,7 @@ const PayrollProcess = () => {
 
     const payrollEmployees = useMemo(() => {
         const { year, month } = getMonthParts(selectedMonth);
-        const periodStart = new Date(year, month - 1, 1);
-        const periodEnd = new Date(year, month, 0);
+        const { start: periodStart, end: periodEnd } = payrollCycle(year, month);
         return assignments
             .map((assignment) => {
                 const employee = employees.find(
@@ -562,8 +563,7 @@ const PayrollProcess = () => {
 
     const assignmentsOutsidePeriod = useMemo(() => {
         const { year, month } = getMonthParts(selectedMonth);
-        const periodStart = new Date(year, month - 1, 1);
-        const periodEnd = new Date(year, month, 0);
+        const { start: periodStart, end: periodEnd } = payrollCycle(year, month);
         return assignments.flatMap((assignment) => {
             const employee = employees.find((item) =>
                 String(item.id) === String(assignment.employeeId) ||
@@ -582,8 +582,8 @@ const PayrollProcess = () => {
 
     const missingSalaryEmployees = useMemo(() => {
         const { year, month } = getMonthParts(selectedMonth);
-        const periodStart = new Date(year, month - 1, 1);
-        const periodEnd = new Date(year, month, 0, 23, 59, 59, 999);
+        const { start: periodStart, end: periodEnd } = payrollCycle(year, month);
+        periodEnd.setHours(23, 59, 59, 999);
         const activeTemplates = templates.filter((template) =>
             String(template.status).toLowerCase() === "active" && template.currency === currency);
 
@@ -643,10 +643,8 @@ const PayrollProcess = () => {
     );
 
     const processingPeriod = useMemo(() => {
-        const { monthName, year } = getMonthParts(selectedMonth);
-        const monthIndex = new Date(`${monthName} 1, ${year}`).getMonth();
-        const start = new Date(year, monthIndex, 1);
-        const end = new Date(year, monthIndex + 1, 0);
+        const { month, year } = getMonthParts(selectedMonth);
+        const { start, end } = payrollCycle(year, month);
         const fmt = (date) =>
             date.toLocaleDateString("en-GB", {
                 day: "2-digit",
@@ -660,6 +658,9 @@ const PayrollProcess = () => {
     const payrollProcessed = payrollEmployees.length > 0 && processedCount === payrollEmployees.length;
 
     const handleRunPayroll = async () => {
+        const requestedPeriod = getMonthParts(selectedMonth);
+        const processingError = payrollProcessingError(requestedPeriod.year, requestedPeriod.month);
+        if (processingError) { setPayrollRunError(processingError); return; }
         if (!canCreate || payrollRunning) return;
         const selectedExclusions = missingSalaryEmployees.filter((employee) =>
             excludedPayrollEmployeeIds.includes(employee.employeeId)
@@ -986,6 +987,14 @@ const PayrollProcess = () => {
                             size="small"
                         />
                     </Box>
+                    {usesPayrollCycle(getMonthParts(selectedMonth).year, getMonthParts(selectedMonth).month) && (
+                        <Alert severity="info" sx={{ mb: 2 }}>
+                            Attendance cycle: 26th–25th. Payroll processing: 26th. Complete attendance and leave corrections by 11:59 PM India time on the 25th and within the seven-day regularization limit. The scheduled salary release date is unchanged; late or incomplete records do not postpone it.
+                        </Alert>
+                    )}
+                    {getMonthParts(selectedMonth).year === 2026 && getMonthParts(selectedMonth).month === 12 && (
+                        <Alert severity="warning" sx={{ mb: 2 }}>December uses 26 November–25 December. Review any overlap with November payroll before processing.</Alert>
+                    )}
                     <Box className="pr-configuration-grid">
                         <Box className="pr-configuration-box"><Typography className="pr-configuration-label">Payroll Month</Typography><Typography className="pr-configuration-value">{selectedMonth}</Typography></Box>
                         <Box className="pr-configuration-box"><Typography className="pr-configuration-label">Payroll Period</Typography><Typography className="pr-configuration-value">Monthly</Typography></Box>

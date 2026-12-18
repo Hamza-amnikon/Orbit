@@ -7,6 +7,7 @@ import React, {
 import axios from "axios";
 
 import "./Payrolls.css";
+import { payrollCycle } from "../../../utils/payrollCycle";
 import useProfile from "../../Services/useProfile";
 import { useAuth } from "../../../context/AuthContext";
 import AttendanceService from "../../Services/AttendanceService";
@@ -1117,19 +1118,11 @@ function Payslips() {
 
     const payPeriod =
         useMemo(() => {
-            const start =
-                new Date(
-                    selectedYear,
-                    selectedMonth - 1,
-                    1
-                );
-
-            const end =
-                new Date(
-                    selectedYear,
-                    selectedMonth,
-                    0
-                );
+            const fallback = payrollCycle(selectedYear, selectedMonth);
+            const savedStart = payslip?.processingStartDate ?? payslip?.ProcessingStartDate;
+            const savedEnd = payslip?.processingEndDate ?? payslip?.ProcessingEndDate;
+            const start = savedStart ? new Date(savedStart) : fallback.start;
+            const end = savedEnd ? new Date(savedEnd) : fallback.end;
 
             return `${start.toLocaleDateString(
                 "en-IN",
@@ -1149,6 +1142,7 @@ function Payslips() {
         }, [
             selectedYear,
             selectedMonth,
+            payslip,
         ]);
 
     /* =====================================================
@@ -1203,11 +1197,9 @@ function Payslips() {
         "lopAmount", "LOPAmount"
     ) || 0);
 
-    const daysInSelectedMonth = new Date(
-        selectedYear,
-        selectedMonth,
-        0
-    ).getDate();
+    const selectedCycle = payrollCycle(selectedYear, selectedMonth);
+    const daysInSelectedMonth = Number(payslip?.totalDays ?? payslip?.TotalDays) ||
+        Math.round((selectedCycle.end - selectedCycle.start) / 86400000) + 1;
 
     const monthlySalaryForAttendance = Number(getValue(
         payslip,

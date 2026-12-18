@@ -1,4 +1,5 @@
 import { MuiTableBodyMigration, MuiTableCellMigration, MuiTableHeadMigration, MuiTableMigration, MuiTableRowMigration } from "../../../components/ui/MuiCompat.jsx";
+import { payrollCycle } from "../../../utils/payrollCycle";
 import React, {
     useCallback,
     useEffect,
@@ -539,24 +540,18 @@ const normalizePayroll = (
             source.period
         );
 
+    const savedStart = source.processingStartDate ?? source.ProcessingStartDate;
+    const savedEnd = source.processingEndDate ?? source.ProcessingEndDate;
+    if (savedStart && savedEnd) {
+        const options = { day: "2-digit", month: "short", year: "numeric" };
+        period = new Date(savedStart).toLocaleDateString("en-IN", options) + " - " + new Date(savedEnd).toLocaleDateString("en-IN", options);
+    }
     if (
         !period &&
         resolvedYear &&
         resolvedMonth
     ) {
-        const firstDay =
-            new Date(
-                resolvedYear,
-                resolvedMonth - 1,
-                1
-            );
-
-        const lastDay =
-            new Date(
-                resolvedYear,
-                resolvedMonth,
-                0
-            );
+        const { start: firstDay, end: lastDay } = payrollCycle(resolvedYear, resolvedMonth);
 
         period =
             `${firstDay.toLocaleDateString(
