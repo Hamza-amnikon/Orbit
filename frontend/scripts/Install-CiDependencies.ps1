@@ -14,7 +14,8 @@ try {
     if (-not $cacheValid) {
         if ($VerifyOnly) { throw 'The installed cache does not match package-lock.json.' }
         $verb = if (Test-Path -LiteralPath 'node_modules' -PathType Container) { 'install' } else { 'ci' }
-        & npm.cmd $verb --prefer-offline --maxsockets=1000 --timing --loglevel=info --fetch-timeout=60000 --fetch-retries=2
+        # Install and audit sequentially: the mandatory full audit below is the single audit step.
+        & npm.cmd $verb --prefer-offline --maxsockets=1000 --timing --loglevel=info --fetch-timeout=60000 --fetch-retries=2 --no-audit
         if ($LASTEXITCODE -ne 0) { throw "npm $verb failed with exit code $LASTEXITCODE." }
         & node.exe scripts/Verify-LockedDependencies.cjs
         if ($LASTEXITCODE -ne 0) { throw 'Installed packages do not match the lock file.' }
