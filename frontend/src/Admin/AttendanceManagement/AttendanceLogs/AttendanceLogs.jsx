@@ -29,6 +29,7 @@ import AttendanceDetailsDialog from "./AttendanceDetailsDialog";
 import EditAttendanceDialog from "./EditAttendanceDialog";
 import DeleteAttendanceDialog from "./DeleteAttendanceDialog";
 import AddAttendanceDialog from "./AddAttendanceDialog";
+import AdminRegularizationDialog from "./AdminRegularizationDialog";
 
 import AttendanceService from "../services/AttendanceService";
 
@@ -84,6 +85,7 @@ export default function AttendanceLogs() {
   const [selectedAttendance, setSelectedAttendance] = useState(null);
 
   const [addOpen, setAddOpen] = useState(false);
+  const [exceptionAttendance, setExceptionAttendance] = useState(null);
 
   const [detailsOpen, setDetailsOpen] = useState(false);
 
@@ -590,6 +592,8 @@ export default function AttendanceLogs() {
             setEditOpen(true);
           }}
 
+          onAdminRegularization={canEdit ? setExceptionAttendance : undefined}
+
           onDelete={(row) => {
             if (!canDelete) return;
 
@@ -602,6 +606,16 @@ export default function AttendanceLogs() {
       </MuiLayoutBox>
 
       {/* DIALOGS */}
+      {canEdit && exceptionAttendance && (
+        <AdminRegularizationDialog key={exceptionAttendance.attendanceId}
+          attendance={exceptionAttendance}
+          onClose={() => setExceptionAttendance(null)}
+          onSubmitted={(request) => {
+            setExceptionAttendance(null);
+            setNotice({ open: true, severity: "success", message: `Regularization request #${request.attendanceRegularizationRequestId} submitted for approval. Attendance is unchanged until approval.` });
+          }} />
+      )}
+
 
       {canCreate && (
         <AddAttendanceDialog

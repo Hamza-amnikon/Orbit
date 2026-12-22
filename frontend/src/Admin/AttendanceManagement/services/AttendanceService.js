@@ -7,6 +7,11 @@ const API_URL = `${ATTENDANCE_API_BASE_URL}/api/Attendance`;
 
 const AttendanceService = {
 
+  createAdminRegularization: async (payload) => {
+    const response = await axios.post(`${API_URL}/regularization-requests/admin-exception`, payload);
+    return response.data;
+  },
+
   getAll: async () => {
     const response = await axios.get(API_URL);
     return response.data;

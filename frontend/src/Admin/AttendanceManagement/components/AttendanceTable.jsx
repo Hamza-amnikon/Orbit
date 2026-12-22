@@ -14,6 +14,7 @@ import {
   Visibility,
   Edit,
   Delete,
+  History,
 } from "@mui/icons-material";
 
 import { useLocation } from "react-router-dom";
@@ -28,6 +29,7 @@ export default function AttendanceTable({
   onView,
   onEdit,
   onDelete,
+  onAdminRegularization,
 }) {
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
@@ -184,6 +186,16 @@ export default function AttendanceTable({
                     >
                       <Edit fontSize="small" />
                     </IconButton>
+                  </Tooltip>
+                )}
+
+                {canEdit && onAdminRegularization && (
+                  <Tooltip title="Admin regularization exception">
+                    <span><IconButton aria-label="Admin regularization exception"
+                      disabled={!row.checkOut || row.isRegularized === true}
+                      onClick={() => onAdminRegularization(row)}>
+                      <History fontSize="small" />
+                    </IconButton></span>
                   </Tooltip>
                 )}
 
