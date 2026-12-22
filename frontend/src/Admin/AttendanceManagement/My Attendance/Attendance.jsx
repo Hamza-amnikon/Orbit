@@ -1,3 +1,4 @@
+import { employeeShiftAssignments, assignedShiftForDate, shiftWeeklyOffDays, isAssignedWeeklyOff } from "../../../utils/shiftAssignments";
 import AttendanceStatusOption from "../components/AttendanceStatusOption";
 import { attendanceStatusClassName, getAttendanceColourKey, isApprovedRegularizedAttendance } from "../attendanceStatus";
 import { MuiButtonMigration, MuiTableBodyMigration, MuiTableCellMigration, MuiTableHeadMigration, MuiTableMigration, MuiTableRowMigration } from "../../../components/ui/MuiCompat.jsx";
@@ -108,7 +109,7 @@ function Attendance() {
     const [attendance, setAttendance] = useState([]);
     const [companyHolidays, setCompanyHolidays] = useState([]);
     const [todayAttendance, setTodayAttendance] = useState(null);
-    const [shiftAssignment, setShiftAssignment] = useState(null);
+    const [shiftAssignments, setShiftAssignments] = useState([]);
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -264,116 +265,13 @@ function Attendance() {
                         ? shiftData
                         : [];
 
-                const profileAzureEmployeeId =
-                    employee?.azureEmployeeId ??
-                    employee?.azureEmployeeID;
-
-                const profileCode =
-                    employee?.AzureEmployeeId;
-
-                const profileName =
-                    employee?.displayName ||
-                    employee?.employeeName ||
-                    [employee?.firstName, employee?.lastName]
-                        .filter(Boolean)
-                        .join(" ");
-
-                const normalizeIdentity = (value) =>
-                    String(value ?? "")
-                        .trim()
-                        .toLowerCase();
-
-                const todayOnly = attendanceCalendarDate(new Date());
-
-                const activeShifts = shifts.filter((shift) => {
-                    if (
-                        shift?.status &&
-                        normalizeIdentity(shift.status) !== "active"
-                    ) {
-                        return false;
-                    }
-
-                    const from = shift?.fromDate
-                        ? attendanceCalendarDate(shift.fromDate)
-                        : null;
-                    const to = shift?.toDate
-                        ? attendanceCalendarDate(shift.toDate)
-                        : null;
-
-                    if (from && !Number.isNaN(from.getTime())) {
-                        from.setHours(0, 0, 0, 0);
-                        if (todayOnly < from) return false;
-                    }
-
-                    if (to && !Number.isNaN(to.getTime())) {
-                        to.setHours(23, 59, 59, 999);
-                        if (todayOnly > to) return false;
-                    }
-
-                    return true;
-                });
-
-                const rankedShifts = activeShifts
-                    .map((shift) => {
-                        const shiftEmployeeId =
-                            shift?.employeeId;
-                        const shiftAzureEmployeeId =
-                            shift?.azureEmployeeId ??
-                            shift?.azureEmployeeID;
-
-                        let score = 0;
-
-                        if (
-                            shiftEmployeeId != null &&
-                            Number(shiftEmployeeId) === Number(employeeId)
-                        ) {
-                            score += 100;
-                        }
-
-                        if (
-                            profileAzureEmployeeId != null &&
-                            normalizeIdentity(shiftAzureEmployeeId) ===
-                                normalizeIdentity(profileAzureEmployeeId)
-                        ) {
-                            score += 200;
-                        }
-
-                        if (
-                            profileCode &&
-                            normalizeIdentity(shift?.AzureEmployeeId) ===
-                                normalizeIdentity(profileCode)
-                        ) {
-                            score += 20;
-                        }
-
-                        if (
-                            profileName &&
-                            normalizeIdentity(shift?.employeeName) ===
-                                normalizeIdentity(profileName)
-                        ) {
-                            score += 50;
-                        }
-
-                        return { shift, score };
-                    })
-                    .filter((item) => item.score > 0)
-                    .sort((a, b) => b.score - a.score);
-
-                const matchedShift =
-                    rankedShifts[0]?.shift || null;
-
-                console.log(
-                    "Assigned Shift:",
-                    matchedShift
-                );
-
-                setShiftAssignment(matchedShift);
+                setShiftAssignments(employeeShiftAssignments(shifts, employee));
             } catch (shiftError) {
                 console.warn(
                     "Unable to load assigned shift:",
                     shiftError
                 );
-                setShiftAssignment(null);
+                setShiftAssignments([]);
             }
 
             const data =
@@ -704,40 +602,11 @@ function Attendance() {
        ASSIGNED WEEKENDS
     ========================================================= */
 
-    const assignedWeekendDays = useMemo(() => {
-        const values = [
-            shiftAssignment?.weeklyOff1,
-            shiftAssignment?.weeklyOff2,
-        ]
-            .filter(Boolean)
-            .map((value) => String(value).trim())
-            .filter((value, index, array) =>
-                array.findIndex(
-                    (item) =>
-                        item.toLowerCase() ===
-                        value.toLowerCase()
-                ) === index
-            );
+    const assignedWeekendDays = shiftWeeklyOffDays(
+        assignedShiftForDate(attendanceCalendarDate(new Date()), shiftAssignments)
+    ).map(day => day[0].toUpperCase() + day.slice(1));
 
-        return values;
-    }, [shiftAssignment]);
-
-    const isAssignedWeekend = (date) => {
-        if (!date || assignedWeekendDays.length === 0) {
-            return false;
-        }
-
-        const weekday = date.toLocaleDateString(
-            "en-US",
-            { weekday: "long" }
-        );
-
-        return assignedWeekendDays.some(
-            (day) =>
-                day.toLowerCase() ===
-                weekday.toLowerCase()
-        );
-    };
+    const isAssignedWeekend = date => isAssignedWeeklyOff(date, shiftAssignments);
 
     const getAssignedWeekendLabel = () => {
         if (assignedWeekendDays.length === 0) {

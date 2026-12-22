@@ -1,7 +1,9 @@
+import { employeeShiftAssignments, assignedShiftForDate, isAssignedWeeklyOff } from "../../../utils/shiftAssignments";
 import { attendanceStatusAccent, attendanceStatusClassName } from "../attendanceStatus";
 import "./AttendanceChart.css";
 
 import {
+    useCallback,
     useEffect,
     useMemo,
     useState
@@ -48,6 +50,8 @@ const SHIFT_API_URL =
    COMPONENT
 ========================================================= */
 
+const EMPTY_WEEKLY_OFFS = [];
+
 function AttendanceChart({
     attendance = [],
     loading = false,
@@ -66,7 +70,7 @@ function AttendanceChart({
     /*
      * Optional direct weekly offs.
      */
-    weeklyOffs = []
+    weeklyOffs = EMPTY_WEEKLY_OFFS
 }) {
 
     const today = attendanceCalendarDate(new Date());
@@ -87,8 +91,8 @@ function AttendanceChart({
        SHIFT STATE
     ========================================================= */
 
-    const [resolvedShift, setResolvedShift] =
-        useState(shift);
+    const [shiftAssignments, setShiftAssignments] =
+        useState(() => shift ? [shift] : []);
 
     const [shiftLoading, setShiftLoading] =
         useState(false);
@@ -196,55 +200,6 @@ function AttendanceChart({
 
 
     /* =========================================================
-       NORMALIZE SHIFT DAY
-    ========================================================= */
-
-    const normalizeDay = (value) => {
-
-        if (!value) {
-            return "";
-        }
-
-        const text =
-            String(value)
-                .trim()
-                .toLowerCase();
-
-
-        const dayMap = {
-
-            sun: "sunday",
-            sunday: "sunday",
-
-            mon: "monday",
-            monday: "monday",
-
-            tue: "tuesday",
-            tues: "tuesday",
-            tuesday: "tuesday",
-
-            wed: "wednesday",
-            wednesday: "wednesday",
-
-            thu: "thursday",
-            thurs: "thursday",
-            thursday: "thursday",
-
-            fri: "friday",
-            friday: "friday",
-
-            sat: "saturday",
-            saturday: "saturday"
-
-        };
-
-
-        return dayMap[text] || text;
-
-    };
-
-
-    /* =========================================================
        LOAD ASSIGNED SHIFT
        
        Shift API:
@@ -260,351 +215,31 @@ function AttendanceChart({
     ========================================================= */
 
     useEffect(() => {
-
         let cancelled = false;
-
-
         async function loadShift() {
-
-            /*
-             * If parent already supplied a shift,
-             * use it.
-             */
             if (shift) {
-
-                setResolvedShift(shift);
-
+                setShiftAssignments(Array.isArray(shift) ? shift : [shift]);
+                setShiftLoading(false);
                 return;
-
             }
-
-
             try {
-
                 setShiftLoading(true);
-
-
-                /* =================================================
-                   GET PROFILE
-                ================================================= */
-
-                const profile =
-                    await getProfile();
-
-
-                if (cancelled) {
-                    return;
-                }
-
-
-                const profileEmployeeId =
-                    employeeId ??
-                    profile?.employeeId ??
-                    profile?.employeeID ??
-                    profile?.id;
-
-
-                const profileAzureEmployeeId =
-                    profile?.azureEmployeeId ??
-                    profile?.azureEmployeeID;
-
-
-                const profileCode =
-                    profile?.AzureEmployeeId ??
-                    profile?.AzureEmployeeId;
-
-
-                const profileName =
-                    profile?.displayName ??
-                    profile?.employeeName ??
-                    [
-                        profile?.firstName,
-                        profile?.lastName
-                    ]
-                        .filter(Boolean)
-                        .join(" ");
-
-
-                console.log(
-                    "Attendance Chart Employee:",
-                    {
-                        employeeId:
-                            profileEmployeeId,
-                        azureEmployeeId:
-                            profileAzureEmployeeId,
-                        AzureEmployeeId:
-                            profileCode,
-                        employeeName:
-                            profileName
-                    }
-                );
-
-
-                /* =================================================
-                   GET ALL SHIFTS
-                ================================================= */
-
-                const response =
-                    await fetch(
-                        SHIFT_API_URL,
-                        {
-                            method: "GET",
-                            headers: {
-                                Accept:
-                                    "application/json"
-                            }
-                        }
-                    );
-
-
-                if (!response.ok) {
-
-                    throw new Error(
-                        `Shift API returned ${response.status}`
-                    );
-
-                }
-
-
-                const result =
-                    await response.json();
-
-
-                const shifts =
-                    Array.isArray(result)
-                        ? result
-                        : [];
-
-
-                console.log(
-                    "Shift API Response:",
-                    shifts
-                );
-
-
-                /* =================================================
-                   NORMALIZE IDENTITY
-                ================================================= */
-
-                const normalizeIdentity =
-                    (value) =>
-                        String(value ?? "")
-                            .trim()
-                            .toLowerCase();
-
-
-                /* =================================================
-                   ONLY ACTIVE SHIFTS
-                ================================================= */
-
-                const activeShifts =
-                    shifts.filter(
-                        (item) => {
-
-                            if (
-                                item?.status &&
-                                normalizeIdentity(
-                                    item.status
-                                ) !== "active"
-                            ) {
-                                return false;
-                            }
-
-
-                            return true;
-
-                        }
-                    );
-
-
-                /* =================================================
-                   MATCH EMPLOYEE
-                   
-                   Priority:
-                   
-                   1. Employee ID
-                   2. Azure Employee ID
-                   3. Employee ID
-                   4. Employee Name
-                ================================================= */
-
-                const rankedShifts =
-                    activeShifts
-                        .map((item) => {
-
-                            let score = 0;
-
-
-                            const shiftEmployeeId =
-                                item?.employeeId ??
-                                item?.employeeID;
-
-
-                            const shiftAzureEmployeeId =
-                                item?.azureEmployeeId ??
-                                item?.azureEmployeeID;
-
-
-                            const shiftCode =
-                                item?.AzureEmployeeId ??
-                                item?.AzureEmployeeId;
-
-
-                            const shiftName =
-                                item?.employeeName ??
-                                item?.EmployeeName;
-
-
-                            /* Employee ID */
-
-                            if (
-                                profileEmployeeId !=
-                                    null &&
-                                shiftEmployeeId !=
-                                    null &&
-                                Number(
-                                    shiftEmployeeId
-                                ) ===
-                                    Number(
-                                        profileEmployeeId
-                                    )
-                            ) {
-
-                                score += 100;
-
-                            }
-
-
-                            /* Azure Employee ID */
-
-                            if (
-                                profileAzureEmployeeId &&
-                                normalizeIdentity(
-                                    shiftAzureEmployeeId
-                                ) ===
-                                    normalizeIdentity(
-                                        profileAzureEmployeeId
-                                    )
-                            ) {
-
-                                score += 200;
-
-                            }
-
-
-                            /* Employee ID */
-
-                            if (
-                                profileCode &&
-                                normalizeIdentity(
-                                    shiftCode
-                                ) ===
-                                    normalizeIdentity(
-                                        profileCode
-                                    )
-                            ) {
-
-                                score += 50;
-
-                            }
-
-
-                            /* Employee Name */
-
-                            if (
-                                profileName &&
-                                normalizeIdentity(
-                                    shiftName
-                                ) ===
-                                    normalizeIdentity(
-                                        profileName
-                                    )
-                            ) {
-
-                                score += 20;
-
-                            }
-
-
-                            return {
-                                shift: item,
-                                score
-                            };
-
-                        })
-                        .filter(
-                            (item) =>
-                                item.score > 0
-                        )
-                        .sort(
-                            (a, b) =>
-                                b.score -
-                                a.score
-                        );
-
-
-                const matchedShift =
-                    rankedShifts[0]?.shift ??
-                    null;
-
-
-                console.log(
-                    "Attendance Chart Assigned Shift:",
-                    matchedShift
-                );
-
-
-                if (!cancelled) {
-
-                    setResolvedShift(
-                        matchedShift
-                    );
-
-                }
-
+                const profile = await getProfile();
+                const response = await fetch(SHIFT_API_URL, { headers: { Accept: "application/json" } });
+                if (!response.ok) throw new Error(`Shift API returned ${response.status}`);
+                const shifts = await response.json();
+                if (!cancelled) setShiftAssignments(employeeShiftAssignments(shifts,
+                    { ...profile, employeeId: employeeId ?? profile?.employeeId }));
+            } catch (error) {
+                console.error("Attendance Chart Shift API Error:", error);
+                if (!cancelled) setShiftAssignments([]);
+            } finally {
+                if (!cancelled) setShiftLoading(false);
             }
-            catch (error) {
-
-                console.error(
-                    "Attendance Chart Shift API Error:",
-                    error
-                );
-
-
-                if (!cancelled) {
-
-                    setResolvedShift(null);
-
-                }
-
-            }
-            finally {
-
-                if (!cancelled) {
-
-                    setShiftLoading(false);
-
-                }
-
-            }
-
         }
-
-
         loadShift();
-
-
-        return () => {
-
-            cancelled = true;
-
-        };
-
-    }, [
-        shift,
-        employeeId
-    ]);
-
+        return () => { cancelled = true; };
+    }, [shift, employeeId]);
 
     /* =========================================================
        LOAD APPROVED LEAVES
@@ -847,186 +482,7 @@ function AttendanceChart({
        Shift API weeklyOff1 / weeklyOff2
     ========================================================= */
 
-    const weekendDays = useMemo(() => {
-
-        const values = [];
-
-
-        /* =====================================================
-           DIRECT weeklyOffs PROP
-        ===================================================== */
-
-        if (
-            Array.isArray(weeklyOffs)
-        ) {
-
-            weeklyOffs.forEach(
-                (day) => {
-
-                    const normalized =
-                        normalizeDay(day);
-
-
-                    if (normalized) {
-
-                        values.push(
-                            normalized
-                        );
-
-                    }
-
-                }
-            );
-
-        }
-
-
-        /* =====================================================
-           SHIFT API
-        ===================================================== */
-
-        if (resolvedShift) {
-
-            const off1 =
-                resolvedShift?.weeklyOff1 ??
-                resolvedShift?.WeeklyOff1 ??
-                resolvedShift?.weekly_off1 ??
-                resolvedShift?.weeklyOffDay1 ??
-                resolvedShift?.WeeklyOffDay1 ??
-                resolvedShift?.weekOff1 ??
-                resolvedShift?.WeekOff1;
-
-
-            const off2 =
-                resolvedShift?.weeklyOff2 ??
-                resolvedShift?.WeeklyOff2 ??
-                resolvedShift?.weekly_off2 ??
-                resolvedShift?.weeklyOffDay2 ??
-                resolvedShift?.WeeklyOffDay2 ??
-                resolvedShift?.weekOff2 ??
-                resolvedShift?.WeekOff2;
-
-
-            if (off1) {
-
-                const normalized =
-                    normalizeDay(off1);
-
-
-                if (normalized) {
-
-                    values.push(
-                        normalized
-                    );
-
-                }
-
-            }
-
-
-            if (off2) {
-
-                const normalized =
-                    normalizeDay(off2);
-
-
-                if (normalized) {
-
-                    values.push(
-                        normalized
-                    );
-
-                }
-
-            }
-
-
-            /* =================================================
-               Support weeklyOffs array from API
-            ================================================= */
-
-            const arrayOffs =
-                resolvedShift?.weeklyOffs ??
-                resolvedShift?.WeeklyOffs ??
-                resolvedShift?.weekly_offs;
-
-
-            if (
-                Array.isArray(arrayOffs)
-            ) {
-
-                arrayOffs.forEach(
-                    (day) => {
-
-                        const normalized =
-                            normalizeDay(day);
-
-
-                        if (normalized) {
-
-                            values.push(
-                                normalized
-                            );
-
-                        }
-
-                    }
-                );
-
-            }
-
-        }
-
-
-        const unique =
-            [
-                ...new Set(values)
-            ];
-
-
-        /*
-         * Only fallback to Saturday/Sunday
-         * when absolutely no Shift API/direct
-         * weekly-off information exists.
-         */
-        if (!unique.length) {
-
-            return [
-                "saturday",
-                "sunday"
-            ];
-
-        }
-
-
-        return unique;
-
-    }, [
-        resolvedShift,
-        weeklyOffs
-    ]);
-
-
-    /* =========================================================
-       CHECK WEEKEND
-    ========================================================= */
-
-    const isWeekend = (date) => {
-
-        const weekday =
-            date.toLocaleDateString(
-                "en-US",
-                {
-                    weekday: "long"
-                }
-            ).toLowerCase();
-
-
-        return weekendDays.includes(
-            weekday
-        );
-
-    };
+    const isWeekend = useCallback(date => isAssignedWeeklyOff(date, shiftAssignments, weeklyOffs), [shiftAssignments, weeklyOffs]);
 
 
     /* =========================================================
@@ -1052,19 +508,16 @@ function AttendanceChart({
     const chartData = useMemo(() => {
 
         const now = new Date();
-        const shiftFrom = String(resolvedShift?.fromDate ?? resolvedShift?.FromDate ?? "").slice(0, 10);
-        const shiftTo = String(resolvedShift?.toDate ?? resolvedShift?.ToDate ?? "").slice(0, 10);
-        const startTime = String(resolvedShift?.startTime ?? resolvedShift?.StartTime ?? "");
-        const endTime = String(resolvedShift?.endTime ?? resolvedShift?.EndTime ?? "");
         const parseMinutes = (time) => {
             const match = time.match(/^(\d{1,2}):(\d{2})/);
             return match ? Number(match[1]) * 60 + Number(match[2]) : null;
         };
-        const startMinutes = parseMinutes(startTime);
-        const endMinutes = parseMinutes(endTime);
-        const overnight = startMinutes !== null && endMinutes !== null && endMinutes <= startMinutes;
         const hasCompletedShift = (key) => {
-            if (!resolvedShift || !shiftFrom || !shiftTo || key < shiftFrom || key > shiftTo) return false;
+            const assignment = assignedShiftForDate(key, shiftAssignments);
+            if (!assignment) return false;
+            const startMinutes = parseMinutes(String(assignment.startTime ?? assignment.StartTime ?? ""));
+            const endMinutes = parseMinutes(String(assignment.endTime ?? assignment.EndTime ?? ""));
+            const overnight = startMinutes !== null && endMinutes !== null && endMinutes <= startMinutes;
             if (endMinutes === null) return key < attendanceDateKey(now);
             const shiftEnd = new Date(
                 key + "T" + String(Math.floor(endMinutes / 60)).padStart(2, "0") +
@@ -1408,9 +861,9 @@ function AttendanceChart({
         year,
         month,
         attendanceMap,
-        weekendDays,
+        isWeekend,
         approvedLeaveDates,
-        resolvedShift
+        shiftAssignments
     ]);
 
 

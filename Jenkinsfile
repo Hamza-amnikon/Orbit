@@ -47,7 +47,7 @@ pipeline {
             steps {
                 dir('frontend') {
                     bat 'npm run lint'
-                    bat 'node --test src/utils/payrollCycle.test.js src/Admin/AttendanceManagement/regularizationWindow.test.js'
+                    bat 'node --test src/utils/payrollCycle.test.js src/Admin/AttendanceManagement/regularizationWindow.test.js src/utils/shiftAssignments.test.js'
                 }
             }
         }
