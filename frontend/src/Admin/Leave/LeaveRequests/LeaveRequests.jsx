@@ -6,6 +6,7 @@ import { ArrowBackRounded, AttachFileRounded, BeachAccessRounded, BlockRounded, 
 import { FileDownloadOutlined } from "@mui/icons-material";
 import axios from "axios";
 import "./LeaveRequests.css";
+import AdminLeaveExceptionDialog from "./AdminLeaveExceptionDialog";
 import { useAuth } from "../../../context/AuthContext";
 import { Box as MuiLayoutBox, Typography as MuiText } from "@mui/material";
 import { loadXlsx } from "../../../utils/exportLibraries";
@@ -129,6 +130,7 @@ export default function LeaveRequests() {
     };
 
     const [leaves, setLeaves] = useState([]);
+    const [adminLeaveOpen, setAdminLeaveOpen] = useState(false);
     const [leaveTypes, setLeaveTypes] = useState([]);
 
     const [selectedLeave, setSelectedLeave] = useState(null);
@@ -1003,6 +1005,15 @@ approvedByEmployeeCode: currentEmployeeCode,
                 {/* Header Actions */}
 
                 <MuiLayoutBox className="leave-request-header-actions" component="div">
+                    {canApprove && <Button variant="contained" onClick={() => setAdminLeaveOpen(true)}>Admin backdated leave</Button>}
+                    {canApprove && adminLeaveOpen && <AdminLeaveExceptionDialog leaveTypes={leaveTypes}
+                        onClose={() => setAdminLeaveOpen(false)}
+                        onSubmitted={(request) => {
+                            setAdminLeaveOpen(false);
+                            showFeedback(`Leave request #${request.leaveId ?? request.leave?.leaveId ?? ""} submitted for approval.`, "success");
+                            loadLeaves();
+                        }} />}
+
 
                     <Button className="leave-request-refresh-btn" variant="outlined" startIcon={<RefreshRounded />} onClick={() => {
                             loadLeaves();
