@@ -8,12 +8,17 @@ export default function AdminRegularizationDialog({ attendance, onClose, onSubmi
   const [exceptionReason, setExceptionReason] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const checkOut = attendance?.checkOut?.slice(0, 8) || "";
+  const [checkOut, setCheckOut] = useState(attendance?.checkOut?.slice(0, 8) || "");
 
   const submit = async () => {
     if (saving) return;
     if (!checkIn || !checkOut || reason.trim().length < 3 || exceptionReason.trim().length < 3) {
-      setError("Enter the corrected check-in and both reasons. An existing check-out is required.");
+      setError("Enter the corrected check-in, corrected check-out and both reasons.");
+      return;
+    }
+    if ((checkIn.length === 5 ? checkIn + ":00" : checkIn) ===
+        (checkOut.length === 5 ? checkOut + ":00" : checkOut)) {
+      setError("Check-in and check-out times must be different.");
       return;
     }
     setSaving(true);
@@ -44,17 +49,17 @@ export default function AdminRegularizationDialog({ attendance, onClose, onSubmi
     <DialogContent dividers>
       <Stack spacing={2} sx={{ pt: 1 }}>
         <Typography>{attendance.employeeName} · {attendance.azureEmployeeId} · {attendance.attendanceDate?.slice(0, 10)}</Typography>
-        <Alert severity="info">This submits a pending request through the employee's approval hierarchy. Attendance changes only after approval. The existing check-out stays unchanged.</Alert>
-        <TextField label="Correct check-in" type="time" value={checkIn} onChange={e => setCheckIn(e.target.value)} slotProps={{ inputLabel: { shrink: true }, htmlInput: { step: 1 } }} required fullWidth />
-        <TextField label="Recorded check-out (unchanged)" value={checkOut || "No check-out recorded"} slotProps={{ input: { readOnly: true } }} fullWidth />
-        <TextField label="Correction reason" value={reason} onChange={e => setReason(e.target.value)} slotProps={{ htmlInput: { maxLength: 500 } }} multiline minRows={2} required fullWidth />
-        <TextField label="Admin exception reason" value={exceptionReason} onChange={e => setExceptionReason(e.target.value)} slotProps={{ htmlInput: { maxLength: 300 } }} multiline minRows={2} required fullWidth helperText="Your administrator identity, timestamp and this reason are recorded with the request." />
+        <Alert severity="info">This submits a pending request through the employee's approval hierarchy. The corrected check-in and check-out are sent for review. Attendance changes only after approval.</Alert>
+        <TextField label="Correct check-in" type="time" value={checkIn} onChange={e => setCheckIn(e.target.value)} slotProps={{ inputLabel: { shrink: true }, htmlInput: { step: 1 } }} helperText={`Recorded: ${attendance?.checkIn?.slice(0, 8) || "Not recorded"}`} required fullWidth disabled={saving} />
+        <TextField label="Correct check-out" type="time" value={checkOut} onChange={e => setCheckOut(e.target.value)} slotProps={{ inputLabel: { shrink: true }, htmlInput: { step: 1 } }} helperText={`Recorded: ${attendance?.checkOut?.slice(0, 8) || "Not recorded"}. For overnight shifts, check-out is on the following day.`} required fullWidth disabled={saving} />
+        <TextField label="Correction reason" value={reason} onChange={e => setReason(e.target.value)} slotProps={{ htmlInput: { maxLength: 500 } }} multiline minRows={2} required fullWidth disabled={saving} />
+        <TextField label="Admin exception reason" value={exceptionReason} onChange={e => setExceptionReason(e.target.value)} slotProps={{ htmlInput: { maxLength: 300 } }} multiline minRows={2} required fullWidth disabled={saving} helperText="Your administrator identity, timestamp and this reason are recorded with the request." />
         {error && <Alert severity="error">{error}</Alert>}
       </Stack>
     </DialogContent>
     <DialogActions>
       <Button onClick={onClose} disabled={saving}>Cancel</Button>
-      <Button variant="contained" onClick={submit} disabled={saving || !checkOut || attendance.isRegularized === true}>{saving ? "Submitting…" : "Send for approval"}</Button>
+      <Button variant="contained" onClick={submit} disabled={saving || !checkIn || !checkOut || attendance.isRegularized === true}>{saving ? "Submitting…" : "Send for approval"}</Button>
     </DialogActions>
   </Dialog>;
 }
