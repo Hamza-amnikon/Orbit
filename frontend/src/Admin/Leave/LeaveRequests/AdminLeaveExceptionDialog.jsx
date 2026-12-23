@@ -32,11 +32,11 @@ export default function AdminLeaveExceptionDialog({ leaveTypes, onClose, onSubmi
   const submit = async () => {
     if (saving) return;
     if (!employeeId || !leaveTypeId || !fromDate || !toDate || fromDate > toDate ||
-        reason.trim().length < 3 || exceptionReason.trim().length < 3 || !document) {
-      setError("Select the employee and leave type, enter valid dates and both reasons, and attach the supporting document.");
+        reason.trim().length < 3 || exceptionReason.trim().length < 3) {
+      setError("Select the employee and leave type, and enter valid dates and both reasons.");
       return;
     }
-    if (document.size > 10 * 1024 * 1024 || document.size === 0) {
+    if (document && (document.size > 10 * 1024 * 1024 || document.size === 0)) {
       setError("The supporting document must be non-empty and no larger than 10 MB.");
       return;
     }
@@ -47,7 +47,7 @@ export default function AdminLeaveExceptionDialog({ leaveTypes, onClose, onSubmi
     body.append("ToDate", toDate);
     body.append("Reason", reason.trim());
     body.append("ExceptionReason", exceptionReason.trim());
-    body.append("Document", document);
+    if (document) body.append("Document", document);
     setSaving(true);
     setError("");
     try {
@@ -80,7 +80,7 @@ export default function AdminLeaveExceptionDialog({ leaveTypes, onClose, onSubmi
         <TextField label="To date" type="date" value={toDate} onChange={event => setToDate(event.target.value)} slotProps={{ inputLabel: { shrink: true } }} required disabled={saving} />
         <TextField label="Leave reason" value={reason} onChange={event => setReason(event.target.value)} multiline minRows={2} slotProps={{ htmlInput: { maxLength: 500 } }} required disabled={saving} />
         <TextField label="Admin exception reason" value={exceptionReason} onChange={event => setExceptionReason(event.target.value)} multiline minRows={2} slotProps={{ htmlInput: { maxLength: 300 } }} required disabled={saving} />
-        <TextField label="Supporting document" type="file" onChange={event => setDocument(event.target.files?.[0] || null)} slotProps={{ inputLabel: { shrink: true }, htmlInput: { accept: ".pdf,.jpg,.jpeg,.png,.doc,.docx" } }} helperText="Up to 10 MB. The attachment will be available to the approver." required disabled={saving} />
+        <TextField label="Supporting document" type="file" onChange={event => setDocument(event.target.files?.[0] || null)} slotProps={{ inputLabel: { shrink: true }, htmlInput: { accept: ".pdf,.jpg,.jpeg,.png,.doc,.docx" } }} helperText="Attach a document only when required by the leave policy. Up to 10 MB; available to the approver." disabled={saving} />
         {error && <Alert severity="error">{error}</Alert>}
       </Stack>
     </DialogContent>
