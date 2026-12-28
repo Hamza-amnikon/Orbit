@@ -20,6 +20,7 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 // API URLs
 // ==========================================
 
+const EMPLOYEE_API = `${import.meta.env.VITE_EMPLOYEE_API_BASE_URL}/api/Employee`;
 const LEAVE_API = `${import.meta.env.VITE_LEAVE_API_BASE_URL}/api/Leave`;
 const LEAVE_TYPE_API = `${import.meta.env.VITE_LEAVE_API_BASE_URL}/api/LeaveType`;
 const API_URL = `${import.meta.env.VITE_EVENT_API_BASE_URL}/api/Event`;
@@ -37,6 +38,7 @@ export default function LeaveOverview() {
 
 
     const [leaves, setLeaves] = useState([]);
+    const [employeeMap, setEmployeeMap] = useState({});
     const [leaveTypes, setLeaveTypes] = useState([]);
 
     // Events created by HR from Settings
@@ -65,11 +67,16 @@ export default function LeaveOverview() {
             const [
                 leaveResponse,
                 leaveTypeResponse,
-                eventResponse
+                eventResponse,
+                employeeResponse
             ] = await Promise.all([
                 axios.get(LEAVE_API),
                 axios.get(LEAVE_TYPE_API),
-                axios.get(API_URL)
+                axios.get(API_URL),
+                axios.get(EMPLOYEE_API).catch(error => {
+                    console.error("Leave dashboard employee lookup failed:", error);
+                    return null;
+                })
             ]);
 
 
@@ -77,6 +84,15 @@ export default function LeaveOverview() {
             const leaveTypeData = Array.isArray(leaveTypeResponse.data) ? leaveTypeResponse.data : leaveTypeResponse.data?.data || [];
             setLeaves(leaveData);
             setLeaveTypes(leaveTypeData);
+            if (employeeResponse) {
+                const payload = employeeResponse.data;
+                const employees = Array.isArray(payload) ? payload : payload?.data ?? payload?.items ?? payload?.value;
+                if (Array.isArray(employees)) {
+                    setEmployeeMap(Object.fromEntries(employees
+                        .filter(employee => (employee.employeeId ?? employee.EmployeeId) != null)
+                        .map(employee => [String(employee.employeeId ?? employee.EmployeeId), employee])));
+                }
+            }
 
 
             // ==========================================
@@ -124,6 +140,18 @@ export default function LeaveOverview() {
     // Export Leave Data
     // ==========================================
 
+    const getEmployeeName = leave => {
+        const employee = employeeMap[String(leave.employeeId ?? leave.EmployeeId)];
+        return employee?.employeeName || employee?.EmployeeName || employee?.name || employee?.Name ||
+            leave.employeeName || leave.EmployeeName || "Name unavailable";
+    };
+
+    const getEmployeeCode = leave => {
+        const employee = employeeMap[String(leave.employeeId ?? leave.EmployeeId)];
+        return leave.azureEmployeeId ?? leave.AzureEmployeeId ?? leave.azureEmployeeID ??
+            employee?.azureEmployeeId ?? employee?.AzureEmployeeId ?? "—";
+    };
+
     const handleExport = async () => {
 
         if (!canExport) return;
@@ -132,7 +160,9 @@ export default function LeaveOverview() {
 
         const XLSX = await loadXlsx();
         const exportData = leaves.map((leave) => ({
-            Employee: leave.employeeId,
+            "Employee ID": leave.employeeId,
+            "Azure Employee ID": getEmployeeCode(leave),
+            "Employee Name": getEmployeeName(leave),
             "Leave Type": getLeaveTypeName(leave.leaveTypeId),
             "From Date": leave.fromDate,
             "To Date": leave.toDate,
@@ -744,7 +774,7 @@ const rejectedLeaveCount =
                         <MuiLayoutBox className="upcoming-table-header" component="div">
 
                             <MuiText component="span" variant="inherit">
-                                Azure Employee ID
+                                Employee
                             </MuiText>
 
                             <MuiText component="span" variant="inherit">
@@ -775,9 +805,10 @@ const rejectedLeaveCount =
                                         key={leave.leaveId}
                                      component="div">
 
-                                        <MuiText component="span" variant="inherit">
-                                            {leave.azureEmployeeId ?? leave.AzureEmployeeId ?? leave.azureEmployeeID ?? "-"}
-                                        </MuiText>
+                                        <MuiLayoutBox className="leave-employee-identity" component="div">
+                                            <MuiText component="strong" variant="inherit">{getEmployeeName(leave)}</MuiText>
+                                            <MuiText component="span" variant="inherit">{getEmployeeCode(leave)}</MuiText>
+                                        </MuiLayoutBox>
 
 
                                         <MuiText component="span" variant="inherit">

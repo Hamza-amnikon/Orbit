@@ -53,7 +53,11 @@ function Dashboard() {
             const employees = Array.isArray(response)
                 ? response
                 : response?.data ?? response?.items ?? response?.value;
-            if (Array.isArray(employees)) employeesCount = employees.length;
+            if (Array.isArray(employees)) {
+                employeesCount = employees.filter(employee =>
+                    String(employee?.status ?? employee?.Status ?? "").trim().toLowerCase() === "active"
+                ).length;
+            }
         }
 
         if (leavesResult.status === "fulfilled" && Array.isArray(leavesResult.value)) {
@@ -186,7 +190,7 @@ function Dashboard() {
     const stats = [
 
         {
-            title: "Employees",
+            title: "Active Employees",
             value: dashboardCounts.employees,
             loading: countsLoading,
             detail: countsUpdatedAt.employees
