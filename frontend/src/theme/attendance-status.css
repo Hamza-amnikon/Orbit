@@ -79,13 +79,13 @@ html[data-color-mode] .dashboard-content.workspace-ui .employee-attendance-page 
 html[data-color-mode] .employee-attendance-page .attendance-calendar-card .legend-dot.early-dot {
   background: var(--spark-attendance-early-accent) !important;
 }
-html[data-color-mode] .dashboard-content.workspace-ui .employee-attendance-page .attendance-calendar-card .calendar-day.late {
+html[data-color-mode] .dashboard-content.workspace-ui .employee-attendance-page .attendance-calendar-card .calendar-day:is(.late, .missing-checkout) {
   --attendance-day-fill: var(--spark-attendance-late-bg);
   --attendance-day-text: var(--spark-attendance-late-text);
   background-color: var(--attendance-day-fill) !important;
   color: var(--attendance-day-text) !important;
 }
-html[data-color-mode] .employee-attendance-page .attendance-calendar-card .legend-dot.late-dot {
+html[data-color-mode] .employee-attendance-page .attendance-calendar-card .legend-dot:is(.late-dot, .missing-checkout-dot) {
   background: var(--spark-attendance-late-accent) !important;
 }
 html[data-color-mode] .dashboard-content.workspace-ui .employee-attendance-page .attendance-calendar-card .calendar-day.weekend {

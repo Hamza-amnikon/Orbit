@@ -14,6 +14,7 @@ export const isApprovedRegularizedAttendance = (record, request) =>
 export const getAttendanceColourKey = (status, record, request) => {
   if (isApprovedRegularizedAttendance(record, request)) return "present";
   const key = String(status ?? "").trim().toLowerCase().replace(/[\s_-]+/g, " ");
+  if (key === "missing checkout") return "late"; // Incomplete attendance uses the warning palette.
   if (["off", "week off", "weekly off", "weekend"].includes(key)) return "off";
   if (["present", "present day", "on time"].includes(key)) return "present";
   return ["early", "late"].includes(key) ? key : "";

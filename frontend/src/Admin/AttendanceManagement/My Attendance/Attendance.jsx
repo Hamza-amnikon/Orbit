@@ -76,6 +76,7 @@ const calendarStatusLabels = {
     holiday: "Holiday",
     wfh: "Work From Home",
     "site-office": "Work From Site Office",
+    "missing-checkout": "Missing checkout",
 };
 
 const getStatus = (item) => getAttendanceStatusForDuration(
@@ -826,6 +827,7 @@ function Attendance() {
         if (isCompanyHoliday && ["absent", "not marked", "weekly off", "weekend", "holiday"].includes(normalizedStatus)) {
             return "holiday";
         }
+        if (normalizedStatus === "missing checkout") return "missing-checkout";
         const colourKey = getAttendanceColourKey(status);
         if (normalizedStatus === "wfh") return "wfh";
         if (normalizedStatus === "work from site office") return "site-office";
@@ -1433,6 +1435,11 @@ function Attendance() {
                         <MuiText component="span" variant="inherit">
                             <MuiLayoutBox className="legend-dot site-office-dot" component="span" />
                             {calendarStatusLabels["site-office"]}
+                        </MuiText>
+
+                        <MuiText component="span" variant="inherit">
+                            <MuiLayoutBox className="legend-dot missing-checkout-dot" component="span" />
+                            {calendarStatusLabels["missing-checkout"]}
                         </MuiText>
 
                     </Box>
