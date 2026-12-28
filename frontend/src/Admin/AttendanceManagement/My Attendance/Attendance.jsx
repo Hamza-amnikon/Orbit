@@ -240,6 +240,18 @@ function Attendance() {
                 );
             }
 
+            // The auth/profile response can omit office location; use the employee record.
+            if (!employee?.location && !employee?.Location) {
+                try {
+                    const locationResponse = await fetch(`${import.meta.env.VITE_EMPLOYEE_API_BASE_URL}/api/Employee/${employeeId}`);
+                    if (!locationResponse.ok) throw new Error("Employee office location is unavailable.");
+                    const employeeDetails = await locationResponse.json();
+                    setProfile({ ...employee, location: employeeDetails.location ?? employeeDetails.Location });
+                } catch (locationError) {
+                    console.warn("Unable to resolve office location for holidays:", locationError);
+                }
+            }
+
             /* =================================================
                LOAD ASSIGNED SHIFT
 
