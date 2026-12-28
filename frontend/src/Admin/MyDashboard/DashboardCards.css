@@ -125,3 +125,5 @@
         inset-block: 14px;
     }
 }
+
+.my-dashboard-page .dashboard-card .card-live-caption { display: block; margin-top: 3px; font-size: 10px; font-weight: 500; color: inherit; opacity: .8; }

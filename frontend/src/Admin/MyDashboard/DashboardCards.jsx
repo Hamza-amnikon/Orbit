@@ -1,3 +1,6 @@
+import { liveElapsedTime, currentAttendanceRecord } from "../AttendanceManagement/liveElapsedTime";
+import { employeeShiftAssignments } from "../../utils/shiftAssignments";
+import ShiftService from "../AttendanceManagement/services/ShiftService";
 import { attendanceStatusClassName } from "../AttendanceManagement/attendanceStatus";
 import { useEffect, useState } from "react";
 
@@ -313,6 +316,23 @@ const getEmployeeAttendance = async (employeeId) => {
 ========================================================= */
 
 function DashboardCards() {
+    const [clockData, setClockData] = useState({ records: [], shifts: [] });
+    const [liveNow, setLiveNow] = useState(() => new Date());
+    const clockRecord = currentAttendanceRecord(clockData.records, clockData.shifts, liveNow);
+    const liveHours = liveElapsedTime(clockRecord, clockData.shifts, liveNow);
+
+    useEffect(() => {
+        const tick = () => {
+            if (document.visibilityState === "visible") setLiveNow(new Date());
+        };
+        const timer = window.setInterval(tick, 1000);
+        document.addEventListener("visibilitychange", tick);
+        return () => {
+            window.clearInterval(timer);
+            document.removeEventListener("visibilitychange", tick);
+        };
+    }, []);
+
 
     const [loading, setLoading] =
         useState(true);
@@ -397,7 +417,8 @@ function DashboardCards() {
                 const [
                     attendanceResult,
                     leaveBalanceResult,
-                    leaveRequestsResult
+                    leaveRequestsResult,
+                    shiftResult
                 ] =
                     await Promise.allSettled([
 
@@ -432,7 +453,8 @@ function DashboardCards() {
 
                             :
 
-                        Promise.resolve([])
+                        Promise.resolve([]),
+                        ShiftService.getAll()
 
                     ]);
 
@@ -459,6 +481,12 @@ function DashboardCards() {
                             attendanceResult.value
                         );
 
+
+                    if (!cancelled) setClockData({
+                        records: attendance,
+                        shifts: shiftResult.status === "fulfilled"
+                            ? employeeShiftAssignments(normalizeArray(shiftResult.value), profile) : [],
+                    });
 
                     console.log(
                         "Dashboard Attendance:",
@@ -742,6 +770,7 @@ function DashboardCards() {
                 }
 
                 else {
+                    if (!cancelled) setClockData({ records: [], shifts: [] });
 
                     console.error(
                         "Dashboard Attendance API Error:",
@@ -1104,7 +1133,7 @@ function DashboardCards() {
             value:
                 loading
                     ? "..."
-                    : dashboardData.attendance,
+                    : liveHours ? (clockRecord?.status || clockRecord?.Status || dashboardData.attendance) : dashboardData.attendance,
 
             icon:
                 <AccessTimeFilledIcon />,
@@ -1140,7 +1169,9 @@ function DashboardCards() {
             value:
                 loading
                     ? "..."
-                    : dashboardData.workingHours,
+                    : liveHours ? `${liveHours} Hrs` : dashboardData.workingHours,
+
+            caption: !loading && liveHours ? "Live elapsed" : null,
 
             icon:
                 <TimerIcon />,
@@ -1206,6 +1237,12 @@ function DashboardCards() {
                             <MuiText className={card.className === "attendance" ? attendanceStatusClassName(card.value) : undefined} component="h2" variant="h5">
                                 {card.value}
                             </MuiText>
+                            {card.caption && (
+                                <MuiText component="small" className="card-live-caption"
+                                    title="Live elapsed time since check-in, including breaks. Final worked hours require an actual checkout.">
+                                    {card.caption}
+                                </MuiText>
+                            )}
 
                         </MuiLayoutBox>
 

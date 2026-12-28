@@ -1,4 +1,4 @@
-import { liveElapsedTime } from "../liveElapsedTime";
+import { liveElapsedTime, currentAttendanceRecord } from "../liveElapsedTime";
 import { employeeShiftAssignments, assignedShiftForDate, shiftWeeklyOffDays, isAssignedWeeklyOff } from "../../../utils/shiftAssignments";
 import AttendanceStatusOption from "../components/AttendanceStatusOption";
 import { attendanceStatusClassName, getAttendanceColourKey, isApprovedRegularizedAttendance } from "../attendanceStatus";
@@ -113,15 +113,9 @@ function Attendance() {
     const [holidayLocations, setHolidayLocations] = useState([]);
     const [shiftAssignments, setShiftAssignments] = useState([]);
     const [liveNow, setLiveNow] = useState(() => new Date());
-    const todayAttendance = useMemo(() => {
-        const today = attendanceDateKey(liveNow);
-        const recent = attendance.filter(item => {
-            const key = attendanceDateKey(getDateValue(item));
-            return key && key <= today && new Date(today) - new Date(key) <= 86400000;
-        }).sort((a, b) => attendanceDateKey(getDateValue(b)).localeCompare(attendanceDateKey(getDateValue(a))));
-        return recent.find(item => liveElapsedTime(item, shiftAssignments, liveNow)) ||
-            recent.find(item => attendanceDateKey(getDateValue(item)) === today) || null;
-    }, [attendance, shiftAssignments, liveNow]);
+    const todayAttendance = useMemo(() =>
+        currentAttendanceRecord(attendance, shiftAssignments, liveNow),
+        [attendance, shiftAssignments, liveNow]);
 
     useEffect(() => {
         if (!canView) return;

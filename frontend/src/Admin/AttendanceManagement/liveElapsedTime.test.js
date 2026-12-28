@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { liveElapsedTime } from "./liveElapsedTime.js";
+import { liveElapsedTime, currentAttendanceRecord } from "./liveElapsedTime.js";
 
 const record = { attendanceDate: "2026-12-28", checkIn: "14:09:23", checkOut: null, totalHours: "", status: "Missing Checkout", breakMinutes: 60 };
 const at = time => new Date("2026-12-28T" + time + "+05:30");
@@ -43,4 +43,18 @@ test("assigned overnight attendance remains live after midnight until shift end"
 });
 test("after-midnight night-shift check-in belongs to the following calendar date", () => {
     assert.equal(liveElapsedTime({ ...record, checkIn: "00:30:00" }, night, new Date("2026-12-29T02:00:00+05:30")), "01:30:00");
+});
+
+test("both pages select today's current attendance without mutating the records", () => {
+    const past = { ...record, attendanceDate: "2026-12-27" };
+    const records = [past, record];
+    assert.equal(currentAttendanceRecord(records, [], at("17:00:00")), record);
+    assert.deepEqual(records, [past, record]);
+    assert.equal(currentAttendanceRecord([past], [], at("17:00:00")), null);
+});
+test("both pages select the ongoing overnight shift over a placeholder weekly-off row", () => {
+    const openNight = { ...record, checkIn: "21:30:00" };
+    const off = { attendanceDate: "2026-12-29", status: "Off" };
+    assert.equal(currentAttendanceRecord([off, openNight], night, new Date("2026-12-29T02:00:00+05:30")), openNight);
+    assert.equal(currentAttendanceRecord([off, openNight], night, new Date("2026-12-29T08:00:00+05:30")), off);
 });

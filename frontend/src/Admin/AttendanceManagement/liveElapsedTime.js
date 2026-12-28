@@ -44,3 +44,16 @@ export function liveElapsedTime(record, shifts = [], now = new Date()) {
     return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
         .map(value => String(value).padStart(2, "0")).join(":");
 }
+
+// Shared selection keeps My Attendance and My Dashboard on the same active shift.
+export function currentAttendanceRecord(records, shifts = [], now = new Date()) {
+    const today = attendanceDateKey(now);
+    if (!today) return null;
+    const recordDate = item => attendanceDateKey(item?.attendanceDate ?? item?.AttendanceDate ?? item?.date);
+    const recent = (Array.isArray(records) ? records : []).filter(item => {
+        const key = recordDate(item);
+        return key && key <= today && new Date(today) - new Date(key) <= 86400000;
+    }).sort((a, b) => recordDate(b).localeCompare(recordDate(a)));
+    return recent.find(item => liveElapsedTime(item, shifts, now)) ||
+        recent.find(item => recordDate(item) === today) || null;
+}
