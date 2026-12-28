@@ -1,3 +1,4 @@
+import { isVisibleApproval, canDecideAttendance } from "./attendanceApprovalScope";
 import { MuiButtonMigration, MuiTableBodyMigration, MuiTableCellMigration, MuiTableHeadMigration, MuiTableMigration, MuiTableRowMigration } from "../../components/ui/MuiCompat.jsx";
 import React, {
     useEffect,
@@ -74,9 +75,10 @@ const Approval = ({ attendanceOnly = false }) => {
     const navigate = useNavigate();
 
     const { hasPermission } = useAuth();
+    const [canManageAllAttendance, setCanManageAllAttendance] = useState(false);
 
     const canApprove =
-        hasPermission("/approvals", "approve");
+        hasPermission("/approvals", "approve") || (attendanceOnly && canManageAllAttendance);
 
     const canExport =
         hasPermission("/approvals", "export");
@@ -152,7 +154,7 @@ const Approval = ({ attendanceOnly = false }) => {
 
     useEffect(() => {
         loadApprovalRequests();
-    }, []);
+    }, [attendanceOnly]);
 
     const statusFromUrl = searchParams.get("status") || "All";
     useEffect(() => {
@@ -165,6 +167,7 @@ const Approval = ({ attendanceOnly = false }) => {
 
             setLoading(true);
             setError("");
+            setCanManageAllAttendance(false);
 
             // ------------------------------------------------
             // Logged-in employee profile
@@ -308,15 +311,19 @@ const Approval = ({ attendanceOnly = false }) => {
 
             const approvalResponse =
                 await axios.get(
-                    `${APPROVAL_API_BASE_URL}/Approval/for-current-approver`
+                    `${APPROVAL_API_BASE_URL}/Approval/${attendanceOnly ? "attendance-regularization" : "for-current-approver"}`
                 );
 
+            if (attendanceOnly) {
+                setCanManageAllAttendance(approvalResponse.data?.canManageAll === true);
+            }
+            const approvalPayload = attendanceOnly ? approvalResponse.data?.requests : approvalResponse.data;
             const approvalData =
                 Array.isArray(
-                    approvalResponse.data
+                    approvalPayload
                 )
-                    ? approvalResponse.data
-                    : approvalResponse.data?.data ||
+                    ? approvalPayload
+                    : approvalPayload?.data ||
                     [];
 
             // ------------------------------------------------
@@ -659,35 +666,8 @@ const Approval = ({ attendanceOnly = false }) => {
                 return [];
             }
 
-            const assignedToApprover = requests.filter(
-                request => {
-
-                    if (attendanceOnly && !String(request.requestType || "").toLowerCase().includes("attendance regularization")) {
-                        return false;
-                    }
-
-                    const currentApproverId =
-                        Number(
-                            request.currentApproverId
-                        );
-
-                    const previousApproverId =
-                        Number(
-                            request.previousApproverId
-                        );
-
-                    return (
-                        currentApproverId ===
-                        Number(
-                            loggedInEmployeeId
-                        ) ||
-                        previousApproverId ===
-                        Number(
-                            loggedInEmployeeId
-                        )
-                    );
-
-                }
+            const assignedToApprover = requests.filter(request =>
+                isVisibleApproval(request, loggedInEmployeeId, attendanceOnly, canManageAllAttendance)
             );
 
             // A weekly-off swap is one business request even when it has
@@ -745,7 +725,8 @@ const Approval = ({ attendanceOnly = false }) => {
             requests,
             profile,
             employeeMap,
-            attendanceOnly
+            attendanceOnly,
+            canManageAllAttendance
         ]);
 
     const isPreviousApprover = (
@@ -777,6 +758,10 @@ const Approval = ({ attendanceOnly = false }) => {
             currentApproverId
         );
     };
+
+    const canActOnRequest = request => attendanceOnly
+        ? canDecideAttendance(request, getLoggedInEmployeeId(), canApprove)
+        : isCurrentApprover(request) && !isPreviousApprover(request);
 
     // ========================================================
     // STATISTICS
@@ -1240,8 +1225,6 @@ const Approval = ({ attendanceOnly = false }) => {
             }
 
             if (
-                selectedStatus ===
-                "Approved" &&
                 !canApprove
             ) {
 
@@ -1305,8 +1288,7 @@ const Approval = ({ attendanceOnly = false }) => {
             }
 
             if (
-                loggedInEmployeeId !==
-                currentApproverId
+                !canActOnRequest(selectedRequest)
             ) {
 
                 showMessagePrompt(
@@ -1736,6 +1718,10 @@ const response =
                             request.approvalLevel ||
                             "",
 
+                        "Decision By Employee ID": request.actionedByEmployeeId || "",
+                        "Decision By": request.actionedByEmployeeName || "",
+                        "Admin Decision": request.isAdminDecision ? "Yes" : "",
+
                         "Current Approver ID":
                             request.currentApproverId ||
                             "",
@@ -1943,7 +1929,7 @@ const response =
                         </MuiText>
                         <MuiText component="p" variant="body1">
                             {attendanceOnly
-                                ? "Review attendance correction requests and approve or reject them."
+                                ? (canManageAllAttendance ? "Review all employees’ attendance correction requests and approve or reject pending requests." : "Review attendance correction requests assigned to you.")
                                 : "Review and manage requests that require your approval."}
                         </MuiText>
                     </MuiLayoutBox>
@@ -1990,8 +1976,7 @@ const response =
                         </MuiText>
 
                         <MuiText component="small" variant="caption">
-                            Requests waiting for
-                            your approval
+                            {attendanceOnly && canManageAllAttendance ? "Pending requests across all employees" : "Requests waiting for your approval"}
                         </MuiText>
 
                     </MuiLayoutBox>
@@ -2408,18 +2393,11 @@ const response =
                                                                         type="button"
                                                                         className="approval-approve-btn"
                                                                         disabled={
-                                                                            !isCurrentApprover(
-                                                                                request
-                                                                            ) ||
-                                                                            isPreviousApprover(
-                                                                                request
-                                                                            )
+                                                                            !canActOnRequest(request)
                                                                         }
                                                                         title={
-                                                                            !isCurrentApprover(
-                                                                                request
-                                                                            )
-                                                                                ? `Current approver is Employee ${request.currentApproverId ?? "—"}`
+                                                                            !canActOnRequest(request)
+                                                                            ? "You cannot act on this request"
                                                                                 : "Approve request"
                                                                         }
                                                                         onClick={() =>
@@ -2438,18 +2416,11 @@ const response =
                                                                     type="button"
                                                                     className="approval-reject-btn"
                                                                     disabled={
-                                                                        !isCurrentApprover(
-                                                                            request
-                                                                        ) ||
-                                                                        isPreviousApprover(
-                                                                            request
-                                                                        )
+                                                                        !canApprove || !canActOnRequest(request)
                                                                     }
                                                                     title={
-                                                                        !isCurrentApprover(
-                                                                            request
-                                                                        )
-                                                                            ? `Current approver is Employee ${request.currentApproverId ?? "—"}`
+                                                                        !canActOnRequest(request)
+                                                                            ? "You cannot act on this request"
                                                                             : "Reject request"
                                                                     }
                                                                     onClick={() =>
@@ -2675,6 +2646,26 @@ const response =
                                         ) : (
                                             <MuiText component="span" variant="inherit">Loading request details…</MuiText>
                                         )}
+                                    </MuiLayoutBox>
+                                )}
+
+                                {attendanceOnly && (
+                                    <MuiLayoutBox className="approval-detail-item" component="div">
+                                        <MuiText component="span" variant="inherit">Assigned approver</MuiText>
+                                        <MuiText component="strong" variant="inherit">
+                                            {employeeMap[Number(selectedRequest.currentApproverId)]?.employeeName ||
+                                                employeeMap[Number(selectedRequest.currentApproverId)]?.name ||
+                                                `Employee ${selectedRequest.currentApproverId ?? "—"}`}
+                                        </MuiText>
+                                    </MuiLayoutBox>
+                                )}
+                                {attendanceOnly && selectedRequest.actionedByEmployeeId && (
+                                    <MuiLayoutBox className="approval-detail-item" component="div">
+                                        <MuiText component="span" variant="inherit">Decision by</MuiText>
+                                        <MuiText component="strong" variant="inherit">
+                                            {selectedRequest.actionedByEmployeeName || `Employee ${selectedRequest.actionedByEmployeeId}`}
+                                            {selectedRequest.isAdminDecision ? " (Admin)" : ""}
+                                        </MuiText>
                                     </MuiLayoutBox>
                                 )}
 
@@ -3072,12 +3063,7 @@ const response =
                                 type="button"
                                 variant="contained"
                                 disabled={
-                                    !isCurrentApprover(
-                                        selectedRequest
-                                    ) ||
-                                    isPreviousApprover(
-                                        selectedRequest
-                                    ) ||
+                                    !canActOnRequest(selectedRequest) ||
                                     (
                                         selectedStatus ===
                                         "Approved" &&
