@@ -1,3 +1,4 @@
+import { splitLeaveReason } from "./leaveReason";
 import { MuiButtonMigration, MuiInputMigration, MuiSelectMigration, MuiTableBodyMigration, MuiTableCellMigration, MuiTableHeadMigration, MuiTableMigration, MuiTableRowMigration } from "../../../components/ui/MuiCompat.jsx";
 import { useEffect, useState } from "react";
 import { Alert, Dialog, DialogTitle, DialogContent, DialogActions, Checkbox, FormControlLabel, Typography, Box, Chip, Divider, Button, TextField, Snackbar, IconButton, InputAdornment, Tooltip, MenuItem } from "@mui/material";
@@ -190,7 +191,8 @@ export default function LeaveRequests() {
             "From Date": leave.fromDate ? formatDate(leave.fromDate) : "-",
             "To Date": leave.toDate ? formatDate(leave.toDate) : "-",
             Days: calculateDays(leave.fromDate, leave.toDate, leave.employeeId),
-            Reason: leave.reason || "-",
+            Reason: splitLeaveReason(leave.reason).reason || "-",
+            "Admin audit details": splitLeaveReason(leave.reason).auditDetails || "-",
             Status: leave.status || "-",
         }));
         const sheet = XLSX.utils.json_to_sheet(rows);
@@ -1204,8 +1206,8 @@ approvedByEmployeeCode: currentEmployeeCode,
 
                                         <MuiTableCellMigration>
 
-                                            <MuiText className="leave-reason-cell" component="span" variant="inherit" title={leave.reason || "No reason provided"}>
-                                                {leave.reason || "—"}
+                                            <MuiText className="leave-reason-cell" component="span" variant="inherit" title={splitLeaveReason(leave.reason).reason || "No reason provided"}>
+                                                {splitLeaveReason(leave.reason).reason || "—"}
                                             </MuiText>
 
                                         </MuiTableCellMigration>
@@ -1492,13 +1494,22 @@ approvedByEmployeeCode: currentEmployeeCode,
 
                                 <MuiText component="p" variant="body1">
                                     {
-                                        viewLeave.reason ||
+                                        splitLeaveReason(viewLeave.reason).reason ||
                                         "-"
                                     }
                                 </MuiText>
 
                             </MuiLayoutBox>
 
+
+                            {splitLeaveReason(viewLeave.reason).auditDetails && (
+                                <MuiLayoutBox className="leave-detail-section" component="div">
+                                    <MuiLayoutBox className="leave-note-heading" component="div">
+                                        <MuiText component="span" variant="inherit">Admin audit details</MuiText>
+                                    </MuiLayoutBox>
+                                    <MuiText component="p" variant="body1">{splitLeaveReason(viewLeave.reason).auditDetails}</MuiText>
+                                </MuiLayoutBox>
+                            )}
 
                             {/* Manager Comment */}
 

@@ -430,7 +430,7 @@ function Attendance() {
 
     const openRegularizationForm = (item = actionRecord) => {
         closeRowActions();
-        if (!item || regularizationWindowError(getDateValue(item))) return;
+        if (!item || regularizationWindowError(getDateValue(item), new Date(), item?.isPayrollLocked === true)) return;
         const normalizeTime = (value) => {
             if (!value || value === "-") return "";
             const match = String(value).match(/(\d{1,2}:\d{2})/);
@@ -451,7 +451,7 @@ function Attendance() {
     };
 
     const submitRegularization = async () => {
-        const windowError = regularizationWindowError(getDateValue(regularizationRecord));
+        const windowError = regularizationWindowError(getDateValue(regularizationRecord), new Date(), regularizationRecord?.isPayrollLocked === true);
         if (windowError) {
             setRegularizationMessage(windowError);
             return;
@@ -1493,16 +1493,16 @@ function Attendance() {
                                 variant="outlined"
                                 size="small"
                                 startIcon={<HistoryOutlined />}
-                                disabled={Boolean(regularizationWindowError(getDateValue(selectedRecord)))}
-                                title={regularizationWindowError(getDateValue(selectedRecord)) || regularizationWindowNotice}
+                                disabled={Boolean(regularizationWindowError(getDateValue(selectedRecord), new Date(), selectedRecord?.isPayrollLocked === true))}
+                                title={regularizationWindowError(getDateValue(selectedRecord), new Date(), selectedRecord?.isPayrollLocked === true) || regularizationWindowNotice}
                                 onClick={() => openRegularizationForm(selectedRecord)}
                             >
                                 Request regularization
                             </Button>
                         )}
-                        {canRequestSelectedRegularization && regularizationWindowError(getDateValue(selectedRecord)) && (
+                        {canRequestSelectedRegularization && regularizationWindowError(getDateValue(selectedRecord), new Date(), selectedRecord?.isPayrollLocked === true) && (
                             <Typography variant="caption" color="text.secondary" sx={{ maxWidth: 280 }}>
-                                {regularizationWindowError(getDateValue(selectedRecord))}
+                                {regularizationWindowError(getDateValue(selectedRecord), new Date(), selectedRecord?.isPayrollLocked === true)}
                             </Typography>
                         )}
                         {selectedRegularizationStatus === "pending" && (
@@ -1928,12 +1928,12 @@ function Attendance() {
             </Paper>
 
             <Menu anchorEl={actionAnchor} open={Boolean(actionAnchor)} onClose={closeRowActions}>
-                {actionRecord && regularizationWindowError(getDateValue(actionRecord)) && (
+                {actionRecord && regularizationWindowError(getDateValue(actionRecord), new Date(), actionRecord?.isPayrollLocked === true) && (
                     <Box sx={{ px: 2, py: 1, maxWidth: 320 }}>
-                        <Typography variant="body2" color="text.secondary">{regularizationWindowError(getDateValue(actionRecord))}</Typography>
+                        <Typography variant="body2" color="text.secondary">{regularizationWindowError(getDateValue(actionRecord), new Date(), actionRecord?.isPayrollLocked === true)}</Typography>
                     </Box>
                 )}
-                <MenuItem disabled={Boolean(regularizationWindowError(getDateValue(actionRecord)))} onClick={() => openRegularizationForm()}>
+                <MenuItem disabled={Boolean(regularizationWindowError(getDateValue(actionRecord), new Date(), actionRecord?.isPayrollLocked === true))} onClick={() => openRegularizationForm()}>
                     <HistoryOutlined fontSize="small" sx={{ mr: 1 }} /> Request attendance regularization
                 </MenuItem>
             </Menu>

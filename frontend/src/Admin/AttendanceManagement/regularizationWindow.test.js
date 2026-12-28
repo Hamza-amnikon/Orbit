@@ -21,8 +21,14 @@ test("calendar arithmetic works across month, year and leap-day boundaries", () 
   assert.equal(regularizationWindowError("2028-02-29", new Date("2028-03-07T12:00:00Z")), "");
 });
 
-test("payroll closes corrections after the 25th without extending the seven-day window", () => {
+test("payroll completion closes corrections without extending the seven-day window", () => {
   assert.equal(regularizationWindowError("2026-12-24", new Date("2026-12-25T12:00:00Z")), "");
-  assert.notEqual(regularizationWindowError("2026-12-24", new Date("2026-12-26T12:00:00Z")), "");
+  assert.equal(regularizationWindowError("2026-12-24", new Date("2026-12-26T12:00:00Z")), "");
+  assert.notEqual(regularizationWindowError("2026-12-24", new Date("2026-12-26T12:00:00Z"), true), "");
   assert.equal(regularizationWindowError("2026-12-26", new Date("2026-12-27T12:00:00Z")), "");
+});
+
+test("unprocessed or failed payroll leaves eligible dates open, while old dates still expire",()=>{
+ assert.equal(regularizationWindowError("2026-12-25",new Date("2026-12-28T12:00:00Z"),false),"");
+ assert.notEqual(regularizationWindowError("2026-12-20",new Date("2026-12-28T12:00:00Z"),false),"");
 });

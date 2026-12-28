@@ -190,9 +190,9 @@ export default function AttendanceTable({
                 )}
 
                 {canEdit && onAdminRegularization && (
-                  <Tooltip title="Admin regularization exception">
+                  <Tooltip title={row.isPayrollLocked ? "Payroll covering this date has already been successfully generated." : row.isRegularized ? "This attendance record has already been regularized." : "Admin regularization exception"}>
                     <span><IconButton aria-label="Admin regularization exception"
-                      disabled={!row.checkOut || row.isRegularized === true}
+                      disabled={row.isRegularized === true || row.isPayrollLocked === true}
                       onClick={() => onAdminRegularization(row)}>
                       <History fontSize="small" />
                     </IconButton></span>
