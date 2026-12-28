@@ -58,3 +58,19 @@ test("both pages select the ongoing overnight shift over a placeholder weekly-of
     assert.equal(currentAttendanceRecord([off, openNight], night, new Date("2026-12-29T02:00:00+05:30")), openNight);
     assert.equal(currentAttendanceRecord([off, openNight], night, new Date("2026-12-29T08:00:00+05:30")), off);
 });
+
+const returned = { ...record, officePresence: { observedAt: "2026-12-28T22:43:35", workedSeconds: 27000, isInOffice: true, lastExitAt: "2026-12-28T22:10:31", lastEntryAt: "2026-12-28T22:43:35" } };
+test("door-backed working time resumes from net seconds, excluding outside gaps", () => {
+    assert.equal(liveElapsedTime(returned, [], at("22:43:35")), "07:30:00");
+    assert.equal(liveElapsedTime(returned, [], at("22:44:35")), "07:31:00");
+    assert.equal(returned.totalHours, "");
+});
+test("latest OUT pauses the clock even when a checkout is present", () => {
+    const outside = { ...returned, checkOut: "22:10:31", officePresence: { ...returned.officePresence, isInOffice: false } };
+    assert.equal(liveElapsedTime(outside, [], at("22:44:35")), "07:30:00");
+    assert.equal(liveElapsedTime(outside, [], at("22:59:35")), "07:30:00");
+});
+test("invalid net snapshots cannot fall back to gross elapsed time", () => {
+    assert.equal(liveElapsedTime({ ...returned, officePresence: { ...returned.officePresence, workedSeconds: -1 } }, [], at("22:44:35")), "");
+    assert.equal(liveElapsedTime({ ...returned, officePresence: { ...returned.officePresence, observedAt: "bad" } }, [], at("22:44:35")), "");
+});

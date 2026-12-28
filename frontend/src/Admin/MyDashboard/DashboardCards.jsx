@@ -1,4 +1,4 @@
-import { liveElapsedTime, currentAttendanceRecord } from "../AttendanceManagement/liveElapsedTime";
+import { liveElapsedTime, currentAttendanceRecord, workingTimeCaption, officeMovementTime } from "../AttendanceManagement/liveElapsedTime";
 import { employeeShiftAssignments } from "../../utils/shiftAssignments";
 import ShiftService from "../AttendanceManagement/services/ShiftService";
 import { attendanceStatusClassName } from "../AttendanceManagement/attendanceStatus";
@@ -1133,7 +1133,7 @@ function DashboardCards() {
             value:
                 loading
                     ? "..."
-                    : liveHours ? (clockRecord?.status || clockRecord?.Status || dashboardData.attendance) : dashboardData.attendance,
+                    : liveHours && clockRecord?.officePresence ? (clockRecord.officePresence.isInOffice ? "Checked In" : "Outside Office") : liveHours ? (clockRecord?.status || clockRecord?.Status || dashboardData.attendance) : dashboardData.attendance,
 
             icon:
                 <AccessTimeFilledIcon />,
@@ -1171,7 +1171,10 @@ function DashboardCards() {
                     ? "..."
                     : liveHours ? `${liveHours} Hrs` : dashboardData.workingHours,
 
-            caption: !loading && liveHours ? "Live elapsed" : null,
+            caption: !loading && liveHours ? [workingTimeCaption(clockRecord),
+                clockRecord?.officePresence?.lastExitAt && "Exit " + officeMovementTime(clockRecord.officePresence.lastExitAt),
+                clockRecord?.officePresence?.isInOffice && clockRecord?.officePresence?.lastExitAt && "Re-entry " + officeMovementTime(clockRecord.officePresence.lastEntryAt)
+            ].filter(Boolean).join(" · ") : null,
 
             icon:
                 <TimerIcon />,
@@ -1239,7 +1242,7 @@ function DashboardCards() {
                             </MuiText>
                             {card.caption && (
                                 <MuiText component="small" className="card-live-caption"
-                                    title="Live elapsed time since check-in, including breaks. Final worked hours require an actual checkout.">
+                                    title="Door-backed working time excludes recorded time outside and pauses until re-entry. Final hours require a completed checkout. Without door data, Live elapsed includes breaks.">
                                     {card.caption}
                                 </MuiText>
                             )}

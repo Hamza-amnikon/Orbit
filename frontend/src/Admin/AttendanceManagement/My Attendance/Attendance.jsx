@@ -1,4 +1,4 @@
-import { liveElapsedTime, currentAttendanceRecord } from "../liveElapsedTime";
+import { liveElapsedTime, currentAttendanceRecord, workingTimeCaption, officeMovementTime } from "../liveElapsedTime";
 import { employeeShiftAssignments, assignedShiftForDate, shiftWeeklyOffDays, isAssignedWeeklyOff } from "../../../utils/shiftAssignments";
 import AttendanceStatusOption from "../components/AttendanceStatusOption";
 import { attendanceStatusClassName, getAttendanceColourKey, isApprovedRegularizedAttendance } from "../attendanceStatus";
@@ -561,13 +561,24 @@ function Attendance() {
     };
 
 
+    const renderExitAndReentry = (item) => {
+        const office = item?.officePresence;
+        if (!office) return getCheckOut(item);
+        return <Box component="span" sx={{ display: "inline-flex", flexDirection: "column", gap: 0.5 }}>
+            <span>{office.lastExitAt ? officeMovementTime(office.lastExitAt) : "—"}</span>
+            {office.lastExitAt && <small>{office.isInOffice
+                ? "Re-entry " + officeMovementTime(office.lastEntryAt)
+                : "Outside office · timer paused"}</small>}
+        </Box>;
+    };
+
     const renderWorkingHours = (item) => {
         const elapsed = liveElapsedTime(item, shiftAssignments, liveNow);
         if (elapsed) return (
-            <Tooltip title="Live elapsed time since check-in, including breaks. Final worked hours require an actual checkout.">
-                <span className="attendance-live-hours" aria-label={`${elapsed} live elapsed time; awaiting checkout`}>
+            <Tooltip title="Door-backed working time excludes recorded time outside and pauses until re-entry. Final hours require a completed checkout. Without door data, Live elapsed includes breaks.">
+                <span className="attendance-live-hours" aria-label={`${elapsed} ${workingTimeCaption(item)}`}>
                     <span>{elapsed}</span>
-                    <small>Live elapsed</small>
+                    <small>{workingTimeCaption(item)}</small>
                 </span>
             </Tooltip>
         );
@@ -1576,9 +1587,7 @@ function Attendance() {
                                     </MuiText>
 
                                     <MuiText component="span" variant="inherit">
-                                        {getCheckOut(
-                                            todayAttendance
-                                        )}
+                                        {renderExitAndReentry(todayAttendance)}
                                     </MuiText>
                                 </Box>
 
@@ -1798,9 +1807,7 @@ function Attendance() {
                                                     </MuiTableCellMigration>
 
                                                     <MuiTableCellMigration className="attendance-checkout-column" data-label="Check Out">
-                                                        {getCheckOut(
-                                                            item
-                                                        )}
+                                                        {renderExitAndReentry(item)}
                                                     </MuiTableCellMigration>
 
                                                     <MuiTableCellMigration className="attendance-hours-column" data-label="Working Hours">
