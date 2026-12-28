@@ -12,7 +12,10 @@ import { useAuth } from "../../context/AuthContext";
 import { menu as sidebarMenu } from "../../components/layout/Sidebar/Sidebar";
 
 import "./Dashboard.css";
-import { Box as MuiLayoutBox, Typography as MuiText, ButtonBase as MuiActionButton } from "@mui/material";
+import { Box as MuiLayoutBox, Typography as MuiText, ButtonBase as MuiActionButton,
+    Button, Dialog, DialogTitle, DialogContent, DialogActions,
+    Table, TableHead, TableBody, TableRow, TableCell, TableContainer } from "@mui/material";
+import { indiaDateKey, formatIndiaDate } from "../../utils/indiaTime";
 
 
 /* ============================================================
@@ -27,6 +30,10 @@ function Dashboard() {
         onLeave: null,
     });
     const [countsLoading, setCountsLoading] = useState(true);
+    const [onLeaveOpen, setOnLeaveOpen] = useState(false);
+    const [todayLeaveRequests, setTodayLeaveRequests] = useState([]);
+    const [onLeaveDate, setOnLeaveDate] = useState(() => indiaDateKey());
+    const [leaveTypes, setLeaveTypes] = useState([]);
     const [countsUpdatedAt, setCountsUpdatedAt] = useState({});
 
     const {
@@ -41,9 +48,10 @@ function Dashboard() {
     } = useAuth();
 
     const refreshDashboardCounts = useCallback(async () => {
-        const [employeesResult, leavesResult] = await Promise.allSettled([
+        const [employeesResult, leavesResult, typesResult] = await Promise.allSettled([
             EmployeeService.getAllEmployees(),
             LeaveService.getLeaves(),
+            LeaveService.getAllLeaveTypes(),
         ]);
         let employeesCount;
         let onLeaveCount;
@@ -61,14 +69,19 @@ function Dashboard() {
         }
 
         if (leavesResult.status === "fulfilled" && Array.isArray(leavesResult.value)) {
-            const now = new Date();
-            const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
-            onLeaveCount = leavesResult.value.filter((leave) => {
+            const today = indiaDateKey();
+            const matchingRequests = leavesResult.value.filter((leave) => {
                 const status = String(leave.status ?? leave.Status ?? "").trim().toLowerCase();
                 const from = String(leave.fromDate ?? leave.FromDate ?? "").slice(0, 10);
                 const to = String(leave.toDate ?? leave.ToDate ?? leave.fromDate ?? leave.FromDate ?? "").slice(0, 10);
                 return status === "approved" && from && to && from <= today && today <= to;
-            }).length;
+            });
+            onLeaveCount = matchingRequests.length;
+            setTodayLeaveRequests(matchingRequests);
+            setOnLeaveDate(today);
+        }
+        if (typesResult.status === "fulfilled" && Array.isArray(typesResult.value)) {
+            setLeaveTypes(typesResult.value);
         }
 
         setDashboardCounts((current) => ({
@@ -210,7 +223,8 @@ function Dashboard() {
                 : countsLoading ? "Loading live data" : "Live data unavailable",
             color: "#16a34a",
             icon: <EventBusyRoundedIcon />,
-            route: "/leave"
+            route: "/leave",
+            onClick: () => hasPermission("/leave/requests", "view") ? setOnLeaveOpen(true) : navigate("/leave")
         },
 
     ];
@@ -411,7 +425,7 @@ function Dashboard() {
                         role="button"
                         tabIndex={0}
                         onClick={() =>
-                            openModule(stat.route)
+                            stat.onClick ? stat.onClick() : openModule(stat.route)
                         }
                      component="div">
 
@@ -561,6 +575,51 @@ function Dashboard() {
                 ))}
 
             </MuiLayoutBox>
+
+            {hasPermission("/leave/requests", "view") && (
+                <Dialog open={onLeaveOpen} onClose={() => setOnLeaveOpen(false)} fullWidth maxWidth="md"
+                    aria-labelledby="dashboard-on-leave-title"
+                    className="dashboard-on-leave-dialog spark-dialog-sized spark-dialog--details">
+                    <DialogTitle id="dashboard-on-leave-title">On Leave Today</DialogTitle>
+                    <DialogContent dividers>
+                        <MuiText component="p" variant="body2" sx={{ mb: 2 }}>
+                            Approved leave covering {formatIndiaDate(onLeaveDate)}.
+                        </MuiText>
+                        {!countsUpdatedAt.onLeave ? (
+                            <MuiText>{countsLoading ? "Loading leave requests…" : "Leave data is unavailable. Please refresh the page."}</MuiText>
+                        ) : todayLeaveRequests.length === 0 ? (
+                            <MuiText>No approved leave covers this date.</MuiText>
+                        ) : (
+                            <TableContainer>
+                                <Table size="small" aria-label="Employees on leave today" sx={{ minWidth: 520 }}>
+                                    <TableHead>
+                                        <TableRow>
+                                            <TableCell>Employee</TableCell>
+                                            <TableCell>Leave Type</TableCell>
+                                            <TableCell>From Date</TableCell>
+                                            <TableCell>To Date</TableCell>
+                                        </TableRow>
+                                    </TableHead>
+                                    <TableBody>
+                                        {todayLeaveRequests.map((leave, index) => (
+                                            <TableRow key={leave.leaveId ?? leave.LeaveId ?? index}>
+                                                <TableCell>{leave.employeeName || leave.EmployeeName || "Name unavailable"}</TableCell>
+                                                <TableCell>{leave.leaveTypeName || leaveTypes.find(type =>
+                                                    String(type.leaveTypeId) === String(leave.leaveTypeId ?? leave.LeaveTypeId))?.leaveTypeName || "—"}</TableCell>
+                                                <TableCell>{formatIndiaDate(leave.fromDate ?? leave.FromDate)}</TableCell>
+                                                <TableCell>{formatIndiaDate(leave.toDate ?? leave.ToDate ?? leave.fromDate ?? leave.FromDate)}</TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </TableContainer>
+                        )}
+                    </DialogContent>
+                    <DialogActions>
+                        <Button onClick={() => setOnLeaveOpen(false)}>Close</Button>
+                    </DialogActions>
+                </Dialog>
+            )}
 
 
         </MuiLayoutBox>
