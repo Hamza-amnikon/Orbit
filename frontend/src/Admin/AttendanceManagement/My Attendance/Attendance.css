@@ -1438,3 +1438,6 @@
 }
 
 
+
+.attendance-live-hours { display: inline-flex; flex-direction: column; gap: 3px; font-variant-numeric: tabular-nums; }
+.attendance-live-hours small { font-size: 10px; font-weight: 500; color: inherit; opacity: .8; }

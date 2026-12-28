@@ -1,3 +1,4 @@
+import { liveElapsedTime } from "../liveElapsedTime";
 import { employeeShiftAssignments, assignedShiftForDate, shiftWeeklyOffDays, isAssignedWeeklyOff } from "../../../utils/shiftAssignments";
 import AttendanceStatusOption from "../components/AttendanceStatusOption";
 import { attendanceStatusClassName, getAttendanceColourKey, isApprovedRegularizedAttendance } from "../attendanceStatus";
@@ -110,8 +111,30 @@ function Attendance() {
     const [attendance, setAttendance] = useState([]);
     const [companyHolidays, setCompanyHolidays] = useState([]);
     const [holidayLocations, setHolidayLocations] = useState([]);
-    const [todayAttendance, setTodayAttendance] = useState(null);
     const [shiftAssignments, setShiftAssignments] = useState([]);
+    const [liveNow, setLiveNow] = useState(() => new Date());
+    const todayAttendance = useMemo(() => {
+        const today = attendanceDateKey(liveNow);
+        const recent = attendance.filter(item => {
+            const key = attendanceDateKey(getDateValue(item));
+            return key && key <= today && new Date(today) - new Date(key) <= 86400000;
+        }).sort((a, b) => attendanceDateKey(getDateValue(b)).localeCompare(attendanceDateKey(getDateValue(a))));
+        return recent.find(item => liveElapsedTime(item, shiftAssignments, liveNow)) ||
+            recent.find(item => attendanceDateKey(getDateValue(item)) === today) || null;
+    }, [attendance, shiftAssignments, liveNow]);
+
+    useEffect(() => {
+        if (!canView) return;
+        const tick = () => {
+            if (document.visibilityState === "visible") setLiveNow(new Date());
+        };
+        const timer = window.setInterval(tick, 1000);
+        document.addEventListener("visibilitychange", tick);
+        return () => {
+            window.clearInterval(timer);
+            document.removeEventListener("visibilitychange", tick);
+        };
+    }, [canView]);
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -319,67 +342,7 @@ function Attendance() {
             }
 
 
-            /* =================================================
-               TODAY
-            ================================================= */
 
-            const now = attendanceCalendarDate(new Date());
-
-            const todayString =
-                `${now.getFullYear()}-${String(
-                    now.getMonth() + 1
-                ).padStart(2, "0")}-${String(
-                    now.getDate()
-                ).padStart(2, "0")}`;
-
-
-            const todaysRecord =
-                attendanceData.find((item) => {
-
-                    const value =
-                        item?.attendanceDate ||
-                        item?.date ||
-                        item?.createdAt ||
-                        item?.checkIn ||
-                        item?.checkInTime;
-
-                    if (!value) {
-                        return false;
-                    }
-
-                    const date =
-                        attendanceCalendarDate(value);
-
-                    if (
-                        Number.isNaN(
-                            date.getTime()
-                        )
-                    ) {
-                        return false;
-                    }
-
-                    const recordString =
-                        `${date.getFullYear()}-${String(
-                            date.getMonth() + 1
-                        ).padStart(2, "0")}-${String(
-                            date.getDate()
-                        ).padStart(2, "0")}`;
-
-                    return (
-                        recordString ===
-                        todayString
-                    );
-                });
-
-
-            console.log(
-                "Today's Attendance:",
-                todaysRecord
-            );
-
-            setTodayAttendance(
-                todaysRecord || null
-            );
 
         }
         catch (err) {
@@ -396,7 +359,6 @@ function Attendance() {
 
             if (showLoading) {
                 setAttendance([]);
-                setTodayAttendance(null);
             }
 
         }
@@ -605,7 +567,16 @@ function Attendance() {
     };
 
 
-    const getWorkingHours = (item) => {
+    const renderWorkingHours = (item) => {
+        const elapsed = liveElapsedTime(item, shiftAssignments, liveNow);
+        if (elapsed) return (
+            <Tooltip title="Live elapsed time since check-in, including breaks. Final worked hours require an actual checkout.">
+                <span className="attendance-live-hours" aria-label={`${elapsed} live elapsed time; awaiting checkout`}>
+                    <span>{elapsed}</span>
+                    <small>Live elapsed</small>
+                </span>
+            </Tooltip>
+        );
 
         return (
             item?.workingHours ||
@@ -1587,7 +1558,7 @@ function Attendance() {
                                     </MuiText>
 
                                     <MuiText component="span" variant="inherit">
-                                        {getWorkingHours(
+                                        {renderWorkingHours(
                                             todayAttendance
                                         )}
                                     </MuiText>
@@ -1841,7 +1812,7 @@ function Attendance() {
                                                     <MuiTableCellMigration className="attendance-hours-column" data-label="Working Hours">
 
                                                         <MuiText className="hours-value" component="strong" variant="inherit">
-                                                            {getWorkingHours(
+                                                            {renderWorkingHours(
                                                                 item
                                                             )}
                                                         </MuiText>

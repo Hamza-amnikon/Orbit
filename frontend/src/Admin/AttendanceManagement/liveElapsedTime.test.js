@@ -1,0 +1,46 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { liveElapsedTime } from "./liveElapsedTime.js";
+
+const record = { attendanceDate: "2026-12-28", checkIn: "14:09:23", checkOut: null, totalHours: "", status: "Missing Checkout", breakMinutes: 60 };
+const at = time => new Date("2026-12-28T" + time + "+05:30");
+const night = [{ fromDate: "2026-12-01", toDate: "2027-01-03", status: "Active", startTime: "21:30:00", endTime: "07:00:00" }];
+
+test("current open punch has a ticking display without changing recorded hours", () => {
+    const before = JSON.stringify(record);
+    assert.equal(liveElapsedTime(record, [], at("17:09:23")), "03:00:00");
+    assert.equal(liveElapsedTime(record, [], at("17:09:24")), "03:00:01");
+    assert.equal(JSON.stringify(record), before);
+});
+test("elapsed time includes breaks and does not pretend to be net worked hours", () => {
+    assert.equal(liveElapsedTime(record, [], at("15:09:23")), "01:00:00");
+});
+test("checkout stops live mode, leaving recorded net hours authoritative", () => {
+    assert.equal(liveElapsedTime({ ...record, checkOut: "17:00:00", totalHours: "02:20" }, [], at("18:00:00")), "");
+});
+test("past missing checkouts and future punches never keep counting", () => {
+    assert.equal(liveElapsedTime({ ...record, attendanceDate: "2026-12-27" }, [], at("17:00:00")), "");
+    assert.equal(liveElapsedTime(record, [], at("13:00:00")), "");
+    assert.equal(liveElapsedTime({ ...record, attendanceDate: "2026-12-29" }, [], at("17:00:00")), "");
+});
+test("missing or invalid check-in and nonworking statuses have no live timer", () => {
+    for (const checkIn of [null, "", "-", "25:00", "12:99", "bad"]) assert.equal(liveElapsedTime({ ...record, checkIn }, [], at("17:00:00")), "");
+    for (const status of ["Leave", "Absent", "Off", "Holiday", "Work From Site Office", "WFH"]) assert.equal(liveElapsedTime({ ...record, status }, [], at("17:00:00")), "");
+    assert.equal(liveElapsedTime({ ...record, isRegularized: true }, [], at("17:00:00")), "");
+});
+test("Indian wall time is independent of browser timezone", () => {
+    assert.equal(liveElapsedTime(record, [], new Date("2026-12-28T11:39:23Z")), "03:00:00");
+    assert.equal(liveElapsedTime({ ...record, CheckIn: "14:00", checkIn: undefined }, [], at("15:00:00")), "01:00:00");
+});
+test("ordinary open attendance stops being live at India midnight", () => {
+    assert.equal(liveElapsedTime(record, [], new Date("2026-12-29T00:00:00+05:30")), "");
+});
+test("assigned overnight attendance remains live after midnight until shift end", () => {
+    const openNight = { ...record, checkIn: "21:30:00" };
+    assert.equal(liveElapsedTime(openNight, night, new Date("2026-12-29T02:00:00+05:30")), "04:30:00");
+    assert.equal(liveElapsedTime(openNight, night, new Date("2026-12-29T07:00:00+05:30")), "");
+    assert.equal(liveElapsedTime(openNight, [], new Date("2026-12-29T02:00:00+05:30")), "");
+});
+test("after-midnight night-shift check-in belongs to the following calendar date", () => {
+    assert.equal(liveElapsedTime({ ...record, checkIn: "00:30:00" }, night, new Date("2026-12-29T02:00:00+05:30")), "01:30:00");
+});
