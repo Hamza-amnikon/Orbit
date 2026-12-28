@@ -1,4 +1,4 @@
-import { attendanceDateKey } from "./attendanceDate";
+import { attendanceDateKey } from "./attendanceDate.js";
 
 const getEventRows = (payload) => {
     if (Array.isArray(payload)) return payload;
@@ -31,6 +31,20 @@ export const getActiveHolidayEvents = (payload) => getEventRows(payload)
             name,
             type: event?.eventType ?? event?.type ?? event?.category ?? "Holiday",
             date: dateKey,
+            locationCode: event?.locationCode ?? event?.LocationCode ?? "",
         };
     })
     .filter(Boolean);
+
+// Use the same location-code/name mapping as the backend holiday lookup.
+export const holidayAppliesToLocation = (holiday, employeeLocation, locations = []) => {
+    const normalize = (value) => String(value ?? "").trim().toUpperCase();
+    const scope = normalize(holiday?.locationCode);
+    if (["", "ALL", "GLOBAL", "*"].includes(scope)) return true;
+    const employee = normalize(employeeLocation);
+    if (!employee) return false;
+    if (scope === employee) return true;
+    return locations.some((location) => normalize(location.locationCode ?? location.LocationCode) === scope &&
+        [location.locationCode ?? location.LocationCode, location.locationName ?? location.LocationName]
+            .some((value) => normalize(value) === employee));
+};

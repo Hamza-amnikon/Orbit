@@ -59,7 +59,7 @@ import { exportRowsToExcel } from "../../../utils/exportExcel";
 import { getAttendanceStatusForDuration } from "../AttendanceLogs/attendanceRules";
 import { attendanceCalendarDate, attendanceDateKey } from "../attendanceDate";
 import { getAttendanceSummaryStatus } from "../attendanceSummary";
-import { getActiveHolidayEvents } from "../holidayEvents";
+import { getActiveHolidayEvents, holidayAppliesToLocation } from "../holidayEvents";
 
 import { regularizationWindowError, regularizationWindowNotice } from "../regularizationWindow";
 
@@ -109,6 +109,7 @@ function Attendance() {
     const [profile, setProfile] = useState(null);
     const [attendance, setAttendance] = useState([]);
     const [companyHolidays, setCompanyHolidays] = useState([]);
+    const [holidayLocations, setHolidayLocations] = useState([]);
     const [todayAttendance, setTodayAttendance] = useState(null);
     const [shiftAssignments, setShiftAssignments] = useState([]);
 
@@ -164,7 +165,9 @@ function Attendance() {
 
     const companyHolidaysByDate = useMemo(() => {
         const holidaysByDate = new Map();
-        companyHolidays.forEach((holiday) => {
+        companyHolidays.filter((holiday) => holidayAppliesToLocation(
+            holiday, profile?.location ?? profile?.Location, holidayLocations
+        )).forEach((holiday) => {
             const dateKey = attendanceDateKey(holiday.date);
             if (!dateKey) return;
             const holidaysForDate = holidaysByDate.get(dateKey) || [];
@@ -172,13 +175,16 @@ function Attendance() {
             holidaysByDate.set(dateKey, holidaysForDate);
         });
         return holidaysByDate;
-    }, [companyHolidays]);
+    }, [companyHolidays, profile?.location, profile?.Location, holidayLocations]);
 
     const loadCompanyHolidays = async () => {
         try {
-            const response = await fetch(EVENT_API);
-            if (!response.ok) throw new Error(`Event API returned ${response.status}`);
-            const payload = await response.json();
+            const [response, locationResponse] = await Promise.all([
+                fetch(EVENT_API), fetch(`${import.meta.env.VITE_LOCATION_API_BASE_URL}/api/location`),
+            ]);
+            if (!response.ok || !locationResponse.ok) throw new Error("Could not load location-specific holidays.");
+            const [payload, locations] = await Promise.all([response.json(), locationResponse.json()]);
+            setHolidayLocations(Array.isArray(locations) ? locations : locations?.data || []);
             setCompanyHolidays(getActiveHolidayEvents(payload));
         } catch (holidayError) {
             console.warn("Unable to load company holidays:", holidayError);
