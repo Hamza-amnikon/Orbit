@@ -66,7 +66,7 @@ export default function AdminLeaveExceptionDialog({ leaveTypes, onClose, onSubmi
     <DialogTitle>Admin backdated leave request</DialogTitle>
     <DialogContent dividers>
       <Stack spacing={2} sx={{ pt: 1 }}>
-        <Alert severity="info">This submits leave for review through the employee's reporting hierarchy. It does not approve leave or change attendance immediately. Your administrator identity and exception reason are recorded.</Alert>
+        <Alert severity="info">This submits leave for review through the employee's reporting hierarchy. It does not approve leave or change attendance immediately. Your administrator identity and exception reason are recorded. Backdated corrections remain available until payroll covering the requested dates has been successfully generated for this employee.</Alert>
         <TextField select label="Employee" value={employeeId} onChange={event => setEmployeeId(event.target.value)} required disabled={loading || saving}>
           {employees.map(employee => <MenuItem key={employee.employeeId} value={String(employee.employeeId)}>
             {employee.azureEmployeeId} - {employee.employeeName || [employee.firstName, employee.lastName].filter(Boolean).join(" ")}
