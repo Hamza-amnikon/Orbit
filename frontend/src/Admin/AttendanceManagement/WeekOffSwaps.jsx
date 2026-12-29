@@ -35,7 +35,7 @@ const departmentOf = (row) => String(value(row, "department", "Department", "dep
 const statusColor = (status) => status === "Accepted" ? "success" : ["Declined", "Rejected"].includes(status) ? "error" : "warning";
 const statusLabel = (status) => ({
     Pending: "Waiting for colleague",
-    PendingTeamLeadApproval: "Awaiting team leads",
+    PendingTeamLeadApproval: "Awaiting approvals",
     Accepted: "Approved",
     Declined: "Declined",
     Rejected: "Declined",
@@ -128,7 +128,7 @@ export default function WeekOffSwaps() {
                 targetOffDate: dateOnly(targetDate),
                 reason: reason.trim(),
             }, myId);
-            setMessage("Swap request sent. The colleague must accept, then team leads must approve before attendance changes.");
+            setMessage("Swap request sent. The colleague must accept, then both reporting-lead approval stages must be completed before attendance changes.");
             setTargetId(""); setRequesterDate(null); setTargetDate(null); setReason("");
             await load();
         } catch (submitError) {
@@ -211,7 +211,7 @@ export default function WeekOffSwaps() {
                             label={`Colleague’s lead: ${targetLeadId ? (targetLeadDone ? "Approved" : "Pending") : "Waiting for first approval"}`} />
                     </Stack>
                     <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
-                        Attendance stays unchanged until team leads approve.
+                        Attendance stays unchanged until both approval stages are completed.
                     </Typography>
                 </Box>}
             </Stack>
@@ -249,7 +249,7 @@ export default function WeekOffSwaps() {
                     <Typography className="weekoff-eyebrow" variant="overline">Attendance · Schedule exchange</Typography>
                     <Typography variant="h4" fontWeight={750} sx={{ lineHeight: 1.15 }}>Weekly-off swaps</Typography>
                     <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-                        Exchange a scheduled day off with a colleague in your department. After they accept, team leads must approve before attendance changes.
+                        Exchange a scheduled day off with a colleague in your department. After they accept, both reporting-lead approval stages must be completed before attendance changes.
                     </Typography>
                 </Box>
                 <Button className="weekoff-refresh-button" variant="outlined" startIcon={<AutorenewRounded />} onClick={load} disabled={loading}>
