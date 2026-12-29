@@ -1,3 +1,4 @@
+import { savedApprovalNotice } from "./savedApprovalNotice";
 import { isVisibleApproval, canDecideAttendance, isWeeklyOffSwap, canDecideSwap } from "./attendanceApprovalScope";
 import { MuiButtonMigration, MuiTableBodyMigration, MuiTableCellMigration, MuiTableHeadMigration, MuiTableMigration, MuiTableRowMigration } from "../../components/ui/MuiCompat.jsx";
 import React, {
@@ -1415,6 +1416,20 @@ const Approval = ({ attendanceOnly = false }) => {
                     "Update Approval Status Error:",
                     error
                 );
+
+                const savedNotice = savedApprovalNotice(
+                    error?.response?.data,
+                    approvalRequestId,
+                    isWeeklyOffSwap(selectedRequest)
+                );
+                if (savedNotice) {
+                    setSelectedRequest(null);
+                    setSelectedStatus("");
+                    setRejectionComment("");
+                    await loadApprovalRequests();
+                    showMessagePrompt(savedNotice.message, "warning", savedNotice.title);
+                    return;
+                }
 
                 const message =
                     error?.response?.data?.message ||
