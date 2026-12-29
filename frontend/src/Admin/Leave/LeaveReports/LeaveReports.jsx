@@ -184,20 +184,28 @@ export default function LeaveReports() {
             : date.toLocaleDateString();
     };
 
-    const employeeIds = useMemo(() => {
-        return [
-            ...new Set(
-                leaveData
-                    .map((item) => item.azureEmployeeId)
-                    .filter(
-                        (value) =>
-                            value !== null &&
-                            value !== undefined &&
-                            value !== ""
-                    )
-            ),
-        ];
-    }, [leaveData]);
+    const employeeOptions = useMemo(() => {
+        const options = new Map();
+        for (const leave of leaveData) {
+            const id = leave.azureEmployeeId;
+            if (id === null || id === undefined || String(id).trim() === "") continue;
+            const employee = employees.find((item) =>
+                String(item.azureEmployeeId ?? item.AzureEmployeeId ?? item.azureId ?? "") === String(id) ||
+                (leave.employeeId != null && String(item.employeeId ?? item.id) === String(leave.employeeId))
+            );
+            const name = [
+                employee?.employeeName,
+                employee?.fullName,
+                [employee?.firstName, employee?.lastName].filter(Boolean).join(" "),
+                leave.employeeName,
+            ].find((value) => typeof value === "string" && value.trim() && value.trim() !== "-");
+            const key = String(id);
+            if (!options.has(key) || name) {
+                options.set(key, { id, label: name ? key + " — " + name.trim() : key });
+            }
+        }
+        return [...options.values()];
+    }, [leaveData, employees]);
 
     const departments = useMemo(() => {
         const values = employees
@@ -761,7 +769,7 @@ export default function LeaveReports() {
                                 <InputLabel>
                                     {reportType === "departmentWise"
                                         ? "Department"
-                                        : "Employee ID"}
+                                        : "Employee"}
                                 </InputLabel>
 
                                 <Select
@@ -778,7 +786,7 @@ export default function LeaveReports() {
                                     label={
                                         reportType === "departmentWise"
                                             ? "Department"
-                                            : "Employee ID"
+                                            : "Employee"
                                     }
                                     onChange={handleFilterChange}
                                 >
@@ -797,9 +805,9 @@ export default function LeaveReports() {
                                                 {department}
                                             </MenuItem>
                                         ))
-                                        : employeeIds.map((id) => (
-                                            <MenuItem key={id} value={id}>
-                                                {id}
+                                        : employeeOptions.map((employee) => (
+                                            <MenuItem key={employee.id} value={employee.id}>
+                                                {employee.label}
                                             </MenuItem>
                                         ))}
                                 </Select>
