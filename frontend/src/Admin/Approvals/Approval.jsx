@@ -1,4 +1,4 @@
-import { isVisibleApproval, canDecideAttendance } from "./attendanceApprovalScope";
+import { isVisibleApproval, canDecideAttendance, isWeeklyOffSwap, canDecideSwap } from "./attendanceApprovalScope";
 import { MuiButtonMigration, MuiTableBodyMigration, MuiTableCellMigration, MuiTableHeadMigration, MuiTableMigration, MuiTableRowMigration } from "../../components/ui/MuiCompat.jsx";
 import React, {
     useEffect,
@@ -759,9 +759,14 @@ const Approval = ({ attendanceOnly = false }) => {
         );
     };
 
+    const canApproveRequest = request => canApprove ||
+        (!attendanceOnly && isWeeklyOffSwap(request) && request?.canAdministerSwap === true);
+
     const canActOnRequest = request => attendanceOnly
         ? canDecideAttendance(request, getLoggedInEmployeeId(), canApprove)
-        : isCurrentApprover(request) && !isPreviousApprover(request);
+        : isWeeklyOffSwap(request)
+            ? canDecideSwap(request, getLoggedInEmployeeId(), canApproveRequest(request))
+            : isCurrentApprover(request) && !isPreviousApprover(request);
 
     // ========================================================
     // STATISTICS
@@ -896,6 +901,8 @@ const Approval = ({ attendanceOnly = false }) => {
                             .includes(
                                 searchText
                             ) ||
+                        String(request.weekOffSwapDetails?.requesterName || "").toLowerCase().includes(searchText) ||
+                        String(request.weekOffSwapDetails?.targetEmployeeName || "").toLowerCase().includes(searchText) ||
                         requestTypeValue.toLowerCase().includes(searchText) ||
                         getRequestTypeLabel(request).toLowerCase().includes(searchText);
 
@@ -1225,7 +1232,7 @@ const Approval = ({ attendanceOnly = false }) => {
             }
 
             if (
-                !canApprove
+                !canApproveRequest(selectedRequest)
             ) {
 
                 showMessagePrompt(
@@ -2387,7 +2394,7 @@ const response =
 
                                                             <>
 
-                                                                {canApprove && (
+                                                                {canApproveRequest(request) && (
 
                                                                     <MuiButtonMigration
                                                                         type="button"
@@ -2416,7 +2423,7 @@ const response =
                                                                     type="button"
                                                                     className="approval-reject-btn"
                                                                     disabled={
-                                                                        !canApprove || !canActOnRequest(request)
+                                                                        !canApproveRequest(request) || !canActOnRequest(request)
                                                                     }
                                                                     title={
                                                                         !canActOnRequest(request)
@@ -2649,7 +2656,7 @@ const response =
                                     </MuiLayoutBox>
                                 )}
 
-                                {attendanceOnly && (
+                                {(attendanceOnly || isWeeklyOffSwap(selectedRequest)) && (
                                     <MuiLayoutBox className="approval-detail-item" component="div">
                                         <MuiText component="span" variant="inherit">Assigned approver</MuiText>
                                         <MuiText component="strong" variant="inherit">
@@ -2659,7 +2666,7 @@ const response =
                                         </MuiText>
                                     </MuiLayoutBox>
                                 )}
-                                {attendanceOnly && selectedRequest.actionedByEmployeeId && (
+                                {(attendanceOnly || isWeeklyOffSwap(selectedRequest)) && selectedRequest.actionedByEmployeeId && (
                                     <MuiLayoutBox className="approval-detail-item" component="div">
                                         <MuiText component="span" variant="inherit">Decision by</MuiText>
                                         <MuiText component="strong" variant="inherit">
@@ -2849,6 +2856,10 @@ const response =
                             className="approval-action-dialog-content"
                         >
 
+                            {isWeeklyOffSwap(selectedRequest) && selectedRequest.canAdministerSwap === true &&
+                                Number(selectedRequest.currentApproverId) !== Number(getLoggedInEmployeeId()) && (
+                                <Alert severity="info" sx={{ mb: 2 }}>Your decision will be recorded as an administrator action under your own name. The assigned lead will remain in the audit record.</Alert>
+                            )}
                             <Box className="approval-action-review-note">
                                 Review the request summary below before confirming your decision.
                             </Box>
@@ -3067,7 +3078,7 @@ const response =
                                     (
                                         selectedStatus ===
                                         "Approved" &&
-                                        !canApprove
+                                        !canApproveRequest(selectedRequest)
                                     ) ||
                                     (selectedStatus === "Rejected" && !rejectionComment.trim())
                                 }
